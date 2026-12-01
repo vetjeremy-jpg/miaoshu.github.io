@@ -47,9 +47,7 @@ if(!videoIds.length && derivesVideoIds) videoIds=videoButtons;
 if(new Set(videoButtons).size!==videoButtons.length || videoButtons.some(id=>!/^[-_a-zA-Z0-9]{11}$/.test(id))) errors.push('videos: playlist requires unique valid YouTube video IDs');
 if(!videoButtons.length) errors.push('videos: no playable video controls found');
 if(videoButtons.length!==videoIds.length||videoButtons.some((id,i)=>id!==videoIds[i])) errors.push('videos: playlist data-video order must match player ids[]');
-const sakuraEmbed=/<iframe\b[^>]*src="https:\/\/www\.instagram\.com\/reel\/DYN9B8lBuYQ\/embed\/"[^>]*title="櫻花短片"[^>]*>/i;
-if(!sakuraEmbed.test(videosHtml)) errors.push('videos: an accessible external Sakura Reel embed is required');
-if(/instagram|最新 Reels/i.test(read('index.html')) || /instagram|最新 Reels/i.test(videosHtml.replace(sakuraEmbed,''))) errors.push('homepage and videos: Instagram content is limited to the Sakura Reel embed');
+if(/instagram|最新 Reels/i.test(read('index.html')) || /instagram|最新 Reels/i.test(videosHtml)) errors.push('homepage and videos: remove Instagram content');
 if(/id=["']youtube-link["']/i.test(videosHtml)) errors.push('videos: use the embedded player without an external watch link');
 
 
