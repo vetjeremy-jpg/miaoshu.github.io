@@ -42,17 +42,14 @@ let videoIds=[...videosHtml.matchAll(/const ids=\[([^\]]+)\]/g)].flatMap(m=>[...
 const videoRuntime=videosHtml.includes('src="player.js?')?read('videos/player.js'):videosHtml;
 const derivesVideoIds = videoRuntime.includes("buttons=[...document.querySelectorAll('.video-pick')]")
   && videoRuntime.includes('const videos=buttons.map(button=>({id:button.dataset.video,')
-  && videoRuntime.includes("frame.src='https://www.youtube-nocookie.com/embed/'+videos[selected].id")
-  && videoRuntime.includes("link.href='https://www.youtube.com/shorts/'+videos[selected].id");
+  && videoRuntime.includes("frame.src='https://www.youtube-nocookie.com/embed/'+videos[selected].id");
 if(!videoIds.length && derivesVideoIds) videoIds=videoButtons;
 if(new Set(videoButtons).size!==videoButtons.length || videoButtons.some(id=>!/^[-_a-zA-Z0-9]{11}$/.test(id))) errors.push('videos: playlist requires unique valid YouTube video IDs');
 if(!videoButtons.length) errors.push('videos: no playable video controls found');
 if(videoButtons.length!==videoIds.length||videoButtons.some((id,i)=>id!==videoIds[i])) errors.push('videos: playlist data-video order must match player ids[]');
-if(!/id=["']youtube-link["'][^>]+href=["']https:\/\/www\.youtube\.com\/(?:watch\?v=|shorts\/)/i.test(videosHtml)) errors.push('videos: YouTube player requires a direct external fallback link');
-if(/instagram\.com\/reel\//i.test(videosHtml)){
-  if(!/<iframe\b[^>]+instagram\.com\/reel\/[^>]+title=["'][^"']+["'][^>]*>/i.test(videosHtml)) errors.push('videos: Instagram embed requires an accessible iframe title');
-  if(!/<a\b[^>]+href=["']https:\/\/www\.instagram\.com\/reel\//i.test(videosHtml)) errors.push('videos: Instagram embed requires a direct external fallback link');
-}
+if(/instagram|最新 Reels/i.test(read('index.html')) || /instagram|最新 Reels/i.test(videosHtml)) errors.push('homepage and videos: remove Instagram content');
+if(/id=["']youtube-link["']/i.test(videosHtml)) errors.push('videos: use the embedded player without an external watch link');
+
 
 const galleryHtml=read('gallery/index.html');
 const galleryLinks=[...galleryHtml.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)];
