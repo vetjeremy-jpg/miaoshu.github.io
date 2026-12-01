@@ -117,11 +117,10 @@ test('homepage exposes games and video player follows catalogue order', async ({
   await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ body: '<html><body>Video test</body></html>', contentType: 'text/html' }));
   const buttons = page.locator('.video-pick');
   const ids = await buttons.evaluateAll(els => els.map(e => e.dataset.video));
-  await expect(page.locator('#youtube-link')).toHaveAttribute('href', 'https://www.youtube.com/shorts/' + ids[0]);
+  await expect(page.getByRole('link', { name: '在 YouTube 觀看 ↗', exact: true })).toHaveCount(0);
   for (let i = 0; i < ids.length; i++) {
     await buttons.nth(i).click();
     await expect(page.locator('#screen iframe')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/' + ids[i] + '?autoplay=1');
     await expect(buttons.nth(i)).toHaveAttribute('aria-current', 'true');
-    await expect(page.locator('#youtube-link')).toHaveAttribute('href', 'https://www.youtube.com/shorts/' + ids[i]);
   }
 });
