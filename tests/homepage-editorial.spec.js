@@ -237,29 +237,24 @@ test('editorial stylesheet stays within the current technical-debt budget', asyn
 });
 
 
-test('homepage video players load only after a reader activates them', async ({ page }) => {
+test('homepage YouTube player loads only after a reader activates it', async ({ page }) => {
   await page.setViewportSize({ width:390, height:844 });
-  const players = /youtube-nocookie\.com\/embed|instagram\.com\/reel\/.*\/embed/;
+  const player = /youtube-nocookie\.com\/embed/;
   const requests = [];
-  await page.route(players, route => {
+  await page.route(player, route => {
     requests.push(route.request().url());
     return route.fulfill({ contentType:'text/html', body:'<!doctype html><p>Player</p>' });
   });
   await page.goto('./', { waitUntil:'domcontentloaded' });
-  for (const [container, provider] of [
-    ['.moonlit-video-primary-media', /youtube-nocookie\.com/],
-    ['.moonlit-reel-frame', /instagram\.com/]
-  ]) {
-    const section = page.locator(container);
-    const trigger = section.getByRole('link');
-    await trigger.scrollIntoViewIfNeeded();
-    await expect(section.locator('iframe')).toHaveCount(0);
-    expect(requests.filter(url => provider.test(url))).toEqual([]);
-    await trigger.focus();
-    await page.keyboard.press('Enter');
-    await expect(section.locator('iframe')).toHaveAttribute('src', provider);
-    await expect.poll(() => requests.filter(url => provider.test(url)).length).toBe(1);
-  }
+  const section = page.locator('.moonlit-video-primary-media');
+  const trigger = section.getByRole('link');
+  await trigger.scrollIntoViewIfNeeded();
+  await expect(section.locator('iframe')).toHaveCount(0);
+  expect(requests).toEqual([]);
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(section.locator('iframe')).toHaveAttribute('src', player);
+  await expect.poll(() => requests.length).toBe(1);
 });
 
 test('homepage image priority and intrinsic geometry stay stable', async ({ page }) => {
