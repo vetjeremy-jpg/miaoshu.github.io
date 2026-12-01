@@ -334,8 +334,7 @@ if(!/#creative\.explore-more \.creator-grid\{[\s\S]*?grid-template-columns:repea
 if(!/#support\.stay-with-moonlight\{[\s\S]*?grid-template-columns:minmax\(0,1fr\) minmax\(320px,430px\)/.test(homepageDesktopBelow))errors.push('Stay With Moonlight must keep a quiet two-part desktop layout');
 if(!/\.moonlit-breathing-quote\{[\s\S]*?text-align:center/.test(homepageDesktopBelow)||/<section class="panel moonlit-breathing-quote"/.test(homepage))errors.push('final Moonlit quote must remain an unframed breathing pause');
 
-if(!/id="featured-short"[^>]*[\s\S]*?MOONLIT VIDEO · 月光影像[\s\S]*?id="instagram-reel"/.test(homepage))errors.push('homepage must keep unified Moonlit Video hierarchy');
-if((homepage.match(/<section\b[^>]*id="instagram-reel"/g)||[]).length)errors.push('Instagram reel must remain nested inside Moonlit Video, not a standalone section');
+if(!/id="featured-short"[^>]*[\s\S]*?MOONLIT VIDEO · 月光影像[\s\S]*?class="moonlit-video-primary"/.test(homepage))errors.push('homepage must keep unified Moonlit Video hierarchy');
 if(!/\.moonlit-video-grid\{[\s\S]*?grid-template-columns:minmax\(0,1\.45fr\) minmax\(250px,\.65fr\)/.test(homepageDesktopBelow))errors.push('Moonlit Video desktop hierarchy must keep primary and secondary columns');
 if(!/#featured-short \.moonlit-video-grid\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/.test(homepageMobileBelow))errors.push('Moonlit Video mobile layout must collapse to one comfortable column');
 
