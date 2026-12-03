@@ -12,11 +12,20 @@ test('chapter share cancellation and failure show feedback and restore control',
  await page.evaluate(()=>window.testShareError='NotAllowedError');await share.click();await expect(page.locator('#chapter-1 .chapter-share-feedback')).toContainText('分享未完成');await expect(share).toBeEnabled();
 });
 test('video supports stop, reload and a selected-video URL with muted autoplay on entry',async({page})=>{
+ const loopUrl=id=>'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&controls=0&loop=1&playlist='+id+'&playsinline=1&rel=0&disablekb=1';
  await page.route('**/www.youtube-nocookie.com/embed/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><p>Player fixture</p>'}));
  await page.goto('videos/',{waitUntil:'domcontentloaded'});const firstId=await page.locator('.video-pick').first().getAttribute('data-video');
- await expect(page.locator('#screen iframe')).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+firstId+'?autoplay=1&mute=1&playsinline=1');
+ await expect(page.locator('#screen iframe')).toHaveAttribute('src',loopUrl(firstId)+'&mute=1');
  const pick=page.locator('.video-pick').nth(1),id=await pick.getAttribute('data-video');await pick.click();await expect(page).toHaveURL(new RegExp('video='+id));await expect(page.locator('#screen iframe')).toHaveAttribute('src',new RegExp(id));
- await page.getByRole('button',{name:'重新載入影片',exact:true}).click();await expect(page.locator('#screen iframe')).toHaveCount(1);await page.getByRole('button',{name:'■ 停止播放',exact:true}).click();await expect(page.locator('#screen iframe')).toHaveCount(0);
- await page.reload();await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',id);await expect(page.locator('#screen iframe')).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&mute=1&playsinline=1');await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));await expect(page.locator('#screen iframe')).toHaveCount(0);
+ const retry=page.getByRole('button',{name:'重新載入影片',exact:true});
+ await expect(retry).toBeHidden();
+ await page.locator('#screen iframe').dispatchEvent('error');
+ await retry.click();
+ await expect(retry).toBeHidden();
+ await expect(page.locator('#screen iframe')).toHaveAttribute('src',loopUrl(id));
+ const stop=page.getByRole('button',{name:'停止播放',exact:true});
+ await expect(stop).toHaveCSS('clip-path','inset(50%)');
+ await stop.press('Enter');await expect(page.locator('#screen iframe')).toHaveCount(0);
+ await page.reload();await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',id);await expect(page.locator('#screen iframe')).toHaveAttribute('src',loopUrl(id)+'&mute=1');await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));await expect(page.locator('#screen iframe')).toHaveCount(0);
  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));await expect(page.locator('#screen iframe')).toHaveAttribute('src',new RegExp(id));
 });
