@@ -253,3 +253,18 @@ test('comic zoom can turn pages and returns to the selected page',async({page})=
  await expect(page.locator('#chapters')).toHaveValue('3');
  await expect(page.locator('#immersive-zoom')).toBeFocused();
 });
+
+test('comic chapter selection stays synchronized in fullscreen on mobile',async({page})=>{
+ await page.setViewportSize({width:320,height:700});
+ await page.route('https://lh3.googleusercontent.com/**',route=>route.fulfill({contentType:'image/gif',body:Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')}));
+ await page.goto('books/jiankangjie-tingquanyin/comic/#page-2');
+ const chapters=page.getByRole('combobox',{name:'全螢幕章節目錄'});
+ await expect(chapters).toHaveValue('1');
+ expect((await chapters.boundingBox()).width).toBeGreaterThan(80);
+ await chapters.selectOption('12');
+ await expect(page).toHaveURL(/#page-13$/);
+ await page.locator('#next').click();
+ await expect(chapters).toHaveValue('13');
+ await page.locator('#collapse').click();
+ await expect(page.locator('#chapters')).toHaveValue('13');
+});
