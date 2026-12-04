@@ -232,17 +232,26 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  const keyboardHint=document.createElement('span');
  keyboardHint.className='reader-keyboard-hint';
  const hasAudioKeys=Boolean(window.speechSynthesis&&typeof window.SpeechSynthesisUtterance==='function');
- keyboardHint.textContent='快捷鍵：＋／−調整字級、0 還原、F 專注、Esc 離開'+(hasAudioKeys?'、J/K/L/S 朗讀':'');
- keyboardHint.setAttribute('aria-label','鍵盤快捷鍵：加號放大字級、減號縮小字級、0 還原字級、F 切換專注閱讀、Escape 離開專注閱讀'+(hasAudioKeys?'、J 上一段、K 播放或暫停、L 下一段、S 停止朗讀':''));
+ keyboardHint.textContent='快捷鍵：＋／−字級、0 還原、F 專注、Esc 離開、P/N 章節'+(hasAudioKeys?'、J/K/L/S 朗讀':'');
+ keyboardHint.setAttribute('aria-label','鍵盤快捷鍵：加號放大字級、減號縮小字級、0 還原字級、F 切換專注閱讀、Escape 離開專注閱讀、P 上一章、N 下一章'+(hasAudioKeys?'、J 上一段、K 播放或暫停、L 下一段、S 停止朗讀':''));
  readerControlsGroup?.append(keyboardHint);
+ chapters.forEach(chapter=>chapter.querySelectorAll('.chapter-nav a[href^="#chapter-"]').forEach(link=>{if(link.textContent.includes('上一章'))link.setAttribute('aria-keyshortcuts','P');else if(link.textContent.includes('下一章'))link.setAttribute('aria-keyshortcuts','N')}));
  document.addEventListener('keydown',event=>{
   const target=event.target;
-  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName||''))return;
+  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.isComposing||event.keyCode===229||target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target?.tagName||'')||target?.closest?.('a,[role="button"],[contenteditable="true"]'))return;
+  const key=event.key.toLowerCase();
+  if(key==='p'||key==='n'){
+   let current=chapterView?visibleChapter:null;
+   if(!current)for(const chapter of chapters){if(chapter.hidden)continue;if(chapter.getBoundingClientRect().top<innerHeight*.55)current=chapter;else break}
+   const link=[...(current?.querySelectorAll('.chapter-nav a[href^="#chapter-"]')||[])].find(anchor=>key==='p'?anchor.textContent.includes('上一章'):anchor.textContent.includes('下一章'));
+   if(link){event.preventDefault();link.click()}
+   return;
+  }
   let button=null;
   if(event.key==='+'||event.key==='=')button=largerButton;
   else if(event.key==='-')button=smallerButton;
   else if(event.key==='0')button=resetButton;
-  else if(event.key.toLowerCase()==='f')button=focus;
+  else if(key==='f')button=focus;
   else if(event.key==='Escape'&&document.body.classList.contains('moonlit-focus-mode'))button=focus;
   if(button&&!button.disabled){event.preventDefault();button.click()}
  });
