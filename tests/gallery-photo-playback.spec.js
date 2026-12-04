@@ -132,3 +132,27 @@ test('gallery remembers playback speed and caption preference after reload',asyn
   await expect(viewer.getByRole('combobox',{name:'照片播放速度'})).toHaveValue('8');
   await expect(viewer.getByRole('button',{name:'顯示說明'})).toHaveAttribute('aria-expanded','false');
 });
+
+test('photo failure in full-screen reveals media controls and focuses retry', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', {value: false}));
+  const pixel = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+  await page.route('**/*', route => {
+    if (route.request().resourceType() !== 'image') return route.continue();
+    const url = decodeURIComponent(route.request().url());
+    return /photo-04\.webp|04_43_25\.png/.test(url) ? route.abort() :
+      route.fulfill({contentType: 'image/gif', body: pixel});
+  });
+  await page.goto('gallery/#earlier-work', {waitUntil: 'domcontentloaded'});
+  await page.getByRole('button', {name: '從第一張開始'}).click();
+  const viewer = page.locator('dialog[open]');
+  const full = viewer.getByRole('button', {name: '全螢幕', exact: true});
+  await page.keyboard.press('f');
+  await expect(full).toBeHidden();
+  await page.keyboard.press('f');
+  await expect(full).toBeFocused();
+  await page.keyboard.press('f');
+  await page.keyboard.press('ArrowRight');
+  await expect(full).toBeVisible();
+  await expect(viewer.getByRole('button', {name: '重試照片'})).toBeFocused();
+  await expect(viewer.locator('.photo-viewer-count')).toHaveText('2 ／ 3');
+});
