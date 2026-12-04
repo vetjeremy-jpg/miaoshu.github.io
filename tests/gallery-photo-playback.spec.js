@@ -106,6 +106,10 @@ test('full-screen photo view hides controls and restores them without closing th
   await expect(viewer.locator('.photo-viewer-caption')).toBeHidden();
   const image = viewer.locator('.photo-viewer-image');
   await expect(image).toBeVisible();
+  await page.keyboard.press('End');
+  await expect(viewer.locator('.photo-viewer-count')).toHaveText('3 ／ 3');
+  await page.keyboard.press('Home');
+  await expect(viewer.locator('.photo-viewer-count')).toHaveText('1 ／ 3');
   await page.keyboard.press('ArrowRight');
   await expect(viewer.locator('.photo-viewer-count')).toHaveText('2 ／ 3');
   await page.keyboard.press('Escape');

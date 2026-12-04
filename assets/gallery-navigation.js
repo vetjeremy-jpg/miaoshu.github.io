@@ -101,7 +101,7 @@
     controls.append(arrows[0], play, arrows[1], jump);
     stage.after(controls);
     hint.textContent =
-      '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · 全螢幕可按 Esc、向下滑動或輕點畫面上緣返回';
+      '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · Home／End 跳到首張或末張 · 全螢幕可按 Esc、向下滑動或輕點畫面上緣返回';
 
     let albumLength, photoIndex;
     captionToggle.addEventListener('click', () => {
@@ -184,6 +184,12 @@
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         step(event.key === 'ArrowLeft' ? -1 : 1);
+      }
+      if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        const target = event.key === 'Home' ? 0 : albumLength - 1;
+        if (photoIndex !== target) step(target - photoIndex);
+        return;
       }
       if (event.code === 'Space' && !event.target.closest('button, a')) {
         event.preventDefault();
