@@ -12,7 +12,14 @@
     play.type = 'button';
     play.className = 'photo-viewer-play';
     play.textContent = '播放';
-    bar.insertBefore(play, bar.querySelector('button'));
+    const controls = document.createElement('div');
+    controls.className = 'photo-viewer-controls';
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', '照片播放控制');
+    arrows[0].textContent = '上一張';
+    arrows[1].textContent = '下一張';
+    controls.append(arrows[0], play, arrows[1]);
+    stage.after(controls);
     viewer.querySelector('.photo-viewer-hint').textContent =
       '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · Esc 關閉';
 
@@ -24,7 +31,7 @@
           !image.complete || !image.naturalWidth) return;
       timer = setTimeout(() => {
         timer = undefined;
-        if (!viewer.open) return;
+        if (!playing || !viewer.open || document.hidden) return;
         move(1);
         schedule();
       }, 5000);
@@ -101,6 +108,7 @@
     return length => {
       stop();
       play.hidden = length < 2;
+      controls.hidden = length < 2;
       image.classList.toggle('photo-viewer-clickable', length > 1);
       viewer.querySelector('.photo-viewer-hint').hidden = length < 2;
       for (const arrow of arrows) arrow.hidden = length < 2;

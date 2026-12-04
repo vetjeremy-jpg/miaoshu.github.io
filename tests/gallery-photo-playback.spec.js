@@ -37,6 +37,8 @@ for (const {hash, first, second, third, last} of [
     const next = viewer.locator('.photo-viewer-next');
     const imageBox = await image.boundingBox();
     const nextBox = await next.boundingBox();
+    const playBox = await play.boundingBox();
+    expect(playBox.y).toBe(nextBox.y);
     expect(nextBox.y).toBeGreaterThanOrEqual(imageBox.y + imageBox.height - 1);
     await next.click();
     await expect(play).toHaveText('播放');

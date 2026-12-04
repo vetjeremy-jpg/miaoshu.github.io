@@ -53,3 +53,31 @@
 .gallery-page .photo-viewer-clickable {
   cursor: pointer;
 }
+
+.gallery-page .photo-viewer-stage {
+  padding: 4px 0;
+}
+.gallery-page .photo-viewer-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 8rem));
+  justify-content: center;
+  flex: none;
+  gap: 8px;
+  padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+  border-top: 1px solid #dce8f226;
+}
+.gallery-page .photo-viewer-controls[hidden] {
+  display: none;
+}
+.gallery-page .photo-viewer-controls :is(.photo-viewer-prev, .photo-viewer-next) {
+  position: static;
+  transform: none;
+  font-size: 15px !important;
+}
+.gallery-page .photo-viewer-controls .photo-viewer-play {
+  border-color: #d2b57d;
+  color: #f3e1bd;
+}
+.gallery-page .photo-viewer-controls button:active {
+  background: #37485a;
+}
