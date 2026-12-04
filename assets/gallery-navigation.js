@@ -252,6 +252,7 @@
       speed.value = ['3','5','8'].includes(preferences.speed) ? preferences.speed : '5';
       for (const arrow of arrows) arrow.hidden = length < 2;
       (play.hidden ? viewer.querySelector('.photo-viewer-close') : play).focus({preventScroll: true});
+      toggle();
     };
     return {reset, setIndex};
   };
