@@ -36,6 +36,8 @@
     play.type = 'button';
     play.className = 'photo-viewer-play';
     play.textContent = '播放';
+    play.setAttribute('aria-label', '播放照片');
+    play.setAttribute('aria-pressed', 'false');
     const speed = document.createElement('select');
     speed.className = 'photo-viewer-speed';
     speed.setAttribute('aria-label', '照片播放速度');
@@ -58,11 +60,13 @@
     let nativeFullscreen = false;
     const leaveImmersive = () => {
       viewer.classList.remove(immersiveClass);
+      fullscreenButton.setAttribute('aria-pressed', 'false');
       if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
       if (viewer.open) fullscreenButton.focus({preventScroll: true});
     };
     fullscreenButton.addEventListener('click', () => {
       viewer.classList.add(immersiveClass);
+      fullscreenButton.setAttribute('aria-pressed', 'true');
       stage.focus({preventScroll: true});
       if (document.fullscreenEnabled && shell.requestFullscreen) {
         shell.requestFullscreen({navigationUI: 'hide'}).catch(() => {
@@ -125,6 +129,8 @@
       playing = false;
       clearPlaybackTimer();
       play.textContent = '播放';
+      play.setAttribute('aria-label', '播放照片');
+      play.setAttribute('aria-pressed', 'false');
       count.setAttribute('aria-live', 'polite');
     };
     const toggle = () => {
@@ -132,6 +138,8 @@
       if (playing) { stop(); return; }
       playing = true;
       play.textContent = '暫停';
+      play.setAttribute('aria-label', '暫停照片播放');
+      play.setAttribute('aria-pressed', 'true');
       count.setAttribute('aria-live', 'off');
       schedule();
     };
@@ -249,6 +257,7 @@
       speed.value = ['3','5','8'].includes(preferences.speed) ? preferences.speed : '5';
       for (const arrow of arrows) arrow.hidden = length < 2;
       (play.hidden ? viewer.querySelector('.photo-viewer-close') : play).focus({preventScroll: true});
+      if (!play.hidden) toggle();
     };
     return {reset, setIndex};
   };
