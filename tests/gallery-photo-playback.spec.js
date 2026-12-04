@@ -64,6 +64,8 @@ for (const {hash, first, second, third, last} of [
     const jump = viewer.getByRole('combobox', {name:'跳到指定照片'});
     await expect(jump).toHaveValue(String(await jump.locator('option').count()-1));
     await jump.selectOption('1');
+    const title = (await viewer.locator('.photo-viewer-caption h2').textContent()).trim().replace(/^\d+\s*[｜|]\s*/, '');
+    await expect(jump.locator('option:checked')).toHaveText('第 2 張 · ' + title);
     await expect(count).toHaveText(second);
     await jump.selectOption(String(await jump.locator('option').count()-1));
     await expect(count).toHaveText(last);

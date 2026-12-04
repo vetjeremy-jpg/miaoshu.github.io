@@ -27,12 +27,16 @@
   for(const [url,img] of neighbors){if(!urls.includes(url)){img.src='';neighbors.delete(url)}}
   for(const url of urls.slice(1)){if(neighbors.has(url))continue;const img=new Image();img.decoding='async';img.referrerPolicy=links[current].querySelector('img').referrerPolicy;neighbors.set(url,img);img.src=url}
  }
+ function photoTitle(link){
+  return link.closest('figure').querySelector('figcaption h3, figcaption strong')?.textContent||
+   link.querySelector('img').alt||'攝影作品';
+ }
  function show(index){
   clearTimeout(loadTimer);
   originalFailed=false;
   current=(index+links.length)%links.length;
   const link=links[current],photo=link.querySelector('img'),figure=link.closest('figure'),caption=figure.querySelector('figcaption');
-  title.textContent=caption?.querySelector('h3,strong')?.textContent||photo.alt||'攝影作品';
+  title.textContent=photoTitle(link);
   description.textContent=caption?.querySelector('.photo-story')?.textContent ||
    (caption?[...caption.querySelectorAll('p:not(.photo-meta)')].map(p=>p.textContent).join('　'):'');
   galleryControls?.setIndex(current);
@@ -76,7 +80,7 @@
   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();links=albumLinks;returnFocus=document.activeElement?.matches('.gallery-start')?document.activeElement:link;show(index);previousOverflow=document.body.style.overflow;
   document.body.style.overflow='hidden';dialog.showModal();
-  if(galleryControls)galleryControls.reset(links.length,current);else dialog.querySelector('.photo-viewer-close').focus();
+  if(galleryControls)galleryControls.reset(links.map(photoTitle),current);else dialog.querySelector('.photo-viewer-close').focus();
  }));
  dialog.querySelector('.photo-viewer-close').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});

@@ -126,4 +126,5 @@
   grid-column: 1 / -1;
   justify-self: center;
   min-width: min(9rem, 100%);
+  max-width: 100%;
 }
