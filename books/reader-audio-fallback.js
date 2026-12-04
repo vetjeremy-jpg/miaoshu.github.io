@@ -32,5 +32,14 @@ player.querySelector('#audio-prev').addEventListener('click',()=>{if(pos>0){begi
 player.querySelector('#audio-next').addEventListener('click',()=>{items=collect();if(pos<items.length-1){begin(pos+1);return}if(!moveChapter(1,'start')){begin(Math.max(0,items.length-1));status.textContent='已經是全書最後一段。'}});
 chSel.addEventListener('change',()=>{pos=0;stop('已選擇章節，按「開始朗讀」。')});rate.addEventListener('change',()=>{saveProgress();if(active){if(paused)stop('朗讀速度已更新，已保留位置；按開始朗讀繼續。');else begin(pos)}});
 addEventListener('pagehide',()=>{if(active||paused||synth.speaking||synth.pending){stop('已保留朗讀位置，按開始朗讀可繼續。')}},{capture:true});
+const prevButton=player.querySelector('#audio-prev'),nextButton=player.querySelector('#audio-next'),stopButton=player.querySelector('#audio-stop');
+prevButton.setAttribute('aria-keyshortcuts','J');play.setAttribute('aria-keyshortcuts','K');nextButton.setAttribute('aria-keyshortcuts','L');stopButton.setAttribute('aria-keyshortcuts','S');
+document.addEventListener('keydown',event=>{
+ const target=event.target;
+ if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.isComposing||event.keyCode===229||target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target?.tagName||'')||target?.closest?.('a,[role="button"],[contenteditable="true"]'))return;
+ const key=event.key.toLowerCase();
+ const button=key==='j'?prevButton:key==='k'?play:key==='l'?nextButton:key==='s'?stopButton:null;
+ if(button&&!button.disabled){event.preventDefault();button.click()}
+});
 loadProgress();
 })();

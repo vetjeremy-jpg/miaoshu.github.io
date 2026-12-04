@@ -236,13 +236,20 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
 });
 
 test('comic zoom can turn pages and returns to the selected page',async({page})=>{
- await page.setViewportSize({width:360,height:760});
+ await page.setViewportSize({width:320,height:640});
  await page.route('https://lh3.googleusercontent.com/**',route=>route.fulfill({contentType:'image/gif',body:Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')}));
  await page.goto('books/jiankangjie-tingquanyin/comic/#page-2');
  await expect(page.locator('#chapters')).toBeEnabled();
  await page.locator('#book .page-button').first().click();
  const dialog=page.locator('#zoom');
  await expect(dialog).toBeVisible();
+ const fits=await dialog.evaluate(element=>{
+   const scroll=element.querySelector('#zoom-scroll').getBoundingClientRect();
+   const toolbar=element.querySelector('.zoom-pages').getBoundingClientRect();
+   return scroll.top>=toolbar.bottom-1&&scroll.bottom<=innerHeight+1&&scroll.height>0
+     && [...element.querySelectorAll('button')].every(button=>button.getBoundingClientRect().height>=44);
+ });
+ expect(fits).toBe(true);
  await expect(dialog.locator('#zoom-counter')).toHaveText('2 / 39');
  await dialog.locator('#zoom-next').click();
  await expect(dialog.locator('#zoom-counter')).toHaveText('3 / 39');
@@ -310,4 +317,38 @@ test('mobile comic controls never cover the image when the toolbar wraps',async(
  await expect.poll(fits).toBe(true);
  await page.setViewportSize({width:430,height:700});
  await expect.poll(fits).toBe(true);
+});
+
+test('comic Home and End jump to reading boundaries without hijacking chapter selection',async({page})=>{
+ await page.setViewportSize({width:1000,height:800});
+ await page.goto('books/jiankangjie-tingquanyin/comic/#page-4');
+ const chapters=page.locator('#chapters');
+ await expect(chapters).toHaveValue('3');
+ await page.keyboard.press('End');
+ await expect(page).toHaveURL(/#page-39$/);
+ await expect(page.locator('#next')).toBeDisabled();
+ await page.keyboard.press('Home');
+ await expect(page).toHaveURL(/#page-1$/);
+ await expect(page.locator('#prev')).toBeDisabled();
+ await chapters.selectOption('4');
+ const keyConsumed=await chapters.evaluate(select=>!select.dispatchEvent(
+   new KeyboardEvent('keydown',{key:'End',bubbles:true,cancelable:true})
+ ));
+ expect(keyConsumed).toBe(false);
+ await expect(page).toHaveURL(/#page-5$/);
+});
+
+test('comic zoom keeps keyboard focus on a usable paging button at either end',async({page})=>{
+ await page.setViewportSize({width:360,height:760});
+ await page.route('https://lh3.googleusercontent.com/**',route=>route.fulfill({contentType:'image/gif',body:Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')}));
+ await page.goto('books/jiankangjie-tingquanyin/comic/#page-38');
+ await page.locator('#book .page-button').first().click();
+ const prev=page.locator('#zoom-prev');
+ const next=page.locator('#zoom-next');
+ await next.press('Enter');
+ await expect(next).toBeDisabled();
+ await expect(prev).toBeFocused();
+ await prev.press('Home');
+ await expect(prev).toBeDisabled();
+ await expect(next).toBeFocused();
 });

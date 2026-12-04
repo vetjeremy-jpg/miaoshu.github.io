@@ -78,10 +78,10 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  /* Reader comfort: local-only spacing and distraction-free mode. */
  const comfort=document.createElement('div');comfort.className='moonlit-reader-comfort';comfort.setAttribute('role','group');comfort.setAttribute('aria-label','閱讀舒適度設定');
  const spacing=document.createElement('button');spacing.type='button';spacing.textContent='行距：舒適';
- const focus=document.createElement('button');focus.type='button';focus.textContent='專注閱讀';
+ const focus=document.createElement('button');focus.type='button';focus.className='moonlit-focus-toggle';focus.textContent='專注閱讀';
  comfort.append(spacing,focus);(document.querySelector('#continue-reading')||document.querySelector('#toc')||document.querySelector('main'))?.before(comfort);
  let wide=get('wide-spacing')==='1';function applySpacing(){document.body.classList.toggle('moonlit-wide-spacing',wide);spacing.textContent=wide?'行距：寬鬆':'行距：舒適';spacing.setAttribute('aria-pressed',String(wide));spacing.setAttribute('aria-label',wide?'切換為舒適行距；目前寬鬆':'切換為寬鬆行距；目前舒適')}applySpacing();spacing.addEventListener('click',()=>{wide=!wide;set('wide-spacing',wide?'1':'0');applySpacing()});
- let focused=get('focus-mode')==='1';const syncQuickFocus=()=>{const button=document.querySelector('.moonlit-reader-dock [data-act="focus"]');if(!button)return;button.setAttribute('aria-pressed',String(focused));button.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');button.title=focused?'退出專注閱讀':'啟用專注閱讀';button.textContent=focused?'◑':'◐'};function applyFocus(){document.body.classList.toggle('moonlit-focus-mode',focused);focus.textContent=focused?'退出專注閱讀':'專注閱讀';focus.setAttribute('aria-pressed',String(focused));focus.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');syncQuickFocus()}applyFocus();focus.addEventListener('click',()=>{focused=!focused;set('focus-mode',focused?'1':'0');applyFocus()});const quickDockObserver=new MutationObserver(()=>{if(!document.querySelector('.moonlit-reader-dock'))return;syncQuickFocus();window.__moonlitSyncFontControls?.();quickDockObserver.disconnect()});quickDockObserver.observe(document.body,{childList:true,subtree:true});
+ let focused=get('focus-mode')==='1';function syncQuickFocus(){const button=document.querySelector('.moonlit-reader-dock [data-act="focus"]');if(!button)return;button.setAttribute('aria-pressed',String(focused));button.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');button.title=focused?'退出專注閱讀':'啟用專注閱讀';button.textContent=focused?'◑':'◐'}function applyFocus(){document.body.classList.toggle('moonlit-focus-mode',focused);focus.textContent=focused?'退出專注閱讀':'專注閱讀';focus.setAttribute('aria-pressed',String(focused));focus.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');syncQuickFocus()}applyFocus();focus.addEventListener('click',()=>{focused=!focused;set('focus-mode',focused?'1':'0');applyFocus()});
 
  const searchLink=document.createElement('a');searchLink.href='../../search/';searchLink.className='moonlit-search-link';searchLink.textContent='⌕ 搜尋全站創作';searchLink.setAttribute('aria-label','搜尋小說、章節、攝影及札記');const readerNav=document.querySelector('nav')||document.querySelector('header');readerNav?.append(searchLink);
 
@@ -98,6 +98,14 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  const progress=document.getElementById('progress');
  const progressConsumers=new Set();window.__moonlitReaderProgress={subscribe(fn){if(typeof fn==='function'){progressConsumers.add(fn);fn(getRatio())}return()=>progressConsumers.delete(fn)}};
  const getRatio=()=>{const doc=document.documentElement,h=doc.scrollHeight-doc.clientHeight;return h?Math.max(0,Math.min(1,scrollY/h)):0};
+ function syncAccessibleProgress(ratio=getRatio()){
+  const percent=document.querySelector('.moonlit-reader-dock .reading-percent');if(!percent)return;
+  const value=Math.round(ratio*100);percent.setAttribute('role','progressbar');percent.setAttribute('aria-label','閱讀進度');percent.setAttribute('aria-valuemin','0');percent.setAttribute('aria-valuemax','100');percent.setAttribute('aria-valuenow',String(value));percent.setAttribute('aria-valuetext','閱讀進度 '+value+'%');
+ }
+ function syncQuickReaderControls(){syncQuickFocus();syncFontControls();syncAccessibleProgress();}
+ const quickDockObserver=new MutationObserver(()=>{if(!document.querySelector('.moonlit-reader-dock'))return;syncQuickReaderControls();quickDockObserver.disconnect()});
+ quickDockObserver.observe(document.body,{childList:true,subtree:true});
+ syncQuickReaderControls();
  let queued=false,last='';
  function rememberChapter(id){
   if(id===last)return;
@@ -113,6 +121,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
    for(const chapter of visibleChapter?[visibleChapter]:chapters){if(chapter.hidden)continue;if(chapter.getBoundingClientRect().top<innerHeight*.55)current=chapter;else break}
    if(progress)progress.style.width=(ratio*100)+'%';
    progressConsumers.forEach(fn=>fn(ratio));
+   syncAccessibleProgress(ratio);
    if(current)rememberChapter(current.id);
   });
  }
@@ -121,32 +130,26 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  const root=document.documentElement;
  let size=Math.max(16,Math.min(24,Number(get('font-size'))||18));
  function syncSize(){size=Math.max(16,Math.min(24,parseFloat(root.style.getPropertyValue('--reader-size'))||size))}
- const smallerButton=document.getElementById('font-smaller'),largerButton=document.getElementById('font-larger'),resetButton=document.getElementById('font-reset');
+ const fontSmaller=document.getElementById('font-smaller'),fontLarger=document.getElementById('font-larger'),fontReset=document.getElementById('font-reset');
  function syncFontControls(){
-  const current=Math.max(16,Math.min(24,parseFloat(root.style.getPropertyValue('--reader-size'))||size));
-  size=current;
-  const atMinimum=current<=16,atMaximum=current>=24,atDefault=current===18;
-  const setState=(button,disabled,title)=>{if(!button)return;button.disabled=disabled;button.title=title;button.style.opacity=disabled?'0.45':'';button.style.cursor=disabled?'not-allowed':''};
-  if(smallerButton)smallerButton.setAttribute('aria-label','縮小內文字級');
-  if(largerButton)largerButton.setAttribute('aria-label','放大內文字級');
-  if(resetButton)resetButton.setAttribute('aria-label','還原內文字級至 18 像素');
-  setState(smallerButton,atMinimum,atMinimum?'已是最小字級':'縮小內文字級');
-  setState(largerButton,atMaximum,atMaximum?'已是最大字級':'放大內文字級');
-  setState(resetButton,atDefault,atDefault?'目前已是預設字級':'還原內文字級至 18 像素');
-  const dock=document.querySelector('.moonlit-reader-dock');
-  setState(dock?.querySelector('[data-act="smaller"]'),atMinimum,atMinimum?'已是最小字級':'縮小文字');
-  setState(dock?.querySelector('[data-act="larger"]'),atMaximum,atMaximum?'已是最大字級':'放大文字');
+  size=Math.max(16,Math.min(24,parseFloat(root.style.getPropertyValue('--reader-size'))||size));
+  const atMinimum=size<=16,atMaximum=size>=24,atDefault=size===18;
+  const setState=(button,disabled,label)=>{if(!button)return;button.disabled=disabled;button.setAttribute('aria-disabled',String(disabled));button.setAttribute('aria-label',label);button.title=disabled?label:''};
+  setState(fontSmaller,atMinimum,atMinimum?'縮小字級（已達最小 16 像素）':'縮小內文字級');
+  setState(fontLarger,atMaximum,atMaximum?'放大字級（已達最大 24 像素）':'放大內文字級');
+  setState(fontReset,atDefault,atDefault?'還原字級（目前為預設 18 像素）':'還原內文字級至 18 像素');
+  setState(document.querySelector('.moonlit-reader-dock [data-act="smaller"]'),atMinimum,atMinimum?'縮小文字（已達最小 16 像素）':'縮小文字');
+  setState(document.querySelector('.moonlit-reader-dock [data-act="larger"]'),atMaximum,atMaximum?'放大文字（已達最大 24 像素）':'放大文字');
  }
  window.__moonlitSyncFontControls=syncFontControls;
  function applySize(){root.style.setProperty('--reader-size',size+'px');set('font-size',String(size));syncFontControls()}
-
  applySize();
  new MutationObserver(syncFontControls).observe(root,{attributes:true,attributeFilter:['style']});
- smallerButton?.addEventListener('click',()=>{syncSize();size=Math.max(16,size-1);applySize()});
- largerButton?.addEventListener('click',()=>{syncSize();size=Math.min(24,size+1);applySize()});
- resetButton?.addEventListener('click',()=>{size=18;applySize()});
+ document.getElementById('font-smaller')?.addEventListener('click',()=>{syncSize();size=Math.max(16,size-1);applySize()});
+ document.getElementById('font-larger')?.addEventListener('click',()=>{syncSize();size=Math.min(24,size+1);applySize()});
+ document.getElementById('font-reset')?.addEventListener('click',()=>{size=18;applySize()});
  /* Mobile quick access to the permanent audiobook player. */
- const audioQuick=document.createElement('button');audioQuick.type='button';audioQuick.className='reader-audio-quick';audioQuick.textContent='🎧';audioQuick.setAttribute('aria-label','開啟有聲閱讀播放器');audioQuick.title='開啟有聲閱讀播放器';audioQuick.addEventListener('click',()=>{const player=document.getElementById('audiobook-player')||document.getElementById('audiobook-launcher');player?.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>document.getElementById('audio-play')?.focus(),350)});document.body.append(audioQuick);
+ const audioQuick=document.createElement('button');audioQuick.type='button';audioQuick.className='reader-audio-quick';audioQuick.textContent='🎧';audioQuick.setAttribute('aria-label','開啟有聲閱讀');audioQuick.addEventListener('click',()=>{const player=document.getElementById('audiobook-player')||document.getElementById('audiobook-launcher');player?.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>document.getElementById('audio-play')?.focus(),350)});document.body.append(audioQuick);
 
  const input=document.getElementById('chapter-search'),status=document.getElementById('chapter-search-status');
  const links=[...document.querySelectorAll('#toc .toc a[href^="#chapter-"]')];
@@ -218,7 +221,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
   const buttons=new Map(),counts={},liked=new Set(),touched=new Set();
   function render(key){const button=buttons.get(key);if(!button)return;const active=liked.has(key),title=button.dataset.chapterTitle||'本章';button.disabled=false;button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',(active?'取消喜歡本章：':'喜歡本章：')+title);button.textContent=(active?'♥ 已喜歡本章':'♡ 喜歡本章')+' · '+Number(counts[key]||0)}
   chapters.forEach(chapter=>{
-   const button=document.createElement('button');button.type='button';button.className='chapter-like';button.disabled=false;button.textContent='♡ 喜歡本章';button.dataset.chapterTitle=chapter.querySelector('h2').textContent;button.setAttribute('aria-label','喜歡本章：'+button.dataset.chapterTitle);
+   const button=document.createElement('button');button.type='button';button.className='chapter-like';button.disabled=false;button.textContent='♡ 喜歡本章';button.dataset.chapterTitle=chapter.querySelector('h2')?.textContent||'本章';button.setAttribute('aria-label','喜歡本章：'+button.dataset.chapterTitle);
    const key=likeKey(chapter);
    chapter.querySelector('.chapter-bookmark').after(button);buttons.set(key,button);
    button.addEventListener('click',async()=>{
@@ -250,17 +253,27 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  focus.setAttribute('aria-keyshortcuts','F Escape');
  const keyboardHint=document.createElement('span');
  keyboardHint.className='reader-keyboard-hint';
- keyboardHint.textContent='快捷鍵：＋／−調整字級、0 還原、F 專注閱讀、Esc 離開';
- keyboardHint.setAttribute('aria-label','鍵盤快捷鍵：加號放大字級、減號縮小字級、0 還原字級、F 切換專注閱讀、Escape 離開專注閱讀');
+ const hasAudioKeys=Boolean(window.speechSynthesis&&typeof window.SpeechSynthesisUtterance==='function');
+ keyboardHint.textContent='快捷鍵：＋／−字級、0 還原、F 專注、Esc 離開、P/N 章節'+(hasAudioKeys?'、J/K/L/S 朗讀':'');
+ keyboardHint.setAttribute('aria-label','鍵盤快捷鍵：加號放大字級、減號縮小字級、0 還原字級、F 切換專注閱讀、Escape 離開專注閱讀、P 上一章、N 下一章'+(hasAudioKeys?'、J 上一段、K 播放或暫停、L 下一段、S 停止朗讀':''));
  readerControlsGroup?.append(keyboardHint);
+ chapters.forEach(chapter=>chapter.querySelectorAll('.chapter-nav a[href^="#chapter-"]').forEach(link=>{if(link.textContent.includes('上一章'))link.setAttribute('aria-keyshortcuts','P');else if(link.textContent.includes('下一章'))link.setAttribute('aria-keyshortcuts','N')}));
  document.addEventListener('keydown',event=>{
   const target=event.target;
-  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName||''))return;
+  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.isComposing||event.keyCode===229||target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target?.tagName||'')||target?.closest?.('a,[role="button"],[contenteditable="true"]'))return;
+  const key=event.key.toLowerCase();
+  if(key==='p'||key==='n'){
+   let current=chapterView?visibleChapter:null;
+   if(!current)for(const chapter of chapters){if(chapter.hidden)continue;if(chapter.getBoundingClientRect().top<innerHeight*.55)current=chapter;else break}
+   const link=[...(current?.querySelectorAll('.chapter-nav a[href^="#chapter-"]')||[])].find(anchor=>key==='p'?anchor.textContent.includes('上一章'):anchor.textContent.includes('下一章'));
+   if(link){event.preventDefault();link.click()}
+   return;
+  }
   let button=null;
   if(event.key==='+'||event.key==='=')button=largerButton;
   else if(event.key==='-')button=smallerButton;
   else if(event.key==='0')button=resetButton;
-  else if(event.key.toLowerCase()==='f')button=focus;
+  else if(key==='f')button=focus;
   else if(event.key==='Escape'&&document.body.classList.contains('moonlit-focus-mode'))button=focus;
   if(button&&!button.disabled){event.preventDefault();button.click()}
  });
