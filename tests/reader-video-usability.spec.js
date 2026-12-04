@@ -23,7 +23,8 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
        queueMicrotask(()=>events.onReady({target:this}));
      }
      getPlayerState(){return this.state;}
-     getCurrentTime(){return 42;}
+     getCurrentTime(){return Number(this.frame.dataset.seekPosition??42);}
+     getDuration(){return 120;}
      isMuted(){return this.muted;}
      mute(){this.muted=true;}
      unMute(){this.muted=false;}
@@ -89,6 +90,12 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await screen.click();
  await expect(screen).toHaveClass(/video-paused/);
  await expect(exitFullscreen).toBeHidden();
+ await expect(fullscreenAudio).toBeHidden();
+ await screen.press('ArrowRight');
+ await expect(frame).toHaveAttribute('data-seek-position','47');
+ await screen.press('ArrowLeft');
+ await expect(frame).toHaveAttribute('data-seek-position','42');
+ await expect(screen).toHaveClass(/video-paused/);
  await expect(fullscreenAudio).toBeHidden();
  await page.mouse.move(75,75);
  await expect(exitFullscreen).toBeHidden();
