@@ -14,7 +14,7 @@ const expectedPages=Number(document.body.dataset.comicPages)||39;
 const mode=$('mode');
 const turnDuration=mode?240:420;
 let animationTimer;
-let pages=[], page=0, single=false, touch=null, lastSwipe=0, immersive=false;
+let pages=[], page=0, single=false, lastSwipe=0, immersive=false;
 const read=(k)=>{try{return localStorage.getItem(k)}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,String(v))}catch{}};
 const playbackHost=$('prev')?.parentElement;
@@ -203,22 +203,28 @@ zoom.addEventListener('close',()=>{
  const target=immersive?$('immersive-zoom'):book.querySelector('.page-button');
  target?.focus({preventScroll:true});
 });
-book.addEventListener('touchstart',event=>{
- touch=event.touches.length===1?event.touches[0]:null;
-},{passive:true});
-book.addEventListener('touchmove',event=>{
- if(event.touches.length!==1)touch=null;
-},{passive:true});
-book.addEventListener('touchend',event=>{
- const start=touch;
- touch=null;
- if(!start||event.touches.length)return;
- const end=Array.from(event.changedTouches).find(point=>point.identifier===start.identifier);
- if(!end)return;
- const dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
- if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){lastSwipe=Date.now();turn(dx<0?1:-1)}
-},{passive:true});
-book.addEventListener('touchcancel',()=>touch=null,{passive:true});
+function bindTouchTurn(surface,onTurn,canTurn=()=>true){
+ let touch=null;
+ surface.addEventListener('touchstart',event=>{
+  touch=event.touches.length===1&&canTurn()?event.touches[0]:null;
+ },{passive:true});
+ surface.addEventListener('touchmove',event=>{
+  if(event.touches.length!==1)touch=null;
+ },{passive:true});
+ surface.addEventListener('touchend',event=>{
+  const start=touch;
+  touch=null;
+  if(!start||event.touches.length||!canTurn())return;
+  const end=Array.from(event.changedTouches).find(point=>point.identifier===start.identifier);
+  if(!end)return;
+  const dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)onTurn(dx<0?1:-1);
+ },{passive:true});
+ surface.addEventListener('touchcancel',()=>{touch=null},{passive:true});
+}
+bindTouchTurn(book,direction=>{lastSwipe=Date.now();turn(direction)});
+bindTouchTurn($('zoom-scroll'),direction=>showZoomPage(zoomIndex+direction),
+ ()=>zoom.open&&!zoomImage.classList.contains('actual'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&immersive&&!zoom.open){collapse();return}if(zoom.open||/SELECT|INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'){e.preventDefault();turn(1)}if(e.key==='ArrowLeft'){e.preventDefault();turn(-1)}});
 let loadingCatalog=false;
 function loadCatalog(){

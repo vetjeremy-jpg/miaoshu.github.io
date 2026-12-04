@@ -63,3 +63,5 @@ body.immersive .controls .playback-controls{flex-basis:100%}
  .top.reader-exits{gap:4px}
  .reader-exits a,.reader-exits #copy-page{padding-inline:6px;font-size:.75rem;white-space:nowrap}
 }
+
+#zoom-scroll:not(:has(.actual)){touch-action:pan-y pinch-zoom}
