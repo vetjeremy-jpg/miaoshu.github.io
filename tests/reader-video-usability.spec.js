@@ -111,12 +111,19 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  const fullscreen=page.getByRole('button',{name:'全螢幕播放'});
  await fullscreen.click();
  await expect(page.locator('#screen:fullscreen')).toHaveCount(1);
+ const fullscreenProgress=screen.locator('.video-progress');
+ await expect(fullscreenProgress).toHaveCSS('opacity','0');
  const exitFullscreen=page.getByRole('button',{name:'退出全螢幕'});
  await expect(exitFullscreen).toHaveCSS('opacity','0');
  await page.mouse.move(60,60);
  await expect(exitFullscreen).toHaveCSS('opacity','1');
  const fullscreenAudio=screen.locator('.video-fullscreen-audio');
  await expect(fullscreenAudio).toHaveCSS('opacity','1');
+ await expect(fullscreenProgress).toHaveCSS('opacity','1');
+ await fullscreenProgress.locator('input').press('ArrowRight');
+ await expect(frame).toHaveAttribute('data-seek-position','43');
+ await fullscreenProgress.locator('input').press('ArrowLeft');
+ await expect(frame).toHaveAttribute('data-seek-position','42');
  await expect(fullscreenAudio).toHaveText('開啟聲音');
  await fullscreenAudio.click();
  await expect(fullscreenAudio).toHaveText('靜音');
@@ -126,6 +133,7 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(screen).toHaveClass(/video-paused/);
  await expect(exitFullscreen).toBeHidden();
  await expect(fullscreenAudio).toBeHidden();
+ await expect(fullscreenProgress).toBeHidden();
  await screen.press('ArrowRight');
  await expect(frame).toHaveAttribute('data-seek-position','47');
  await screen.press('ArrowLeft');
@@ -147,6 +155,7 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await page.mouse.move(90,90);
  await exitFullscreen.click();
  await expect(page.locator('#screen:fullscreen')).toHaveCount(0);
+ await expect(controls.locator('.video-progress')).toBeVisible();
  await page.evaluate(()=>Object.defineProperty(document,'fullscreenEnabled',{value:false}));
  await fullscreen.click();
  await expect(screen).toHaveClass(/video-fullscreen-fallback/);
