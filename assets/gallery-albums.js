@@ -60,7 +60,7 @@
     imageRequest(photos[(currentIndex + 1) % photos.length].imageUrl, 'low');
   };
 
-  let viewer, resetControls;
+  let viewer, photoControls;
   let activeAlbum, currentIndex = 0, returnFocus, prevOverflow = '', serial = 0, pending, loadTimer;
   const setupViewer = () => {
     if (viewer || !window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
@@ -70,7 +70,7 @@
     doc.body.append(viewer);
     viewer.querySelector('.photo-viewer-close').addEventListener('click', () => viewer.close());
     viewer.querySelector('.photo-viewer-retry').addEventListener('click', () => { viewer.querySelector('.photo-viewer-close').focus({preventScroll: true}); nearbyImages.delete(activeAlbum.photos[currentIndex].imageUrl); show(currentIndex); });
-    resetControls = window.setupGalleryPhotoControls(viewer, offset => show(currentIndex + offset));
+    photoControls = window.setupGalleryPhotoControls(viewer, offset => show(currentIndex + offset));
     viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
     viewer.addEventListener('close', () => {
       serial++;
@@ -88,6 +88,7 @@
     clearTimeout(loadTimer);
     viewer.querySelector('.photo-viewer-retry').hidden = true;
     currentIndex = (index + activeAlbum.photos.length) % activeAlbum.photos.length;
+    photoControls.setIndex(currentIndex);
     const p = activeAlbum.photos[currentIndex];
     const img = viewer.querySelector('.photo-viewer-image');
     const status = viewer.querySelector('.photo-viewer-loading');
@@ -174,7 +175,7 @@
     doc.body.style.overflow = 'hidden';
     viewer.showModal();
     show(index);
-    resetControls(album.photos.length);
+    photoControls.reset(album.photos.length,currentIndex);
     return true;
   };
 
