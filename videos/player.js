@@ -85,7 +85,7 @@ const progressRow=document.createElement('div');
 progressRow.className='video-progress';
 progressRow.append(progress,progressTime);
 controls.prepend(progressRow);
-let progressTimer;
+let progressTimer, pendingSeek;
 function formatTime(seconds){
   const whole=Math.floor(seconds);
   const minutes=Math.floor(whole/60);
@@ -99,6 +99,7 @@ function showProgressTime(){
 }
 function resetProgress(){
   clearInterval(progressTimer);
+  pendingSeek=undefined;
   progress.disabled=true;
   progress.max='0';
   progress.value='0';
@@ -109,6 +110,9 @@ function syncProgress(){
   const duration=player.getDuration();
   const position=player.getCurrentTime();
   if(!Number.isFinite(duration)||duration<1||!Number.isFinite(position)) return;
+  if(pendingSeek && performance.now()<pendingSeek.until &&
+     Math.abs(position-pendingSeek.position)>1) return;
+  pendingSeek=undefined;
   resumePosition=position;
   startMuted=player.isMuted();
   progress.max=String(Math.floor(duration));
@@ -117,9 +121,7 @@ function syncProgress(){
   showProgressTime();
 }
 progress.addEventListener('input',showProgressTime);
-progress.addEventListener('change',()=>{
-  if(!pause.disabled&&pendingPaused===null) player.seekTo(Number(progress.value),true);
-});
+progress.addEventListener('change',()=>seekTo(Number(progress.value)));
 resetProgress();
 let exitButtonTimer;
 screen.tabIndex=-1;
@@ -194,6 +196,7 @@ function isMuted(){
 }
 function currentPosition(){
   if(pause.disabled) return resumePosition;
+  if(pendingSeek && performance.now()<pendingSeek.until) return pendingSeek.position;
   const position=player.getCurrentTime();
   return Number.isFinite(position)&&position>=0?position:resumePosition;
 }
@@ -294,12 +297,19 @@ screen.addEventListener('keydown',event=>{
   event.preventDefault();
   seekBy(event.key==='ArrowLeft'?-5:5);
 });
-function seekBy(offset){
-  if(pause.disabled||pendingPaused!==null) return;
+function seekTo(position){
+  if(pause.disabled||pendingPaused!==null||!Number.isFinite(position)) return;
   const duration=player.getDuration();
   if(!Number.isFinite(duration)||duration<=0) return;
-  const position=player.getCurrentTime();
-  if(Number.isFinite(position)) player.seekTo(Math.max(0,Math.min(duration,position+offset)),true);
+  const target=Math.max(0,Math.min(duration,position));
+  pendingSeek={position:target,until:performance.now()+1000};
+  progress.max=String(Math.floor(duration));
+  progress.value=String(Math.floor(target));
+  showProgressTime();
+  player.seekTo(target,true);
+}
+function seekBy(offset){
+  seekTo(currentPosition()+offset);
 }
 rewind.onclick=()=>seekBy(-5);
 forward.onclick=()=>seekBy(5);
