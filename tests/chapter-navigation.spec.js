@@ -33,3 +33,21 @@ for(const slug of ['the-bus-runs-tomorrow','xia-ke-xing','taipei-wumingye']){
   await expect(page).toHaveURL(/#toc$/);
  });
 }
+
+test('chapter search supports Enter and Escape without interrupting IME composition',async({page})=>{
+ await page.route('https://**/*',route=>route.abort());
+ await page.goto('books/xia-ke-xing/index.html#toc',{waitUntil:'domcontentloaded'});
+ const search=page.locator('#chapter-search');
+ await search.fill('第十三回');
+ await expect(page.locator('#toc .toc a:visible')).toHaveCount(1);
+ await search.dispatchEvent('keydown',{key:'Enter',isComposing:true,bubbles:true});
+ await expect(page).toHaveURL(/#toc$/);
+ await search.press('Escape');
+ await expect(search).toHaveValue('');
+ await expect(search).toBeFocused();
+ await expect(page.locator('#toc .toc a:visible')).toHaveCount(14);
+ await search.fill('第十三回');
+ await search.press('Enter');
+ await expect(page).toHaveURL(/#chapter-13$/);
+ await expect(page.locator('#chapter-13 h2')).toBeFocused();
+});
