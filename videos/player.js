@@ -69,7 +69,7 @@ function resetProgress(){
   showProgressTime();
 }
 function syncProgress(){
-  if(document.hidden||screen.classList.contains('video-paused')||progress.matches(':active')) return;
+  if(!player||pause.disabled||document.hidden||screen.classList.contains('video-paused')||progress.matches(':active')) return;
   const duration=player.getDuration();
   const position=player.getCurrentTime();
   if(!Number.isFinite(duration)||duration<1||!Number.isFinite(position)) return;
@@ -125,14 +125,26 @@ function loadPlayerAPI(){
   if(typeof window.YT?.Player==='function') return Promise.resolve(window.YT);
   if(!apiReady){
     apiReady=new Promise((resolve,reject)=>{
-      window.onYouTubeIframeAPIReady=()=>resolve(window.YT);
       const script=document.createElement('script');
-      script.src='https://www.youtube.com/iframe_api';
-      script.onerror=()=>{
+      let settled=false;
+      const fail=()=>{
+        if(settled) return;
+        settled=true;
+        clearTimeout(apiTimeout);
         apiReady=undefined;
         script.remove();
         reject(new Error('YouTube IFrame API unavailable'));
       };
+      const apiTimeout=setTimeout(fail,15000);
+      window.onYouTubeIframeAPIReady=()=>{
+        if(settled) return;
+        if(typeof window.YT?.Player!=='function') { fail(); return; }
+        settled=true;
+        clearTimeout(apiTimeout);
+        resolve(window.YT);
+      };
+      script.src='https://www.youtube.com/iframe_api';
+      script.onerror=fail;
       document.head.append(script);
     });
   }
