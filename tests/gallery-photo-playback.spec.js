@@ -31,7 +31,9 @@ for (const {hash, first, second, third, last} of [
     await expect(count).toHaveText(second);
     await image.click();
     await expect(play).toHaveText('暫停');
-    await page.clock.fastForward(5100);
+    const speed = viewer.getByRole('combobox', {name: '照片播放速度'});
+    await speed.selectOption('3');
+    await page.clock.fastForward(3100);
     await expect(count).toHaveText(third);
 
     const next = viewer.locator('.photo-viewer-next');
@@ -66,6 +68,7 @@ test('single-photo albums hide playback and paging controls', async ({page}) => 
   await page.getByRole('button', {name: '放大觀看', exact: true}).click();
   const viewer = page.locator('dialog[open]');
   await expect(viewer.locator('.photo-viewer-play')).toBeHidden();
+  await expect(viewer.locator('.photo-viewer-speed')).toBeHidden();
   await expect(viewer.locator('.photo-viewer-prev')).toBeHidden();
   await expect(viewer.locator('.photo-viewer-next')).toBeHidden();
   await viewer.locator('.photo-viewer-close').click();
