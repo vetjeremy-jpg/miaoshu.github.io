@@ -98,10 +98,12 @@ function setPaused(paused,label){
   if(keyboardControl){
     screen.setAttribute('role',paused?'button':'group');
     screen.setAttribute('aria-label',label);
+    screen.setAttribute('aria-keyshortcuts','Enter Space ArrowLeft ArrowRight');
     if(paused&&focusControls) screen.focus({preventScroll:true});
   } else {
     screen.removeAttribute('role');
     screen.removeAttribute('aria-label');
+    screen.removeAttribute('aria-keyshortcuts');
   }
 }
 function updatePause(state){
@@ -136,10 +138,21 @@ screen.addEventListener('click',event=>{
   togglePlayback();
 });
 screen.addEventListener('keydown',event=>{
-  if(event.target===screen && screen.tabIndex===0 && (event.key==='Enter'||event.key===' ')){
+  if(event.target!==screen || screen.tabIndex!==0 ||
+     event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if(event.key==='Enter'||event.key===' '){
     event.preventDefault();
     if(!event.repeat) togglePlayback();
+    return;
   }
+  if(event.key!=='ArrowLeft' && event.key!=='ArrowRight') return;
+  event.preventDefault();
+  if(pendingPaused!==null) return;
+  const duration=player.getDuration();
+  if(!Number.isFinite(duration)||duration<=0) return;
+  const offset=event.key==='ArrowLeft'?-5:5;
+  const position=player.getCurrentTime();
+  if(Number.isFinite(position)) player.seekTo(Math.max(0,Math.min(duration,position+offset)),true);
 });
 async function connectPause(frame,request,position){
   try {
