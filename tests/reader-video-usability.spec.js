@@ -19,6 +19,13 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(frame).toHaveAttribute('allowfullscreen','');
  await expect(frame).toHaveCSS('pointer-events','none');
  await expect(frame).toHaveAttribute('tabindex','-1');
+ await page.getByRole('button',{name:'開啟畫質選擇'}).click();
+ await expect(frame).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+firstId+'?autoplay=1&playsinline=1&controls=1&loop=1&playlist='+firstId+'&mute=1');
+ await expect(frame).toHaveCSS('pointer-events','auto');
+ await expect(page.getByRole('button',{name:'全螢幕播放'})).toBeHidden();
+ await page.getByRole('button',{name:'隱藏畫質選擇'}).click();
+ await expect(frame).toHaveAttribute('src',/controls=0/);
+ await expect(frame).toHaveCSS('pointer-events','none');
  const screen=page.locator('#screen');
  const fullscreen=page.getByRole('button',{name:'全螢幕播放'});
  await fullscreen.click();
