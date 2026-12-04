@@ -45,6 +45,34 @@ for(const [label,...actions] of [
   group.append(...actions);
   controls.append(group);
 }
+const speed=document.createElement('select');
+speed.className='video-action';
+const speedLabel=document.createElement('label');
+speedLabel.className='video-speed';
+speedLabel.append('播放速度',speed);
+controls.querySelector('[aria-label="觀看設定"]').append(speedLabel);
+let preferredRate=1;
+function resetSpeed(){
+  speed.replaceChildren(new Option('1×', '1'));
+  speed.disabled=true;
+}
+function refreshSpeed(target){
+  const rates=target.getAvailablePlaybackRates();
+  if(!rates.length) return;
+  const changed=rates.join(',')!==[...speed.options].map(option=>option.value).join(',');
+  if(changed) speed.replaceChildren(...rates.map(rate=>new Option(rate+'×',String(rate))));
+  speed.value=String(target.getPlaybackRate());
+  speed.disabled=rates.length<2;
+  if(changed && rates.includes(preferredRate) && target.getPlaybackRate()!==preferredRate){
+    target.setPlaybackRate(preferredRate);
+  }
+}
+speed.addEventListener('change',()=>{
+  preferredRate=Number(speed.value);
+  player.setPlaybackRate(preferredRate);
+  speed.value=String(player.getPlaybackRate());
+});
+resetSpeed();
 const progress=document.createElement('input');
 progress.type='range';
 progress.min='0';
@@ -186,6 +214,7 @@ function clearPlaybackRequest(){
   pendingPaused=null;
 }
 function resetPause(){
+  resetSpeed();
   resetProgress();
   clearPlaybackRequest();
   setPaused(false);
@@ -298,11 +327,16 @@ async function connectPause(frame,request,position){
           fullscreenAudio.disabled=false;
           updateAudio(isMuted());
           updatePause(target.getPlayerState());
+          refreshSpeed(target);
           syncProgress();
           progressTimer=setInterval(syncProgress,500);
         },
-        onStateChange({data}){
+        onPlaybackRateChange({data}){
+          if(request===serial&&!playbackFailed) speed.value=String(data);
+        },
+        onStateChange({data,target}){
           if(request!==serial||playbackFailed) return;
+          if(data===1 && target) refreshSpeed(target);
           if(data===1 && autoplayBlocked){
             autoplayBlocked=false;
             showReadyStatus();
@@ -324,6 +358,7 @@ async function connectPause(frame,request,position){
         onError(){
           if(request!==serial) return;
           playbackFailed=true;
+          resetSpeed();
           resetProgress();
           clearPlaybackRequest();
           finishLoading();
