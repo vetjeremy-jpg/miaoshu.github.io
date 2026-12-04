@@ -56,3 +56,10 @@ body.immersive .controls .playback-controls{flex-basis:100%}
 .zoom-pages button{min-height:44px}
 .zoom-pages button:focus-visible{outline:2px solid #ffe0a0;outline-offset:2px}
 .zoom-pages #zoom-counter{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.reader-exits #copy-page{min-height:44px;padding:0 8px;font-size:.82rem;white-space:nowrap}
+.reader-exits #copy-page:focus-visible{outline:2px solid #ffe0a0;outline-offset:2px}
+@media(max-width:360px){
+ .top.reader-exits{gap:4px}
+ .reader-exits a,.reader-exits #copy-page{padding-inline:6px;font-size:.75rem;white-space:nowrap}
+}
