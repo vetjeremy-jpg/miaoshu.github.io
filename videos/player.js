@@ -410,6 +410,44 @@ buttons.forEach((button,index)=>button.addEventListener('click',()=>{
   selectVideo(index);
   screen.closest('#player').scrollIntoView({behavior:'auto',block:'start'});
 }));
+const jumpForm=document.createElement('form');
+jumpForm.className='video-jump';
+jumpForm.noValidate=true;
+const jumpLabel=document.createElement('label');
+jumpLabel.textContent='影片編號';
+const jumpInput=document.createElement('input');
+jumpInput.type='number';
+jumpInput.inputMode='numeric';
+jumpInput.min='1';
+jumpInput.max=String(videos.length);
+jumpInput.placeholder='1–'+videos.length;
+jumpInput.setAttribute('aria-describedby','video-jump-status');
+jumpLabel.append(jumpInput);
+const jumpButton=controlButton('跳到影片');
+jumpButton.type='submit';
+const jumpStatus=document.createElement('p');
+jumpStatus.id='video-jump-status';
+jumpStatus.setAttribute('role','status');
+jumpForm.append(jumpLabel,jumpButton,jumpStatus);
+document.getElementById('playlist-title').after(jumpForm);
+jumpInput.addEventListener('input',()=>{
+  jumpInput.removeAttribute('aria-invalid');
+  jumpStatus.textContent='';
+});
+jumpForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  const number=jumpInput.valueAsNumber;
+  if(!Number.isInteger(number)||number<1||number>videos.length){
+    jumpInput.setAttribute('aria-invalid','true');
+    jumpStatus.textContent='請輸入 1 到 '+videos.length+' 的影片編號。';
+    jumpInput.focus();
+    return;
+  }
+  jumpStatus.textContent='';
+  selectVideo(number-1);
+  screen.closest('#player').scrollIntoView({behavior:'auto',block:'start'});
+  screen.focus({preventScroll:true});
+});
 function autoplay(){embed({muted:true});}
 addEventListener('pagehide',()=>idle());
 addEventListener('pageshow',event=>{if(event.persisted)autoplay();});
