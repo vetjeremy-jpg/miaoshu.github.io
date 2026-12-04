@@ -58,6 +58,13 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(exitFullscreen).toHaveCSS('opacity','0');
  await page.mouse.move(60,60);
  await expect(exitFullscreen).toHaveCSS('opacity','1');
+ await screen.click();
+ await expect(screen).toHaveClass(/video-paused/);
+ await expect(exitFullscreen).toBeHidden();
+ await page.mouse.move(75,75);
+ await expect(exitFullscreen).toBeHidden();
+ await screen.click();
+ await expect(screen).not.toHaveClass(/video-paused/);
  await expect(exitFullscreen).toHaveCSS('opacity','0');
  await page.mouse.move(90,90);
  await exitFullscreen.click();
