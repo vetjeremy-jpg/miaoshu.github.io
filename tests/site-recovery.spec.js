@@ -45,3 +45,28 @@ test('gallery opens one album and returns to the same cover on mobile', async ({
  await expect(page.locator('main > .gallery:visible')).toHaveCount(0);
  await expect(cover).toBeFocused();
 });
+
+test('comic paging retains keyboard focus and ignores multi-touch gestures',async({page})=>{
+ await page.setViewportSize({width:390,height:740});
+ await page.route('https://**/*',route=>route.abort());
+ await page.goto('books/jiankangjie-tingquanyin/comic/#page-2',{waitUntil:'domcontentloaded'});
+ const prev=page.locator('#prev'),next=page.locator('#next');
+ await prev.press('Enter');
+ await expect(page).toHaveURL(/#page-1$/);
+ await expect(next).toBeFocused();
+ const book=page.locator('#book');
+ await book.evaluate(element=>{
+  const finger=(identifier,clientX)=>new Touch({identifier,target:element,clientX,clientY:100});
+  const send=(type,touches,changedTouches=[])=>element.dispatchEvent(new TouchEvent(type,{touches,changedTouches,bubbles:true}));
+  send('touchstart',[finger(1,200)]);
+  send('touchmove',[finger(1,195),finger(2,185)]);
+  send('touchend',[],[finger(1,90)]);
+ });
+ await expect(page).toHaveURL(/#page-1$/);
+ await book.evaluate(element=>{
+  const finger=clientX=>new Touch({identifier:1,target:element,clientX,clientY:100});
+  element.dispatchEvent(new TouchEvent('touchstart',{touches:[finger(200)],bubbles:true}));
+  element.dispatchEvent(new TouchEvent('touchend',{changedTouches:[finger(90)],bubbles:true}));
+ });
+ await expect(page).toHaveURL(/#page-2$/);
+});

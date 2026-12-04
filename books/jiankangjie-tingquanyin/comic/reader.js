@@ -154,7 +154,10 @@ function render(direction=0){
  book.setAttribute('aria-busy','false');select.value=String(page);$('immersive-title').textContent=pages[page].title;
  $('counter').textContent=(spread()&&page+1<pages.length?(page+1)+'–'+(page+2):page+1)+' / '+pages.length;
  $('status').textContent=pages[page].title+(spread()&&page+1<pages.length?' ／ '+pages[page+1].title:'');
- $('prev').disabled=page===0;$('next').disabled=page+count()>=pages.length;
+ const prev=$('prev'), next=$('next'), focused=document.activeElement;
+ prev.disabled=page===0;next.disabled=page+count()>=pages.length;
+ if(focused===prev&&prev.disabled&&!next.disabled)next.focus({preventScroll:true});
+ if(focused===next&&next.disabled&&!prev.disabled)prev.focus({preventScroll:true});
  $('prev').textContent=spread()?'← 上一跨頁':'← 上一頁';$('next').textContent=spread()?'下一跨頁 →':'下一頁 →';
  if(mode){mode.textContent=single?'雙頁閱讀':'單頁閱讀';mode.setAttribute('aria-pressed',String(single));mode.hidden=!wide.matches}
  $('progress').style.width=(Math.min(page+count(),pages.length)/pages.length*100)+'%';
@@ -185,8 +188,21 @@ zoom.addEventListener('close',()=>{
  const target=immersive?$('immersive-zoom'):book.querySelector('.page-button');
  target?.focus({preventScroll:true});
 });
-book.addEventListener('touchstart',e=>{if(e.touches.length===1){const t=e.touches[0];touch={x:t.clientX,y:t.clientY}}else touch=null},{passive:true});
-book.addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;touch=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){lastSwipe=Date.now();turn(dx<0?1:-1)}},{passive:true});
+book.addEventListener('touchstart',event=>{
+ touch=event.touches.length===1?event.touches[0]:null;
+},{passive:true});
+book.addEventListener('touchmove',event=>{
+ if(event.touches.length!==1)touch=null;
+},{passive:true});
+book.addEventListener('touchend',event=>{
+ const start=touch;
+ touch=null;
+ if(!start||event.touches.length)return;
+ const end=Array.from(event.changedTouches).find(point=>point.identifier===start.identifier);
+ if(!end)return;
+ const dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+ if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){lastSwipe=Date.now();turn(dx<0?1:-1)}
+},{passive:true});
 book.addEventListener('touchcancel',()=>touch=null,{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&immersive&&!zoom.open){collapse();return}if(zoom.open||/SELECT|INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'){e.preventDefault();turn(1)}if(e.key==='ArrowLeft'){e.preventDefault();turn(-1)}});
 let loadingCatalog=false;
