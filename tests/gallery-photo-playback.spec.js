@@ -121,6 +121,11 @@ test('full-screen photo view hides controls and restores them without closing th
   await expect(viewer.locator('.photo-viewer-caption')).toBeHidden();
   const image = viewer.locator('.photo-viewer-image');
   await expect(image).toBeVisible();
+  await image.click({position: {x: 100, y: 20}});
+  await expect(fullscreen).toBeHidden();
+  await expect(viewer.locator('.photo-viewer-play')).toHaveText('暫停');
+  await image.click({position: {x: 100, y: 20}});
+  await expect(viewer.locator('.photo-viewer-play')).toHaveText('播放');
   await page.keyboard.press('End');
   await expect(viewer.locator('.photo-viewer-count')).toHaveText('3 ／ 3');
   await page.keyboard.press('Home');
@@ -140,7 +145,12 @@ test('full-screen photo view hides controls and restores them without closing th
   await expect(fullscreen).toBeVisible();
   await expect(viewer.locator('.photo-viewer-count')).toHaveText('2 ／ 3');
   await fullscreen.click();
-  await viewer.locator('.photo-viewer-stage').click({position:{x:100,y:15}});
+  await viewer.locator('.photo-viewer-stage').evaluate(stage => {
+    const tap = new Touch({identifier: 1, target: stage, clientX: 100,
+      clientY: stage.getBoundingClientRect().top + 15});
+    stage.dispatchEvent(new TouchEvent('touchstart', {bubbles: true, touches: [tap]}));
+    stage.dispatchEvent(new TouchEvent('touchend', {bubbles: true, cancelable: true, changedTouches: [tap]}));
+  });
   await expect(fullscreen).toBeFocused();
   await expect(viewer.locator('.photo-viewer-count')).toHaveText('2 ／ 3');
 });
