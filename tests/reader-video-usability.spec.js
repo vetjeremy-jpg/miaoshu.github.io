@@ -68,6 +68,13 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(page.getByRole('status')).toContainText('暫時無法播放');
  await page.getByRole('button',{name:'重新載入影片',exact:true}).click();
  await expect(page.getByRole('status')).toBeEmpty();
+ const progress=page.getByRole('slider',{name:'影片播放進度'});
+ await expect(progress).toHaveValue('42');
+ await expect(page.locator('.video-progress')).toContainText('0:42 / 2:00');
+ await progress.press('ArrowRight');
+ await expect(frame).toHaveAttribute('data-seek-position','43');
+ await progress.press('ArrowLeft');
+ await expect(frame).toHaveAttribute('data-seek-position','42');
  const forward=page.getByRole('button',{name:'快轉 5 秒'});
  const rewind=page.getByRole('button',{name:'倒轉 5 秒'});
  await forward.click();
