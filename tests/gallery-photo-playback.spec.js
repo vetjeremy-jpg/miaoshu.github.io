@@ -156,3 +156,28 @@ test('photo failure in full-screen reveals media controls and focuses retry', as
   await expect(viewer.getByRole('button', {name: '重試照片'})).toBeFocused();
   await expect(viewer.locator('.photo-viewer-count')).toHaveText('2 ／ 3');
 });
+
+test('a slow built-in photo offers retry while preserving its preview and position', async ({page}) => {
+  await page.clock.install();
+  let finish;
+  await page.route('**/*04_36_27.png', async route => {
+    await new Promise(resolve => { finish = resolve; });
+    await route.fulfill({path: 'assets/optimized/photo-03.webp', contentType: 'image/webp'});
+  });
+  await page.goto('gallery/#earlier-work', {waitUntil: 'domcontentloaded'});
+  await page.getByRole('button', {name: '從第一張開始'}).click();
+  const viewer = page.locator('dialog[open]');
+  const image = viewer.locator('.photo-viewer-image');
+  const retry = viewer.getByRole('button', {name: '重試照片'});
+  await expect(image).toBeVisible();
+  await expect.poll(() => typeof finish).toBe('function');
+  await page.clock.fastForward(8100);
+  await expect(retry).toBeVisible();
+  await expect(image).toBeVisible();
+  await retry.click();
+  await expect(viewer.locator('.photo-viewer-count')).toHaveText('1 ／ 3');
+  finish();
+  await expect(image).toHaveAttribute('src', /04_36_27\.png$/);
+  await expect(retry).toBeHidden();
+  await expect(image).toBeVisible();
+});
