@@ -79,9 +79,17 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(exitFullscreen).toHaveCSS('opacity','0');
  await page.mouse.move(60,60);
  await expect(exitFullscreen).toHaveCSS('opacity','1');
+ const fullscreenAudio=screen.locator('.video-fullscreen-audio');
+ await expect(fullscreenAudio).toHaveCSS('opacity','1');
+ await expect(fullscreenAudio).toHaveText('開啟聲音');
+ await fullscreenAudio.click();
+ await expect(fullscreenAudio).toHaveText('靜音');
+ await fullscreenAudio.click();
+ await expect(fullscreenAudio).toHaveText('開啟聲音');
  await screen.click();
  await expect(screen).toHaveClass(/video-paused/);
  await expect(exitFullscreen).toBeHidden();
+ await expect(fullscreenAudio).toBeHidden();
  await page.mouse.move(75,75);
  await expect(exitFullscreen).toBeHidden();
  await expect(frame).toHaveAttribute('data-hidden-while-pausing','true');
@@ -101,7 +109,11 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await fullscreen.click();
  await expect(screen).toHaveClass(/video-fullscreen-fallback/);
  await expect(exitFullscreen).toHaveCSS('opacity','0');
- await screen.dispatchEvent('pointerdown',{pointerType:'touch'});
+ await screen.evaluate(element=>{
+   element.dispatchEvent(new PointerEvent('click',{pointerType:'touch',clientY:20,bubbles:true}));
+ });
+ await expect(screen).not.toHaveClass(/video-paused/);
+ await expect(fullscreenAudio).toHaveCSS('opacity','1');
  await expect(exitFullscreen).toHaveCSS('opacity','1');
  await page.keyboard.press('Escape');
  await expect(screen).not.toHaveClass(/video-fullscreen-fallback/);

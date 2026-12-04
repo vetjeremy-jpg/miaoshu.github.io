@@ -5,7 +5,7 @@ const videos=buttons.map(button=>({id:button.dataset.video,title:button.textCont
 let selected=Math.max(0,videos.findIndex(v=>v.id===new URLSearchParams(location.search).get('video'))),timer,serial=0;
 let showQuality=false, startMuted=false, resumePosition=0;
 const controls=document.createElement('div');controls.className='video-controls';controls.style.cssText='display:flex;flex-wrap:wrap;gap:10px;margin:16px 0';
-const previous=document.createElement('button'),next=document.createElement('button'),pause=document.createElement('button'),audio=document.createElement('button'),stop=document.createElement('button'),retry=document.createElement('button'),fullscreen=document.createElement('button'),quality=document.createElement('button'),exitFullscreen=document.createElement('button');for(const b of [previous,next,pause,audio,stop,retry,fullscreen,quality,exitFullscreen]){b.type='button';b.style.cssText='min-height:48px;padding:10px 16px;border:1px solid #c8aa70;border-radius:8px;background:#142332;color:#ead8b3;font:inherit;cursor:pointer;touch-action:manipulation'}stop.textContent='■ 停止播放';retry.textContent='重新載入影片';fullscreen.textContent='全螢幕播放';exitFullscreen.textContent='退出全螢幕';exitFullscreen.className='video-fullscreen-exit';quality.textContent='開啟畫質選擇';previous.textContent='上一部';next.textContent='下一部';controls.append(previous,next,pause,audio,stop,retry,fullscreen,quality);controls.hidden=true;controls.style.display='none';
+const previous=document.createElement('button'),next=document.createElement('button'),pause=document.createElement('button'),audio=document.createElement('button'),fullscreenAudio=document.createElement('button'),stop=document.createElement('button'),retry=document.createElement('button'),fullscreen=document.createElement('button'),quality=document.createElement('button'),exitFullscreen=document.createElement('button');for(const b of [previous,next,pause,audio,fullscreenAudio,stop,retry,fullscreen,quality,exitFullscreen]){b.type='button';b.style.cssText='min-height:48px;padding:10px 16px;border:1px solid #c8aa70;border-radius:8px;background:#142332;color:#ead8b3;font:inherit;cursor:pointer;touch-action:manipulation'}stop.textContent='■ 停止播放';retry.textContent='重新載入影片';fullscreen.textContent='全螢幕播放';exitFullscreen.textContent='退出全螢幕';exitFullscreen.className='video-fullscreen-exit';fullscreenAudio.className='video-fullscreen-audio';quality.textContent='開啟畫質選擇';previous.textContent='上一部';next.textContent='下一部';controls.append(previous,next,pause,audio,stop,retry,fullscreen,quality);controls.hidden=true;controls.style.display='none';
 let exitButtonTimer;
 screen.tabIndex=-1;
 function hideExitButton(){
@@ -66,8 +66,9 @@ function isMuted(){
 }
 function updateAudio(muted){
   audio.textContent=muted?'開啟聲音':'靜音';
+  fullscreenAudio.textContent=audio.textContent;
 }
-audio.onclick=()=>{
+audio.onclick=fullscreenAudio.onclick=()=>{
   if(audio.disabled) return;
   const muted=isMuted();
   if(muted) player.unMute();
@@ -85,6 +86,7 @@ function resetPause(){
   player=undefined;
   pause.disabled=true;
   audio.disabled=true;
+  fullscreenAudio.disabled=true;
   updateAudio(startMuted);
   pause.textContent='暫停影片';
 }
@@ -124,7 +126,14 @@ function togglePlayback(){
 }
 pause.onclick=togglePlayback;
 screen.addEventListener('click',event=>{
-  if(!showQuality && event.target===screen) togglePlayback();
+  if(showQuality||event.target!==screen) return;
+  const isFullscreen=document.fullscreenElement===screen||screen.classList.contains('video-fullscreen-fallback');
+  if(isFullscreen && event.pointerType==='touch' && !screen.classList.contains('video-paused') &&
+     event.clientY-screen.getBoundingClientRect().top<72){
+    showExitButton();
+    return;
+  }
+  togglePlayback();
 });
 screen.addEventListener('keydown',event=>{
   if(event.target===screen && screen.tabIndex===0 && (event.key==='Enter'||event.key===' ')){
@@ -143,6 +152,7 @@ async function connectPause(frame,request,position){
           if(position>0) target.seekTo(position,true);
           pause.disabled=false;
           audio.disabled=false;
+          fullscreenAudio.disabled=false;
           updateAudio(isMuted());
           updatePause(target.getPlayerState());
         },
@@ -171,7 +181,7 @@ if(!showQuality){
   frame.tabIndex=-1;
 }
 frame.src='https://www.youtube-nocookie.com/embed/'+videos[selected].id+'?autoplay=1&playsinline=1&controls='+(showQuality?'1':'0')+'&loop=1&playlist='+videos[selected].id+(muted?'&mute=1':'')+'&enablejsapi=1&origin='+encodeURIComponent(location.origin);
-frame.title='短片 '+videos[selected].title;frame.allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share;fullscreen';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;frame.onload=()=>{if(request!==serial)return;clearTimeout(timer);screen.removeAttribute('aria-busy');};frame.onerror=()=>{if(request!==serial)return;clearTimeout(timer);screen.removeAttribute('aria-busy');status.textContent='播放器暫時無法開啟，可點選「重新載入」再試一次。'};screen.replaceChildren(frame,exitFullscreen);connectPause(frame,request,position);timer=setTimeout(()=>{if(request!==serial)return;screen.removeAttribute('aria-busy');status.textContent='播放器載入較慢，可點選「重新載入」再試一次。'},8000)}
+frame.title='短片 '+videos[selected].title;frame.allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share;fullscreen';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;frame.onload=()=>{if(request!==serial)return;clearTimeout(timer);screen.removeAttribute('aria-busy');};frame.onerror=()=>{if(request!==serial)return;clearTimeout(timer);screen.removeAttribute('aria-busy');status.textContent='播放器暫時無法開啟，可點選「重新載入」再試一次。'};screen.replaceChildren(frame,fullscreenAudio,exitFullscreen);connectPause(frame,request,position);timer=setTimeout(()=>{if(request!==serial)return;screen.removeAttribute('aria-busy');status.textContent='播放器載入較慢，可點選「重新載入」再試一次。'},8000)}
 quality.onclick=()=>{
   const position=pause.disabled?resumePosition:player.getCurrentTime();
   const muted=isMuted();
