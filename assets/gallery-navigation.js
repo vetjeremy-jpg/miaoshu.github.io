@@ -208,12 +208,16 @@
       touch = event.touches.length === 1 && !event.target.closest('button')
         ? event.touches[0] : null;
     }, {passive: true});
+    stage.addEventListener('touchmove', event => {
+      if (event.touches.length !== 1) touch = null;
+    }, {passive: true});
     stage.addEventListener('touchcancel', () => { touch = null; }, {passive: true});
     stage.addEventListener('touchend', event => {
       const start = touch;
       touch = null;
       if (!start || event.touches.length) return;
-      const point = event.changedTouches[0];
+      const point = Array.from(event.changedTouches).find(touch => touch.identifier === start.identifier);
+      if (!point) return;
       const dx = point.clientX - start.clientX;
       const dy = point.clientY - start.clientY;
       if (isImmersive() && dy >= 65 && dy > 1.5 * Math.abs(dx)) {

@@ -68,6 +68,15 @@ for (const {hash, first, second, third, last} of [
     await jump.selectOption(String(await jump.locator('option').count()-1));
     await expect(count).toHaveText(last);
     await image.evaluate(img => {
+      const finger = (identifier, clientX) => new Touch({identifier, target: img, clientX, clientY: 200});
+      const first = finger(1, 200);
+      const second = finger(2, 160);
+      img.dispatchEvent(new TouchEvent('touchstart', {bubbles: true, touches: [first]}));
+      img.dispatchEvent(new TouchEvent('touchmove', {bubbles: true, touches: [first, second]}));
+      img.dispatchEvent(new TouchEvent('touchend', {bubbles: true, cancelable: true, changedTouches: [finger(2, 80)]}));
+    });
+    await expect(count).toHaveText(last);
+    await image.evaluate(img => {
       const start = new Touch({identifier: 1, target: img, clientX: 200, clientY: 200});
       const end = new Touch({identifier: 1, target: img, clientX: 100, clientY: 204});
       img.dispatchEvent(new TouchEvent('touchstart', {bubbles: true, touches: [start]}));
