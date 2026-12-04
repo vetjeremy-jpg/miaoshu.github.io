@@ -337,3 +337,18 @@ test('comic Home and End jump to reading boundaries without hijacking chapter se
  expect(keyConsumed).toBe(false);
  await expect(page).toHaveURL(/#page-5$/);
 });
+
+test('comic zoom keeps keyboard focus on a usable paging button at either end',async({page})=>{
+ await page.setViewportSize({width:360,height:760});
+ await page.route('https://lh3.googleusercontent.com/**',route=>route.fulfill({contentType:'image/gif',body:Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')}));
+ await page.goto('books/jiankangjie-tingquanyin/comic/#page-38');
+ await page.locator('#book .page-button').first().click();
+ const prev=page.locator('#zoom-prev');
+ const next=page.locator('#zoom-next');
+ await next.press('Enter');
+ await expect(next).toBeDisabled();
+ await expect(prev).toBeFocused();
+ await prev.press('Home');
+ await expect(prev).toBeDisabled();
+ await expect(next).toBeFocused();
+});
