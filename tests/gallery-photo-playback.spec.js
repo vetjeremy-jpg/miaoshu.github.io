@@ -85,6 +85,14 @@ for (const {hash, first, second, third, last} of [
     await page.keyboard.press('Escape');
     await expect(viewer).toHaveCount(0);
     await expect(start).toBeFocused();
+
+    const photo = page.locator('main > .gallery:visible figure > a').nth(1);
+    // Some touch browsers keep focus on the previous button when a photo link is tapped.
+    await photo.evaluate(link => link.addEventListener('mousedown', event => event.preventDefault(), {once: true}));
+    await photo.click();
+    await expect(count).toHaveText(second);
+    await page.keyboard.press('Escape');
+    await expect(photo).toBeFocused();
   });
 }
 
