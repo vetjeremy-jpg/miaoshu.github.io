@@ -105,7 +105,18 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(exitFullscreen).toHaveCSS('opacity','1');
  await page.keyboard.press('Escape');
  await expect(screen).not.toHaveClass(/video-fullscreen-fallback/);
+ const previous=page.getByRole('button',{name:'上一部',exact:true});
+ const next=page.getByRole('button',{name:'下一部',exact:true});
+ await expect(previous).toBeDisabled();
  await enableSound.click();
+ const nextId=await page.locator('.video-pick').nth(1).getAttribute('data-video');
+ await next.click();
+ await expect(page).toHaveURL(new RegExp('video='+nextId));
+ await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',nextId);
+ await expect(mute).toBeEnabled();
+ await previous.click();
+ await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',firstId);
+ await expect(previous).toBeDisabled();
  const pick=page.locator('.video-pick').nth(1),id=await pick.getAttribute('data-video');await pick.click();await expect(page).toHaveURL(new RegExp('video='+id));await expect(page.locator('#screen iframe')).toHaveAttribute('src',new RegExp(id));
  await expect(mute).toBeEnabled();
  await expect(frame).not.toHaveAttribute('src',/mute=1/);
