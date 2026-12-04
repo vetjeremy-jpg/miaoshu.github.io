@@ -2,6 +2,14 @@
 (() => {
   if (!document.body.classList.contains('gallery-page')) return;
 
+  const preferenceKey = 'miaoshu-gallery-playback';
+  let preferences = {};
+  try { preferences = JSON.parse(localStorage.getItem(preferenceKey)) || {}; } catch {}
+  const savePreference = (key, value) => {
+    preferences = {...preferences, [key]:value};
+    try { localStorage.setItem(preferenceKey, JSON.stringify(preferences)); } catch {}
+  };
+
   window.setupGalleryPhotoControls = (viewer, move) => {
     const bar = viewer.querySelector('.photo-viewer-bar');
     const shell = viewer.querySelector('.photo-viewer-shell');
@@ -39,7 +47,7 @@
     const fullscreenButton = document.createElement('button');
     fullscreenButton.type = 'button';
     fullscreenButton.textContent = '全螢幕';
-    fullscreenButton.setAttribute('aria-description', '按 Esc 或向下滑動可返回控制列');
+    fullscreenButton.setAttribute('aria-description', '按 Esc、向下滑動或輕點畫面上緣可返回控制列');
     fullscreenButton.className = 'photo-viewer-fullscreen';
     bar.insertBefore(fullscreenButton, bar.querySelector('.photo-viewer-close'));
     stage.tabIndex = -1;
@@ -74,6 +82,12 @@
       event.preventDefault();
       leaveImmersive();
     });
+    stage.addEventListener('click', event => {
+      if (!isImmersive() || !event.detail ||
+          event.clientY - stage.getBoundingClientRect().top > 48) return;
+      event.stopPropagation();
+      leaveImmersive();
+    }, true);
     const controls = document.createElement('div');
     controls.className = 'photo-viewer-controls';
     controls.setAttribute('role', 'group');
@@ -83,11 +97,13 @@
     controls.append(arrows[0], play, arrows[1]);
     stage.after(controls);
     hint.textContent =
-      '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · 全螢幕可按 Esc 或向下滑動返回';
+      '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · 全螢幕可按 Esc、向下滑動或輕點畫面上緣返回';
 
     let albumLength;
     captionToggle.addEventListener('click', () => {
-      applyCaption(captionToggle.getAttribute('aria-expanded') !== 'true', albumLength);
+      const expanded = captionToggle.getAttribute('aria-expanded') !== 'true';
+      savePreference('caption', expanded);
+      applyCaption(expanded, albumLength);
     });
     let playing = false;
     let timer;
@@ -124,6 +140,7 @@
     };
 
     speed.addEventListener('change', () => {
+      savePreference('speed', speed.value);
       clearTimeout(timer);
       timer = undefined;
       schedule();
@@ -194,7 +211,8 @@
       controls.hidden = length < 2;
       image.classList.toggle('photo-viewer-clickable', length > 1);
       albumLength = length;
-      applyCaption(true, length);
+      applyCaption(preferences.caption !== false, length);
+      speed.value = ['3','5','8'].includes(preferences.speed) ? preferences.speed : '5';
       for (const arrow of arrows) arrow.hidden = length < 2;
       (play.hidden ? viewer.querySelector('.photo-viewer-close') : play).focus({preventScroll: true});
     };

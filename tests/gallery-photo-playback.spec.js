@@ -114,4 +114,21 @@ test('full-screen photo view hides controls and restores them without closing th
   });
   await expect(fullscreen).toBeVisible();
   await expect(viewer.locator('.photo-viewer-count')).toHaveText('2 ／ 3');
+  await fullscreen.click();
+  await viewer.locator('.photo-viewer-stage').click({position:{x:100,y:15}});
+  await expect(fullscreen).toBeFocused();
+  await expect(viewer.locator('.photo-viewer-count')).toHaveText('2 ／ 3');
+});
+
+test('gallery remembers playback speed and caption preference after reload',async ({page})=>{
+  await page.goto('gallery/#earlier-work');
+  const start=page.getByRole('button',{name:'從第一張開始'});
+  await start.click();
+  const viewer=page.locator('dialog[open]');
+  await viewer.getByRole('combobox',{name:'照片播放速度'}).selectOption('8');
+  await viewer.getByRole('button',{name:'隱藏說明'}).click();
+  await page.reload();
+  await start.click();
+  await expect(viewer.getByRole('combobox',{name:'照片播放速度'})).toHaveValue('8');
+  await expect(viewer.getByRole('button',{name:'顯示說明'})).toHaveAttribute('aria-expanded','false');
 });
