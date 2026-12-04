@@ -20,6 +20,7 @@
  const retry=dialog.querySelector('.photo-viewer-reload');
  let current=0,returnFocus=null,previousOverflow='',touch=null,requestId=0,pendingFull=null;
  const neighbors=new Map();
+ const resetControls=window.setupGalleryPhotoControls?.(dialog,offset=>show(current+offset));
  function warmNeighbors(){
   if(navigator.connection&&navigator.connection.saveData)return;
   const urls=[current,(current+1)%links.length,(current-1+links.length)%links.length].map(i=>{const p=links[i].querySelector('img');return p.currentSrc||p.src});
@@ -60,25 +61,28 @@
  for(const albumLinks of albums.values())albumLinks.forEach((link,index)=>link.addEventListener('click',event=>{
   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();links=albumLinks;returnFocus=document.activeElement?.matches('.gallery-start')?document.activeElement:link;show(index);previousOverflow=document.body.style.overflow;
-  document.body.style.overflow='hidden';dialog.showModal();dialog.querySelector('.photo-viewer-close').focus();
+  document.body.style.overflow='hidden';dialog.showModal();
+  if(resetControls)resetControls(links.length);else dialog.querySelector('.photo-viewer-close').focus();
  }));
  dialog.querySelector('.photo-viewer-close').addEventListener('click',()=>dialog.close());
- dialog.querySelector('.photo-viewer-prev').addEventListener('click',()=>show(current-1));
- dialog.querySelector('.photo-viewer-next').addEventListener('click',()=>show(current+1));
- dialog.addEventListener('keydown',event=>{
-  if(event.altKey||event.ctrlKey||event.metaKey)return;
-  if(event.key==='ArrowLeft'){event.preventDefault();show(current-1)}
-  if(event.key==='ArrowRight'){event.preventDefault();show(current+1)}
- });
  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
  dialog.addEventListener('close',()=>{for(const img of neighbors.values())img.src='';neighbors.clear();requestId++;if(pendingFull){pendingFull.onload=null;pendingFull.onerror=null;pendingFull=null}document.body.style.overflow=previousOverflow;returnFocus?.focus({preventScroll:true})});
- const stage=dialog.querySelector('.photo-viewer-stage');
- stage.addEventListener('touchstart',event=>{touch=event.touches.length===1?{x:event.touches[0].clientX,y:event.touches[0].clientY}:null},{passive:true});
- stage.addEventListener('touchmove',event=>{if(event.touches.length!==1)touch=null},{passive:true});
- stage.addEventListener('touchcancel',()=>{touch=null},{passive:true});
- stage.addEventListener('touchend',event=>{
-  if(!touch||event.touches.length){touch=null;return}
-  const point=event.changedTouches[0],dx=point.clientX-touch.x,dy=point.clientY-touch.y;touch=null;
-  if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)show(current+(dx<0?1:-1));
- },{passive:true});
+ if(!resetControls){
+  dialog.querySelector('.photo-viewer-prev').addEventListener('click',()=>show(current-1));
+  dialog.querySelector('.photo-viewer-next').addEventListener('click',()=>show(current+1));
+  dialog.addEventListener('keydown',event=>{
+   if(event.altKey||event.ctrlKey||event.metaKey)return;
+   if(event.key==='ArrowLeft'){event.preventDefault();show(current-1)}
+   if(event.key==='ArrowRight'){event.preventDefault();show(current+1)}
+  });
+  const stage=dialog.querySelector('.photo-viewer-stage');
+  stage.addEventListener('touchstart',event=>{touch=event.touches.length===1?{x:event.touches[0].clientX,y:event.touches[0].clientY}:null},{passive:true});
+  stage.addEventListener('touchmove',event=>{if(event.touches.length!==1)touch=null},{passive:true});
+  stage.addEventListener('touchcancel',()=>{touch=null},{passive:true});
+  stage.addEventListener('touchend',event=>{
+   if(!touch||event.touches.length){touch=null;return}
+   const point=event.changedTouches[0],dx=point.clientX-touch.x,dy=point.clientY-touch.y;touch=null;
+   if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)show(current+(dx<0?1:-1));
+  },{passive:true});
+ }
 })();

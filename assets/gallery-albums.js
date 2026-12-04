@@ -60,23 +60,17 @@
     imageRequest(photos[(currentIndex + 1) % photos.length].imageUrl, 'low');
   };
 
-  let viewer;
-  let activeAlbum, currentIndex = 0, returnFocus, prevOverflow = '', touchStart, serial = 0, pending, loadTimer;
+  let viewer, resetControls;
+  let activeAlbum, currentIndex = 0, returnFocus, prevOverflow = '', serial = 0, pending, loadTimer;
   const setupViewer = () => {
     if (viewer || !window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
     viewer = element('dialog', 'photo-viewer gallery-photo-viewer');
     viewer.setAttribute('aria-label', '攝影作品放大瀏覽');
-    viewer.innerHTML = '<div class="photo-viewer-shell"><header class="photo-viewer-bar"><span class="photo-viewer-count" role="status" aria-live="polite"></span><button type="button" class="photo-viewer-close" aria-label="關閉">關閉 ×</button></header><div class="photo-viewer-stage"><button type="button" class="photo-viewer-prev" aria-label="上一張">‹</button><img class="photo-viewer-image" alt=""><p class="photo-viewer-loading" role="status" aria-live="polite">照片載入中…</p><button type="button" class="photo-viewer-retry" hidden>重新載入照片</button><button type="button" class="photo-viewer-next" aria-label="下一張">›</button></div><footer class="photo-viewer-caption"><h2 class="gallery-photo-title"></h2><p class="gallery-photo-description photo-story"></p><span class="photo-viewer-hint">左右滑動或使用方向鍵切換 · Esc 關閉</span></footer></div>';
+    viewer.innerHTML = '<div class="photo-viewer-shell"><header class="photo-viewer-bar"><span class="photo-viewer-count" role="status" aria-live="polite"></span><button type="button" class="photo-viewer-retry" hidden>重新載入照片</button><button type="button" class="photo-viewer-close" aria-label="關閉">關閉 ×</button></header><div class="photo-viewer-stage"><button type="button" class="photo-viewer-prev" aria-label="上一張">‹</button><img class="photo-viewer-image" alt=""><p class="photo-viewer-loading" role="status" aria-live="polite">照片載入中…</p><button type="button" class="photo-viewer-next" aria-label="下一張">›</button></div><footer class="photo-viewer-caption"><h2 class="gallery-photo-title"></h2><p class="gallery-photo-description photo-story"></p><span class="photo-viewer-hint">左右滑動或使用方向鍵切換 · Esc 關閉</span></footer></div>';
     doc.body.append(viewer);
     viewer.querySelector('.photo-viewer-close').addEventListener('click', () => viewer.close());
-    viewer.querySelector('.photo-viewer-retry').addEventListener('click', () => { nearbyImages.delete(activeAlbum.photos[currentIndex].imageUrl); show(currentIndex); });
-    viewer.querySelector('.photo-viewer-prev').addEventListener('click', () => show(currentIndex - 1));
-    viewer.querySelector('.photo-viewer-next').addEventListener('click', () => show(currentIndex + 1));
-    viewer.addEventListener('keydown', event => {
-      if (event.altKey || event.metaKey || event.ctrlKey) return;
-      if (event.key === 'ArrowLeft') { event.preventDefault(); show(currentIndex - 1); }
-      if (event.key === 'ArrowRight') { event.preventDefault(); show(currentIndex + 1); }
-    });
+    viewer.querySelector('.photo-viewer-retry').addEventListener('click', () => { viewer.querySelector('.photo-viewer-close').focus({preventScroll: true}); nearbyImages.delete(activeAlbum.photos[currentIndex].imageUrl); show(currentIndex); });
+    resetControls = window.setupGalleryPhotoControls(viewer, offset => show(currentIndex + offset));
     viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
     viewer.addEventListener('close', () => {
       serial++;
@@ -87,20 +81,6 @@
       doc.body.style.overflow = prevOverflow;
       if (returnFocus) returnFocus.focus({preventScroll:true});
     });
-    const stage = viewer.querySelector('.photo-viewer-stage');
-    stage.addEventListener('touchstart', event => {
-      touchStart = event.touches.length === 1 ?
-        {x:event.touches[0].clientX, y:event.touches[0].clientY} : null;
-    }, {passive:true});
-    stage.addEventListener('touchcancel', () => { touchStart = null; }, {passive:true});
-    stage.addEventListener('touchend', event => {
-      if (!touchStart || event.touches.length !== 0) { touchStart = null; return; }
-      const point = event.changedTouches[0];
-      const dx = point.clientX - touchStart.x;
-      const dy = point.clientY - touchStart.y;
-      touchStart = null;
-      if (Math.abs(dx) > 65 && Math.abs(dx) > 1.5 * Math.abs(dy)) show(currentIndex + (dx < 0 ? 1 : -1));
-    }, {passive:true});
   };
 
   const show = index => {
@@ -194,7 +174,7 @@
     doc.body.style.overflow = 'hidden';
     viewer.showModal();
     show(index);
-    viewer.querySelector('.photo-viewer-close').focus();
+    resetControls(album.photos.length);
     return true;
   };
 
