@@ -156,3 +156,28 @@ test('photo failure in full-screen reveals media controls and focuses retry', as
   await expect(viewer.getByRole('button', {name: '重試照片'})).toBeFocused();
   await expect(viewer.locator('.photo-viewer-count')).toHaveText('2 ／ 3');
 });
+
+test('panning a zoomed photo leaves the photo and full-screen mode in place', async ({page}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(document, 'fullscreenEnabled', {value: false});
+    Object.defineProperty(window.visualViewport, 'scale', {value: 2, configurable: true});
+  });
+  await page.goto('gallery/#earlier-work', {waitUntil: 'domcontentloaded'});
+  await page.getByRole('button', {name: '從第一張開始'}).click();
+  const viewer = page.locator('dialog[open]');
+  const fullscreen = viewer.getByRole('button', {name: '全螢幕', exact: true});
+  await fullscreen.click();
+  const stage = viewer.locator('.photo-viewer-stage');
+  await stage.evaluate(element => {
+    for (const [x, y] of [[50, 200], [170, 350]]) {
+      const start = new Touch({identifier: 1, target: element, clientX: 170, clientY: 200});
+      const end = new Touch({identifier: 1, target: element, clientX: x, clientY: y});
+      element.dispatchEvent(new TouchEvent('touchstart', {bubbles: true, touches: [start]}));
+      element.dispatchEvent(new TouchEvent('touchend', {bubbles: true, cancelable: true, changedTouches: [end]}));
+    }
+  });
+  await expect(fullscreen).toBeHidden();
+  await expect(viewer.locator('.photo-viewer-count')).toHaveText('1 ／ 3');
+  await page.keyboard.press('Escape');
+  await expect(fullscreen).toBeFocused();
+});
