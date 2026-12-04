@@ -20,10 +20,18 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
        this.events=events;
        window.videoTestPlayer=this;
        this.state=1;
+       this.rate=1;
        this.muted=new URL(frame.src).searchParams.get('mute')==='1';
        queueMicrotask(()=>events.onReady({target:this}));
      }
      getPlayerState(){return this.state;}
+     getAvailablePlaybackRates(){return [0.5,1,1.5,2];}
+     getPlaybackRate(){return this.rate;}
+     setPlaybackRate(rate){
+       this.rate=rate;
+       this.frame.dataset.playbackRate=String(rate);
+       this.events.onPlaybackRateChange({data:rate});
+     }
      getCurrentTime(){return Number(this.frame.dataset.seekPosition??42);}
      getDuration(){return 120;}
      isMuted(){return this.muted;}
@@ -81,6 +89,9 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(frame).toHaveAttribute('data-seek-position','47');
  await rewind.click();
  await expect(frame).toHaveAttribute('data-seek-position','42');
+ const speed=page.getByRole('combobox',{name:'播放速度'});
+ await speed.selectOption('1.5');
+ await expect(frame).toHaveAttribute('data-playback-rate','1.5');
  const enableSound=page.getByRole('button',{name:'開啟聲音',exact:true});
  const mute=page.getByRole('button',{name:'靜音',exact:true});
  await page.locator('#screen').press('m');
@@ -177,6 +188,7 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(page).toHaveURL(new RegExp('video='+nextId));
  await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',nextId);
  await expect(mute).toBeEnabled();
+ await expect(speed).toHaveValue('1.5');
  await previous.click();
  await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',firstId);
  await expect(previous).toBeDisabled();
