@@ -281,3 +281,16 @@ html[data-reading-theme="paper"] footer{border-color:var(--line)}
 /* Chapter view retains the full book in HTML without laying out every chapter. */
 body[data-book-id] .chapter[hidden]{display:none!important}
 body[data-book-id] :is(.toc a,.reader-controls button,.chapter-nav a){touch-action:manipulation}
+
+
+/* Consistent, readable touch targets and visible pressed states across novel controls. */
+body[data-book-id] .reader-controls button,
+body[data-book-id] .chapter-tools button,
+body[data-book-id] .chapter-bookmark,
+body[data-book-id] .chapter-like,
+body[data-book-id] .chapter-nav a{min-height:48px}
+body[data-book-id] .reader-controls button{min-width:48px}
+body[data-book-id] .reader-controls button[aria-pressed="true"]{background:rgba(228,210,175,.18);border-color:var(--gold2);color:var(--gold2)}
+body[data-book-id] .reader-controls button:disabled{opacity:.48;cursor:not-allowed}
+.reader-font-status{width:auto!important;flex:0 0 auto;color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:430px){.reader-controls>span.reader-font-status{width:auto;font-size:12px}}
