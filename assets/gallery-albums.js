@@ -259,7 +259,7 @@
         link.append(img);
         link.addEventListener('click', event => {
           if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          const trigger = doc.activeElement?.matches('.gallery-start') ? doc.activeElement : link;
+          const trigger = !event.isTrusted && doc.activeElement?.matches('.gallery-start') ? doc.activeElement : link;
           if (openPhoto(album, index, trigger)) event.preventDefault();
         });
         const caption = element('figcaption');
