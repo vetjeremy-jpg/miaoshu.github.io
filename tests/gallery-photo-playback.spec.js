@@ -53,7 +53,7 @@ for (const {hash, first, second, third, last} of [
     expect(playBox.y).toBe(nextBox.y);
     expect(nextBox.y).toBeGreaterThanOrEqual(imageBox.y + imageBox.height - 1);
     await next.click();
-    await expect(play).toHaveText('播放');
+    await expect(play).toHaveText('暫停');
     await page.keyboard.press('ArrowLeft');
     await expect(count).toHaveText(third);
     await page.keyboard.press('ArrowLeft');
@@ -69,6 +69,11 @@ for (const {hash, first, second, third, last} of [
     await expect(count).toHaveText(second);
     await jump.selectOption(String(await jump.locator('option').count()-1));
     await expect(count).toHaveText(last);
+    await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+    await page.clock.fastForward(3100);
+    await expect(count).toHaveText(first);
+    await expect(play).toHaveText('暫停');
+    await jump.selectOption(String(await jump.locator('option').count()-1));
     await image.evaluate(img => {
       const start = new Touch({identifier: 1, target: img, clientX: 200, clientY: 200});
       const end = new Touch({identifier: 1, target: img, clientX: 100, clientY: 204});
@@ -76,7 +81,7 @@ for (const {hash, first, second, third, last} of [
       img.dispatchEvent(new TouchEvent('touchend', {bubbles: true, cancelable: true, changedTouches: [end]}));
     });
     await expect(count).toHaveText(first);
-    await expect(play).toHaveText('播放');
+    await expect(play).toHaveText('暫停');
     await page.keyboard.press('Escape');
     await expect(viewer).toHaveCount(0);
     await expect(start).toBeFocused();

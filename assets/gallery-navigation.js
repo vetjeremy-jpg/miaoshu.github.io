@@ -112,9 +112,14 @@
     let playing = false;
     let timer;
     let touch;
+    const retry = viewer.querySelector('.photo-viewer-retry, .photo-viewer-reload');
+    const clearPlaybackTimer = () => {
+      clearTimeout(timer);
+      timer = undefined;
+    };
     const schedule = () => {
-      if (!playing || !viewer.open || document.hidden || timer || image.hidden ||
-          !image.complete || !image.naturalWidth) return;
+      if (!playing || !viewer.open || document.hidden || timer ||
+          (retry.hidden && (image.hidden || !image.complete || !image.naturalWidth))) return;
       timer = setTimeout(() => {
         timer = undefined;
         if (!playing || !viewer.open || document.hidden) return;
@@ -124,8 +129,7 @@
     };
     const stop = () => {
       playing = false;
-      clearTimeout(timer);
-      timer = undefined;
+      clearPlaybackTimer();
       play.textContent = '播放';
       count.setAttribute('aria-live', 'polite');
     };
@@ -139,28 +143,27 @@
     };
     const step = offset => {
       if (play.hidden) return;
-      stop();
+      clearPlaybackTimer();
       move(offset);
+      schedule();
     };
 
     jump.addEventListener('change', () => step(Number(jump.value) - photoIndex));
     speed.addEventListener('change', () => {
       savePreference('speed', speed.value);
-      clearTimeout(timer);
-      timer = undefined;
+      clearPlaybackTimer();
       schedule();
     });
     play.addEventListener('click', toggle);
     image.addEventListener('click', toggle);
     image.addEventListener('load', () => queueMicrotask(schedule));
-    image.addEventListener('error', () => {
-      if (image.hidden) stop();
+    retry.addEventListener('click', () => {
+      clearPlaybackTimer();
+      queueMicrotask(schedule);
     });
-    const retry = viewer.querySelector('.photo-viewer-retry, .photo-viewer-reload');
-    retry.addEventListener('click', stop);
     new MutationObserver(() => {
       if (retry.hidden || !image.hidden) return;
-      stop();
+      schedule();
       if (isImmersive()) {
         leaveImmersive();
         retry.focus({preventScroll: true});
@@ -202,7 +205,8 @@
       touch = null;
     });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && viewer.open) stop();
+      if (document.hidden) clearPlaybackTimer();
+      else schedule();
     });
     stage.addEventListener('touchstart', event => {
       touch = event.touches.length === 1 && !event.target.closest('button')
