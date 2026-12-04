@@ -86,3 +86,32 @@ test('single-photo albums hide playback and paging controls', async ({page}) => 
   await viewer.locator('.photo-viewer-close').click();
   await expect(viewer).toHaveCount(0);
 });
+
+test('full-screen photo view hides controls and restores them without closing the album', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 740});
+  // Simulate a browser that can expand the photo to its viewport only.
+  await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', {value: false}));
+  await page.goto('gallery/#earlier-work', {waitUntil: 'domcontentloaded'});
+  await page.getByRole('button', {name: '從第一張開始'}).click();
+  const viewer = page.locator('dialog[open]');
+  const fullscreen = viewer.getByRole('button', {name: '全螢幕', exact: true});
+  await fullscreen.click();
+  await expect(viewer.locator('button:visible, select:visible')).toHaveCount(0);
+  await expect(viewer.locator('.photo-viewer-caption')).toBeHidden();
+  const image = viewer.locator('.photo-viewer-image');
+  await expect(image).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(viewer.locator('.photo-viewer-count')).toHaveText('2 ／ 3');
+  await page.keyboard.press('Escape');
+  await expect(fullscreen).toBeFocused();
+  await expect(viewer).toBeVisible();
+  await fullscreen.click();
+  await image.evaluate(img => {
+    const start = new Touch({identifier: 1, target: img, clientX: 140, clientY: 150});
+    const end = new Touch({identifier: 1, target: img, clientX: 145, clientY: 250});
+    img.dispatchEvent(new TouchEvent('touchstart', {bubbles: true, touches: [start]}));
+    img.dispatchEvent(new TouchEvent('touchend', {bubbles: true, cancelable: true, changedTouches: [end]}));
+  });
+  await expect(fullscreen).toBeVisible();
+  await expect(viewer.locator('.photo-viewer-count')).toHaveText('2 ／ 3');
+});
