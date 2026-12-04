@@ -80,8 +80,8 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  const spacing=document.createElement('button');spacing.type='button';spacing.textContent='行距：舒適';
  const focus=document.createElement('button');focus.type='button';focus.textContent='專注閱讀';
  comfort.append(spacing,focus);(document.querySelector('#continue-reading')||document.querySelector('#toc')||document.querySelector('main'))?.before(comfort);
- let wide=get('wide-spacing')==='1';function applySpacing(){document.body.classList.toggle('moonlit-wide-spacing',wide);spacing.textContent=wide?'行距：寬鬆':'行距：舒適';spacing.setAttribute('aria-pressed',String(wide))}applySpacing();spacing.addEventListener('click',()=>{wide=!wide;set('wide-spacing',wide?'1':'0');applySpacing()});
- let focused=get('focus-mode')==='1';function applyFocus(){document.body.classList.toggle('moonlit-focus-mode',focused);focus.textContent=focused?'退出專注閱讀':'專注閱讀';focus.setAttribute('aria-pressed',String(focused))}applyFocus();focus.addEventListener('click',()=>{focused=!focused;set('focus-mode',focused?'1':'0');applyFocus()});
+ let wide=get('wide-spacing')==='1';function applySpacing(){document.body.classList.toggle('moonlit-wide-spacing',wide);spacing.textContent=wide?'行距：寬鬆':'行距：舒適';spacing.setAttribute('aria-pressed',String(wide));spacing.setAttribute('aria-label',wide?'切換為舒適行距；目前寬鬆':'切換為寬鬆行距；目前舒適')}applySpacing();spacing.addEventListener('click',()=>{wide=!wide;set('wide-spacing',wide?'1':'0');applySpacing()});
+ let focused=get('focus-mode')==='1';const syncQuickFocus=()=>{const button=document.querySelector('.moonlit-reader-dock [data-act="focus"]');if(!button)return;button.setAttribute('aria-pressed',String(focused));button.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');button.title=focused?'退出專注閱讀':'啟用專注閱讀';button.textContent=focused?'◑':'◐'};function applyFocus(){document.body.classList.toggle('moonlit-focus-mode',focused);focus.textContent=focused?'退出專注閱讀':'專注閱讀';focus.setAttribute('aria-pressed',String(focused));focus.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');syncQuickFocus()}applyFocus();focus.addEventListener('click',()=>{focused=!focused;set('focus-mode',focused?'1':'0');applyFocus()});const quickDockObserver=new MutationObserver(()=>{if(!document.querySelector('.moonlit-reader-dock'))return;syncQuickFocus();window.__moonlitSyncFontControls?.();quickDockObserver.disconnect()});quickDockObserver.observe(document.body,{childList:true,subtree:true});
 
  const searchLink=document.createElement('a');searchLink.href='../../search/';searchLink.className='moonlit-search-link';searchLink.textContent='⌕ 搜尋全站創作';searchLink.setAttribute('aria-label','搜尋小說、章節、攝影及札記');const readerNav=document.querySelector('nav')||document.querySelector('header');readerNav?.append(searchLink);
 
@@ -121,13 +121,32 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  const root=document.documentElement;
  let size=Math.max(16,Math.min(24,Number(get('font-size'))||18));
  function syncSize(){size=Math.max(16,Math.min(24,parseFloat(root.style.getPropertyValue('--reader-size'))||size))}
- function applySize(){root.style.setProperty('--reader-size',size+'px');set('font-size',String(size));const smaller=document.getElementById('font-smaller'),larger=document.getElementById('font-larger'),reset=document.getElementById('font-reset');if(smaller){smaller.disabled=size<=16;smaller.setAttribute('aria-label',size<=16?'縮小字級（已達最小 16 像素）':'縮小字級')}if(larger){larger.disabled=size>=24;larger.setAttribute('aria-label',size>=24?'放大字級（已達最大 24 像素）':'放大字級')}if(reset){reset.disabled=size===18;reset.setAttribute('aria-label',size===18?'還原字級（目前為預設 18 像素）':'還原字級')}}
+ const smallerButton=document.getElementById('font-smaller'),largerButton=document.getElementById('font-larger'),resetButton=document.getElementById('font-reset');
+ function syncFontControls(){
+  const current=Math.max(16,Math.min(24,parseFloat(root.style.getPropertyValue('--reader-size'))||size));
+  size=current;
+  const atMinimum=current<=16,atMaximum=current>=24,atDefault=current===18;
+  const setState=(button,disabled,title)=>{if(!button)return;button.disabled=disabled;button.title=title;button.style.opacity=disabled?'0.45':'';button.style.cursor=disabled?'not-allowed':''};
+  if(smallerButton)smallerButton.setAttribute('aria-label','縮小內文字級');
+  if(largerButton)largerButton.setAttribute('aria-label','放大內文字級');
+  if(resetButton)resetButton.setAttribute('aria-label','還原內文字級至 18 像素');
+  setState(smallerButton,atMinimum,atMinimum?'已是最小字級':'縮小內文字級');
+  setState(largerButton,atMaximum,atMaximum?'已是最大字級':'放大內文字級');
+  setState(resetButton,atDefault,atDefault?'目前已是預設字級':'還原內文字級至 18 像素');
+  const dock=document.querySelector('.moonlit-reader-dock');
+  setState(dock?.querySelector('[data-act="smaller"]'),atMinimum,atMinimum?'已是最小字級':'縮小文字');
+  setState(dock?.querySelector('[data-act="larger"]'),atMaximum,atMaximum?'已是最大字級':'放大文字');
+ }
+ window.__moonlitSyncFontControls=syncFontControls;
+ function applySize(){root.style.setProperty('--reader-size',size+'px');set('font-size',String(size));syncFontControls()}
+
  applySize();
- document.getElementById('font-smaller')?.addEventListener('click',()=>{syncSize();size=Math.max(16,size-1);applySize()});
- document.getElementById('font-larger')?.addEventListener('click',()=>{syncSize();size=Math.min(24,size+1);applySize()});
- document.getElementById('font-reset')?.addEventListener('click',()=>{size=18;applySize()});
+ new MutationObserver(syncFontControls).observe(root,{attributes:true,attributeFilter:['style']});
+ smallerButton?.addEventListener('click',()=>{syncSize();size=Math.max(16,size-1);applySize()});
+ largerButton?.addEventListener('click',()=>{syncSize();size=Math.min(24,size+1);applySize()});
+ resetButton?.addEventListener('click',()=>{size=18;applySize()});
  /* Mobile quick access to the permanent audiobook player. */
- const audioQuick=document.createElement('button');audioQuick.type='button';audioQuick.className='reader-audio-quick';audioQuick.textContent='🎧';audioQuick.setAttribute('aria-label','開啟有聲閱讀');audioQuick.addEventListener('click',()=>{const player=document.getElementById('audiobook-player')||document.getElementById('audiobook-launcher');player?.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>document.getElementById('audio-play')?.focus(),350)});document.body.append(audioQuick);
+ const audioQuick=document.createElement('button');audioQuick.type='button';audioQuick.className='reader-audio-quick';audioQuick.textContent='🎧';audioQuick.setAttribute('aria-label','開啟有聲閱讀播放器');audioQuick.title='開啟有聲閱讀播放器';audioQuick.addEventListener('click',()=>{const player=document.getElementById('audiobook-player')||document.getElementById('audiobook-launcher');player?.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>document.getElementById('audio-play')?.focus(),350)});document.body.append(audioQuick);
 
  const input=document.getElementById('chapter-search'),status=document.getElementById('chapter-search-status');
  const links=[...document.querySelectorAll('#toc .toc a[href^="#chapter-"]')];
@@ -164,7 +183,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
   const saved=bookmarks();shelf.replaceChildren();
   if(!saved.length){const li=document.createElement('li');li.className='empty-shelf';li.textContent='還沒有收藏章節。閱讀時點選「收藏本章」即可加入。';shelf.append(li)}
   saved.forEach(id=>{const li=document.createElement('li'),a=document.createElement('a');a.href='#'+id;a.textContent=valid(id).querySelector('h2').textContent;li.append(a);shelf.append(li)});
-  chapters.forEach(chapter=>{const button=chapter.querySelector('.chapter-bookmark');if(button){const active=saved.includes(chapter.id);button.setAttribute('aria-pressed',String(active));button.textContent=active?'▣ 已收藏':'▢ 收藏本章'}});
+  chapters.forEach(chapter=>{const button=chapter.querySelector('.chapter-bookmark');if(button){const active=saved.includes(chapter.id),title=chapter.querySelector('h2')?.textContent||'本章';button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',active?'取消收藏本章：'+title:'收藏本章：'+title);button.textContent=active?'▣ 已收藏':'▢ 收藏本章'}});
  }
  chapters.forEach(chapter=>{
   const title=chapter.querySelector('h2')?.textContent||'章節';
@@ -197,9 +216,9 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
   // Other books use book-scoped keys to avoid sharing counts across novels.
   const likeKey=chapter=>bookId==='fushengsuiyue'?chapter.id:bookId+'-'+chapter.id;
   const buttons=new Map(),counts={},liked=new Set(),touched=new Set();
-  function render(key){const button=buttons.get(key);if(!button)return;const active=liked.has(key);button.disabled=false;button.setAttribute('aria-pressed',String(active));button.textContent=(active?'♥ 已喜歡本章':'♡ 喜歡本章')+' · '+Number(counts[key]||0)}
+  function render(key){const button=buttons.get(key);if(!button)return;const active=liked.has(key),title=button.dataset.chapterTitle||'本章';button.disabled=false;button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',(active?'取消喜歡本章：':'喜歡本章：')+title);button.textContent=(active?'♥ 已喜歡本章':'♡ 喜歡本章')+' · '+Number(counts[key]||0)}
   chapters.forEach(chapter=>{
-   const button=document.createElement('button');button.type='button';button.className='chapter-like';button.disabled=false;button.textContent='♡ 喜歡本章';button.setAttribute('aria-label','喜歡或取消喜歡'+chapter.querySelector('h2').textContent);
+   const button=document.createElement('button');button.type='button';button.className='chapter-like';button.disabled=false;button.textContent='♡ 喜歡本章';button.dataset.chapterTitle=chapter.querySelector('h2').textContent;button.setAttribute('aria-label','喜歡本章：'+button.dataset.chapterTitle);
    const key=likeKey(chapter);
    chapter.querySelector('.chapter-bookmark').after(button);buttons.set(key,button);
    button.addEventListener('click',async()=>{
