@@ -119,7 +119,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  const root=document.documentElement;
  let size=Math.max(16,Math.min(24,Number(get('font-size'))||18));
  function syncSize(){size=Math.max(16,Math.min(24,parseFloat(root.style.getPropertyValue('--reader-size'))||size))}
- function applySize(){root.style.setProperty('--reader-size',size+'px');set('font-size',String(size))}
+ function applySize(){root.style.setProperty('--reader-size',size+'px');set('font-size',String(size));const smaller=document.getElementById('font-smaller'),larger=document.getElementById('font-larger'),reset=document.getElementById('font-reset');if(smaller){smaller.disabled=size<=16;smaller.setAttribute('aria-label',size<=16?'縮小字級（已達最小 16 像素）':'縮小字級')}if(larger){larger.disabled=size>=24;larger.setAttribute('aria-label',size>=24?'放大字級（已達最大 24 像素）':'放大字級')}if(reset){reset.disabled=size===18;reset.setAttribute('aria-label',size===18?'還原字級（目前為預設 18 像素）':'還原字級')}}
  applySize();
  document.getElementById('font-smaller')?.addEventListener('click',()=>{syncSize();size=Math.max(16,size-1);applySize()});
  document.getElementById('font-larger')?.addEventListener('click',()=>{syncSize();size=Math.min(24,size+1);applySize()});
