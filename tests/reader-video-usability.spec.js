@@ -46,7 +46,7 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  const frame=page.locator('#screen iframe');
  await page.setViewportSize({width:360,height:800});
  const controls=page.locator('.video-controls');
- await expect(controls.getByRole('group')).toHaveCount(4);
+ await expect(controls.getByRole('group')).toHaveCount(5);
  const layout=await controls.evaluate(element=>({
    fits:element.getBoundingClientRect().right<=innerWidth,
    minHeight:Math.min(...[...element.querySelectorAll('button')].map(button=>button.getBoundingClientRect().height))
@@ -68,6 +68,12 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(page.getByRole('status')).toContainText('暫時無法播放');
  await page.getByRole('button',{name:'重新載入影片',exact:true}).click();
  await expect(page.getByRole('status')).toBeEmpty();
+ const forward=page.getByRole('button',{name:'快轉 5 秒'});
+ const rewind=page.getByRole('button',{name:'倒轉 5 秒'});
+ await forward.click();
+ await expect(frame).toHaveAttribute('data-seek-position','47');
+ await rewind.click();
+ await expect(frame).toHaveAttribute('data-seek-position','42');
  const enableSound=page.getByRole('button',{name:'開啟聲音',exact:true});
  const mute=page.getByRole('button',{name:'靜音',exact:true});
  await enableSound.click();
