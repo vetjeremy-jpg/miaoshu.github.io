@@ -39,6 +39,10 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(frame).toHaveCount(1);
  await page.getByRole('button',{name:'繼續播放',exact:true}).click();
  await expect(pause).toBeEnabled();
+ await page.locator('#screen').click();
+ await expect(page.getByRole('button',{name:'繼續播放',exact:true})).toBeEnabled();
+ await page.locator('#screen').click();
+ await expect(pause).toBeEnabled();
  await page.getByRole('button',{name:'開啟畫質選擇'}).click();
  await expect(frame).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+firstId+'?autoplay=1&playsinline=1&controls=1&loop=1&playlist='+firstId+'&mute=1'+apiParams);
  await expect(frame).toHaveCSS('pointer-events','auto');

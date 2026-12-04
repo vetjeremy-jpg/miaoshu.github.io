@@ -69,11 +69,16 @@ function resetPause(){
 function updatePause(state){
   pause.textContent=state===1||state===3?'暫停影片':state===2?'繼續播放':'播放影片';
 }
-pause.onclick=()=>{
+function togglePlayback(){
+  if(pause.disabled) return;
   const state=player.getPlayerState();
   if(state===1||state===3) player.pauseVideo();
   else player.playVideo();
-};
+}
+pause.onclick=togglePlayback;
+screen.addEventListener('click',event=>{
+  if(!showQuality && event.target===screen) togglePlayback();
+});
 async function connectPause(frame,request){
   try {
     const yt=await loadPlayerAPI();
