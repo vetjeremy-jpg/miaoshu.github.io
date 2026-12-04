@@ -2,7 +2,11 @@
 (()=>{'use strict';
 const screen=document.getElementById('screen'),buttons=[...document.querySelectorAll('.video-pick')];
 const videos=buttons.map(button=>({id:button.dataset.video,title:button.textContent.trim()}));if(!videos.length)return;
-let selected=Math.max(0,videos.findIndex(v=>v.id===new URLSearchParams(location.search).get('video'))),timer,serial=0;
+const pageParams=new URLSearchParams(location.search);
+const linkedVideoIndex=videos.findIndex(video=>video.id===pageParams.get('video'));
+const linkedTime=Number(pageParams.get('t'));
+const initialPosition=linkedVideoIndex>=0&&Number.isSafeInteger(linkedTime)&&linkedTime>0?linkedTime:0;
+let selected=Math.max(0,linkedVideoIndex),timer,serial=0;
 let showQuality=false, startMuted=false, resumePosition=0;
 const controls=document.createElement('div');
 controls.className='video-controls';
@@ -321,7 +325,10 @@ async function connectPause(frame,request,position){
           if(request!==serial||playbackFailed) return;
           finishLoading();
           if(!autoplayBlocked) showReadyStatus();
-          if(position>0) target.seekTo(position,true);
+          if(position>0){
+            const duration=target.getDuration();
+            target.seekTo(duration>0?Math.min(position,Math.max(0,duration-1)):position,true);
+          }
           rewind.disabled=forward.disabled=pause.disabled=false;
           audio.disabled=false;
           fullscreenAudio.disabled=false;
@@ -380,7 +387,7 @@ async function connectPause(frame,request,position){
 function update(sync=false){
 previous.disabled=selected===0;
 next.disabled=selected===videos.length-1;
-buttons.forEach((b,i)=>i===selected?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));if(sync){const u=new URL(location.href);u.searchParams.set('video',videos[selected].id);try{history.replaceState(null,'',u)}catch{}}}
+buttons.forEach((b,i)=>i===selected?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));if(sync){const u=new URL(location.href);u.searchParams.set('video',videos[selected].id);u.searchParams.delete('t');try{history.replaceState(null,'',u)}catch{}}}
 function idle(message=''){controls.prepend(progressRow);hideExitButton();screen.classList.remove('video-fullscreen-fallback');serial++;resetPause();clearTimeout(timer);screen.removeAttribute('aria-busy');const play=document.createElement('button');play.type='button';play.className='play-primary';play.id='play-video';play.textContent='▶ 播放影片';play.onclick=embed;screen.replaceChildren(play);controls.hidden=true;status.textContent=message}
 function embed({muted=isMuted(),position=0}={}){startMuted=muted;resumePosition=position;const request=++serial;resetPause();clearTimeout(timer);status.textContent='正在載入影片…';screen.setAttribute('aria-busy','true');controls.hidden=false;const frame=document.createElement('iframe');
 if(!showQuality){
@@ -429,10 +436,12 @@ const jumpStatus=document.createElement('p');
 jumpStatus.id='video-jump-status';
 jumpStatus.setAttribute('role','status');
 const copyLink=controlButton('複製目前影片連結');
-jumpForm.append(jumpLabel,jumpButton,copyLink,jumpStatus);
-copyLink.addEventListener('click',async()=>{
+const copyTimedLink=controlButton('複製含時間的連結');
+jumpForm.append(jumpLabel,jumpButton,copyLink,copyTimedLink,jumpStatus);
+async function copyVideoLink(withTime){
   const url=new URL(location.pathname,location.origin);
   url.searchParams.set('video',videos[selected].id);
+  if(withTime) url.searchParams.set('t',String(Math.floor(currentPosition())));
   try {
     await navigator.clipboard.writeText(url.href);
     jumpStatus.textContent='已複製影片連結。';
@@ -442,7 +451,9 @@ copyLink.addEventListener('click',async()=>{
     link.textContent=url.href;
     jumpStatus.replaceChildren('請手動複製這個連結。',link);
   }
-});
+}
+copyLink.addEventListener('click',()=>copyVideoLink(false));
+copyTimedLink.addEventListener('click',()=>copyVideoLink(true));
 document.getElementById('playlist-title').after(jumpForm);
 jumpInput.addEventListener('input',()=>{
   jumpInput.removeAttribute('aria-invalid');
@@ -466,5 +477,5 @@ function autoplay(){embed({muted:true});}
 addEventListener('pagehide',()=>idle());
 addEventListener('pageshow',event=>{if(event.persisted)autoplay();});
 update();
-autoplay();
+embed({muted:true,position:initialPosition});
 })();

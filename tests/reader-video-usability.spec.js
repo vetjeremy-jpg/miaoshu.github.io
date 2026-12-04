@@ -221,8 +221,15 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await page.getByRole('button',{name:'複製目前影片連結'}).click();
  await expect(page.locator('#video-jump-status')).toHaveText('已複製影片連結。');
  expect(await page.evaluate(()=>new URL(window.copiedVideoUrl).searchParams.get('video'))).toBe(fourth);
+ await page.getByRole('button',{name:'複製含時間的連結'}).click();
+ const timedLink=await page.evaluate(()=>window.copiedVideoUrl);
+ expect(new URL(timedLink).searchParams.get('t')).toBe('42');
  await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw new Error('denied');};});
  await page.getByRole('button',{name:'複製目前影片連結'}).click();
  await expect(page.locator('#video-jump-status a')).toHaveAttribute('href',new RegExp('video='+fourth));
+
+ await page.goto(timedLink);
+ await expect(frame).toHaveAttribute('data-seek-position','42');
+ await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',fourth);
 
 });
