@@ -12,6 +12,13 @@
     play.type = 'button';
     play.className = 'photo-viewer-play';
     play.textContent = '播放';
+    const speed = document.createElement('select');
+    speed.className = 'photo-viewer-speed';
+    speed.setAttribute('aria-label', '照片播放速度');
+    for (const seconds of [3, 5, 8]) {
+      speed.add(new Option(seconds + ' 秒／張', String(seconds), seconds === 5, seconds === 5));
+    }
+    bar.insertBefore(speed, bar.querySelector('button'));
     const controls = document.createElement('div');
     controls.className = 'photo-viewer-controls';
     controls.setAttribute('role', 'group');
@@ -34,7 +41,7 @@
         if (!playing || !viewer.open || document.hidden) return;
         move(1);
         schedule();
-      }, 5000);
+      }, Number(speed.value) * 1000);
     };
     const stop = () => {
       playing = false;
@@ -57,6 +64,11 @@
       move(offset);
     };
 
+    speed.addEventListener('change', () => {
+      clearTimeout(timer);
+      timer = undefined;
+      schedule();
+    });
     play.addEventListener('click', toggle);
     image.addEventListener('click', toggle);
     image.addEventListener('load', () => queueMicrotask(schedule));
@@ -71,7 +83,7 @@
     arrows[0].addEventListener('click', () => step(-1));
     arrows[1].addEventListener('click', () => step(1));
     viewer.addEventListener('keydown', event => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.target === speed) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         step(event.key === 'ArrowLeft' ? -1 : 1);
@@ -108,6 +120,7 @@
     return length => {
       stop();
       play.hidden = length < 2;
+      speed.hidden = length < 2;
       controls.hidden = length < 2;
       image.classList.toggle('photo-viewer-clickable', length > 1);
       viewer.querySelector('.photo-viewer-hint').hidden = length < 2;

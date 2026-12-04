@@ -34,7 +34,7 @@
   padding-top: max(4px, env(safe-area-inset-top));
 }
 .gallery-page .photo-viewer-count {
-  flex: 1 1 12rem;
+  flex: 1 1 5rem;
   overflow-wrap: anywhere;
 }
 .gallery-page .photo-viewer button {
@@ -80,4 +80,19 @@
 }
 .gallery-page .photo-viewer-controls button:active {
   background: #37485a;
+}
+
+.gallery-page .photo-viewer-speed {
+  min-height: 48px;
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #dce8f24a;
+  border-radius: 8px;
+  background: #151c24;
+  color: #e6d5b7;
+  font: 600 14px system-ui,sans-serif;
+}
+.gallery-page .photo-viewer-speed:focus-visible {
+  outline: 3px solid #e6d5b7;
+  outline-offset: 3px;
 }
