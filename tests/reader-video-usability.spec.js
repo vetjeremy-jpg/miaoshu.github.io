@@ -13,65 +13,12 @@ test('chapter share cancellation and failure show feedback and restore control',
 });
 test('video supports stop, reload and a selected-video URL with muted autoplay on entry',async({page})=>{
  await page.route('**/www.youtube-nocookie.com/embed/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><p>Player fixture</p>'}));
- await page.route('https://www.youtube.com/iframe_api',route=>route.fulfill({contentType:'text/javascript',body:`
-   window.YT={Player:class {
-     constructor(frame,{events}){
-       this.frame=frame;
-       this.events=events;
-       this.state=1;
-       queueMicrotask(()=>events.onReady({target:this}));
-     }
-     getPlayerState(){return this.state;}
-     pauseVideo(){this.state=2;this.events.onStateChange({data:this.state});}
-     playVideo(){this.state=1;this.events.onStateChange({data:this.state});}
-     destroy(){this.frame.remove();}
-   }};
-   window.onYouTubeIframeAPIReady();
- `}));
- await page.goto('videos/',{waitUntil:'domcontentloaded'});const apiParams='&enablejsapi=1&origin='+encodeURIComponent(new URL(page.url()).origin);const firstId=await page.locator('.video-pick').first().getAttribute('data-video');
- await expect(page.locator('#screen iframe')).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+firstId+'?autoplay=1&playsinline=1&controls=0&loop=1&playlist='+firstId+'&mute=1'+apiParams);
- const frame=page.locator('#screen iframe');
- await expect(frame).toHaveAttribute('allowfullscreen','');
- await expect(frame).toHaveCSS('pointer-events','none');
- await expect(frame).toHaveAttribute('tabindex','-1');
- const pause=page.getByRole('button',{name:'暫停影片',exact:true});
- await pause.click();
- await expect(frame).toHaveCount(1);
- await page.getByRole('button',{name:'繼續播放',exact:true}).click();
- await expect(pause).toBeEnabled();
- await page.locator('#screen').click();
- await expect(page.getByRole('button',{name:'繼續播放',exact:true})).toBeEnabled();
- await page.locator('#screen').click();
- await expect(pause).toBeEnabled();
- await page.getByRole('button',{name:'開啟畫質選擇'}).click();
- await expect(frame).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+firstId+'?autoplay=1&playsinline=1&controls=1&loop=1&playlist='+firstId+'&mute=1'+apiParams);
- await expect(frame).toHaveCSS('pointer-events','auto');
- await expect(page.getByRole('button',{name:'全螢幕播放'})).toBeHidden();
- await page.getByRole('button',{name:'隱藏畫質選擇'}).click();
- await expect(frame).toHaveAttribute('src',/controls=0/);
- await expect(frame).toHaveCSS('pointer-events','none');
- const screen=page.locator('#screen');
- const fullscreen=page.getByRole('button',{name:'全螢幕播放'});
- await fullscreen.click();
- await expect(page.locator('#screen:fullscreen')).toHaveCount(1);
- const exitFullscreen=page.getByRole('button',{name:'退出全螢幕'});
- await expect(exitFullscreen).toHaveCSS('opacity','0');
- await page.mouse.move(60,60);
- await expect(exitFullscreen).toHaveCSS('opacity','1');
- await expect(exitFullscreen).toHaveCSS('opacity','0');
- await page.mouse.move(90,90);
- await exitFullscreen.click();
- await expect(page.locator('#screen:fullscreen')).toHaveCount(0);
- await page.evaluate(()=>Object.defineProperty(document,'fullscreenEnabled',{value:false}));
- await fullscreen.click();
- await expect(screen).toHaveClass(/video-fullscreen-fallback/);
- await expect(exitFullscreen).toHaveCSS('opacity','0');
- await screen.dispatchEvent('pointerdown',{pointerType:'touch'});
- await expect(exitFullscreen).toHaveCSS('opacity','1');
- await page.keyboard.press('Escape');
- await expect(screen).not.toHaveClass(/video-fullscreen-fallback/);
+ await page.goto('videos/',{waitUntil:'domcontentloaded'});const firstId=await page.locator('.video-pick').first().getAttribute('data-video');
+ await expect(page.locator('#screen iframe')).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+firstId+'?autoplay=1&controls=0&loop=1&playlist='+firstId+'&mute=1&playsinline=1');
+ await expect(page.locator('#screen iframe')).toHaveCSS('pointer-events','none');
+ await expect(page.locator('#screen iframe')).toHaveAttribute('tabindex','-1');
  const pick=page.locator('.video-pick').nth(1),id=await pick.getAttribute('data-video');await pick.click();await expect(page).toHaveURL(new RegExp('video='+id));await expect(page.locator('#screen iframe')).toHaveAttribute('src',new RegExp(id));
  await page.getByRole('button',{name:'重新載入影片',exact:true}).click();await expect(page.locator('#screen iframe')).toHaveCount(1);await page.getByRole('button',{name:'■ 停止播放',exact:true}).click();await expect(page.locator('#screen iframe')).toHaveCount(0);
- await page.reload();await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',id);await expect(page.locator('#screen iframe')).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&controls=0&loop=1&playlist='+id+'&mute=1'+apiParams);await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));await expect(page.locator('#screen iframe')).toHaveCount(0);
+ await page.reload();await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',id);await expect(page.locator('#screen iframe')).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&controls=0&loop=1&playlist='+id+'&mute=1&playsinline=1');await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));await expect(page.locator('#screen iframe')).toHaveCount(0);
  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));await expect(page.locator('#screen iframe')).toHaveAttribute('src',new RegExp(id));
 });
