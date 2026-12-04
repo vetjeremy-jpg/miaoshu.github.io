@@ -21,6 +21,14 @@ const fullscreen=controlButton('全螢幕播放'),quality=controlButton('開啟�
 const stop=controlButton('■ 停止播放'),retry=controlButton('重新載入影片');
 const exitFullscreen=controlButton('退出全螢幕');
 exitFullscreen.classList.add('video-fullscreen-exit');
+for(const button of [fullscreen,exitFullscreen]) {
+  button.setAttribute('aria-keyshortcuts','F');
+  button.title='快捷鍵 F';
+}
+for(const button of [audio,fullscreenAudio]) {
+  button.setAttribute('aria-keyshortcuts','M');
+  button.title='快捷鍵 M';
+}
 fullscreenAudio.classList.add('video-fullscreen-audio');
 pause.classList.add('video-action-primary');
 for(const [label,...actions] of [
@@ -197,7 +205,7 @@ function setPaused(paused,label){
   if(keyboardControl){
     screen.setAttribute('role',paused?'button':'group');
     screen.setAttribute('aria-label',label);
-    screen.setAttribute('aria-keyshortcuts','Enter Space ArrowLeft ArrowRight');
+    screen.setAttribute('aria-keyshortcuts','Enter Space ArrowLeft ArrowRight F M');
     if(paused&&focusControls) screen.focus({preventScroll:true});
   } else {
     screen.removeAttribute('role');
@@ -239,6 +247,15 @@ screen.addEventListener('click',event=>{
 screen.addEventListener('keydown',event=>{
   if(event.target!==screen || screen.tabIndex!==0 ||
      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const key=event.key.toLowerCase();
+  if(key==='m'||key==='f'){
+    event.preventDefault();
+    if(event.repeat) return;
+    if(key==='m') audio.click();
+    else if(document.fullscreenElement===screen||screen.classList.contains('video-fullscreen-fallback')) exitFullscreen.click();
+    else fullscreen.click();
+    return;
+  }
   if(event.key==='Enter'||event.key===' '){
     event.preventDefault();
     if(!event.repeat) togglePlayback();
