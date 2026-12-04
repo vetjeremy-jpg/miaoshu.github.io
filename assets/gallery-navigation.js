@@ -7,6 +7,21 @@
     const stage = viewer.querySelector('.photo-viewer-stage');
     const image = stage.querySelector('img');
     const count = bar.querySelector('.photo-viewer-count');
+    const story = viewer.querySelector('.photo-viewer-caption .photo-story');
+    const hint = viewer.querySelector('.photo-viewer-hint');
+    const captionToggle = document.createElement('button');
+    captionToggle.type = 'button';
+    captionToggle.className = 'photo-viewer-caption-toggle';
+    const captionId = viewer.classList.contains('gallery-photo-viewer') ? 'cloud-photo-story' : 'gallery-photo-story';
+    story.id ||= captionId;
+    hint.id = captionId + '-hint';
+    captionToggle.setAttribute('aria-controls', story.id + ' ' + hint.id);
+    const applyCaption = (expanded, length) => {
+      story.hidden = !expanded;
+      hint.hidden = !expanded || length < 2;
+      captionToggle.setAttribute('aria-expanded', String(expanded));
+      captionToggle.textContent = expanded ? '隱藏說明' : '顯示說明';
+    };
     const arrows = viewer.querySelectorAll('.photo-viewer-prev, .photo-viewer-next');
     const play = document.createElement('button');
     play.type = 'button';
@@ -19,6 +34,7 @@
       speed.add(new Option(seconds + ' 秒／張', String(seconds), seconds === 5, seconds === 5));
     }
     bar.insertBefore(speed, bar.querySelector('button'));
+    bar.insertBefore(captionToggle, bar.querySelector('button'));
     const controls = document.createElement('div');
     controls.className = 'photo-viewer-controls';
     controls.setAttribute('role', 'group');
@@ -27,9 +43,13 @@
     arrows[1].textContent = '下一張';
     controls.append(arrows[0], play, arrows[1]);
     stage.after(controls);
-    viewer.querySelector('.photo-viewer-hint').textContent =
+    hint.textContent =
       '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · Esc 關閉';
 
+    let albumLength;
+    captionToggle.addEventListener('click', () => {
+      applyCaption(captionToggle.getAttribute('aria-expanded') !== 'true', albumLength);
+    });
     let playing = false;
     let timer;
     let touch;
@@ -123,7 +143,8 @@
       speed.hidden = length < 2;
       controls.hidden = length < 2;
       image.classList.toggle('photo-viewer-clickable', length > 1);
-      viewer.querySelector('.photo-viewer-hint').hidden = length < 2;
+      albumLength = length;
+      applyCaption(true, length);
       for (const arrow of arrows) arrow.hidden = length < 2;
       (play.hidden ? viewer.querySelector('.photo-viewer-close') : play).focus({preventScroll: true});
     };
