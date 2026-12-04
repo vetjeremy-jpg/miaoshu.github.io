@@ -108,6 +108,13 @@ $('collapse').onclick=collapse;
 $('immersive-zoom').onclick=()=>{if(pages.length)openZoom(page)};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&immersive)setImmersive(false)});
 
+function updatePageButtons(prev,next,atStart,atEnd){
+ const focused=document.activeElement;
+ prev.disabled=atStart;
+ next.disabled=atEnd;
+ if(focused===prev&&atStart&&!atEnd)next.focus({preventScroll:true});
+ if(focused===next&&atEnd&&!atStart)prev.focus({preventScroll:true});
+}
 let zoomIndex, zoomStart;
 function showZoomPage(index){
  if(index<0||index>=pages.length)return;
@@ -119,8 +126,7 @@ function showZoomPage(index){
  zoomImage.alt=entry.title;
  $('zoom-title').textContent=entry.title;
  $('zoom-counter').textContent=(index+1)+' / '+pages.length;
- $('zoom-prev').disabled=index===0;
- $('zoom-next').disabled=index===pages.length-1;
+ updatePageButtons($('zoom-prev'),$('zoom-next'),index===0,index===pages.length-1);
  $('zoom-scroll').scrollTo(0,0);
 }
 function openZoom(index){
@@ -178,10 +184,7 @@ function render(direction=0){
  book.setAttribute('aria-busy','false');select.value=immersiveSelect.value=String(page);
  $('counter').textContent=(spread()&&page+1<pages.length?(page+1)+'–'+(page+2):page+1)+' / '+pages.length;
  $('status').textContent=pages[page].title+(spread()&&page+1<pages.length?' ／ '+pages[page+1].title:'');
- const prev=$('prev'), next=$('next'), focused=document.activeElement;
- prev.disabled=page===0;next.disabled=page+count()>=pages.length;
- if(focused===prev&&prev.disabled&&!next.disabled)next.focus({preventScroll:true});
- if(focused===next&&next.disabled&&!prev.disabled)prev.focus({preventScroll:true});
+ updatePageButtons($('prev'),$('next'),page===0,page+count()>=pages.length);
  $('prev').textContent=spread()?'← 上一跨頁':'← 上一頁';$('next').textContent=spread()?'下一跨頁 →':'下一頁 →';
  if(mode){mode.textContent=single?'雙頁閱讀':'單頁閱讀';mode.setAttribute('aria-pressed',String(single));mode.hidden=!wide.matches}
  $('progress').style.width=(Math.min(page+count(),pages.length)/pages.length*100)+'%';
