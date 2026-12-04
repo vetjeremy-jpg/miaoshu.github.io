@@ -230,17 +230,18 @@
       photoIndex = index;
       jump.value = String(index);
     };
-    const reset = (length, index) => {
+    const reset = (titles, index) => {
+      const length = titles.length;
       stop();
       play.hidden = length < 2;
       speed.hidden = length < 2;
       controls.hidden = length < 2;
       image.classList.toggle('photo-viewer-clickable', length > 1);
-      if (albumLength !== length) {
-        jump.replaceChildren(...Array.from({length}, (_, position) =>
-          new Option('跳至第 ' + (position + 1) + ' 張', String(position))
-        ));
-      }
+      jump.replaceChildren(...titles.map((title, position) => {
+        const name = title.trim().replace(/^\d+\s*[｜|]\s*/, '');
+        const number = '第 ' + (position + 1) + ' 張';
+        return new Option(name ? number + ' · ' + name : number, String(position));
+      }));
       albumLength = length;
       setIndex(index);
       applyCaption(preferences.caption !== false, length);

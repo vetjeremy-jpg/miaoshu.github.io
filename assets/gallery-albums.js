@@ -175,7 +175,7 @@
     doc.body.style.overflow = 'hidden';
     viewer.showModal();
     show(index);
-    photoControls.reset(album.photos.length,currentIndex);
+    photoControls.reset(album.photos.map(photo => photo.title), currentIndex);
     return true;
   };
 
