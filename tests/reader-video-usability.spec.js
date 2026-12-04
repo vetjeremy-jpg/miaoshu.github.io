@@ -248,9 +248,20 @@ test('comic zoom can turn pages and returns to the selected page',async({page})=
  await expect(dialog.locator('#zoom-counter')).toHaveText('3 / 39');
  await page.keyboard.press('ArrowRight');
  await expect(dialog.locator('#zoom-counter')).toHaveText('4 / 39');
+ const swipeLeft=()=>dialog.locator('#zoom-scroll').evaluate(surface=>{
+   const start=new Touch({identifier:1,target:surface,clientX:240,clientY:220});
+   const end=new Touch({identifier:1,target:surface,clientX:100,clientY:225});
+   surface.dispatchEvent(new TouchEvent('touchstart',{touches:[start]}));
+   surface.dispatchEvent(new TouchEvent('touchend',{changedTouches:[end]}));
+ });
+ await swipeLeft();
+ await expect(dialog.locator('#zoom-counter')).toHaveText('5 / 39');
+ await dialog.locator('#zoom-size').click();
+ await swipeLeft();
+ await expect(dialog.locator('#zoom-counter')).toHaveText('5 / 39');
  await page.keyboard.press('Escape');
  await expect(dialog).toBeHidden();
- await expect(page.locator('#chapters')).toHaveValue('3');
+ await expect(page.locator('#chapters')).toHaveValue('4');
  await expect(page.locator('#immersive-zoom')).toBeFocused();
 });
 
