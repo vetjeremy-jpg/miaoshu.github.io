@@ -22,6 +22,9 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
        queueMicrotask(()=>events.onReady({target:this}));
      }
      getPlayerState(){return this.state;}
+     getCurrentTime(){return 42;}
+     isMuted(){return new URL(this.frame.src).searchParams.get('mute')==='1';}
+     seekTo(position){this.frame.dataset.seekPosition=String(position);}
      pauseVideo(){this.state=2;this.events.onStateChange({data:this.state});}
      playVideo(){this.state=1;this.events.onStateChange({data:this.state});}
      destroy(){this.frame.remove();}
@@ -41,16 +44,18 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(page.getByRole('button',{name:'繼續播放影片',exact:true})).toBeFocused();
  await page.keyboard.press('Enter');
  await expect(pause).toBeEnabled();
- await page.locator('#screen').click();
+ await page.locator('#screen').press('Space');
  await expect(page.locator('.video-controls')).toBeHidden();
  await page.locator('#screen').click();
  await expect(pause).toBeEnabled();
  await page.getByRole('button',{name:'開啟畫質選擇'}).click();
  await expect(frame).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+firstId+'?autoplay=1&playsinline=1&controls=1&loop=1&playlist='+firstId+'&mute=1'+apiParams);
  await expect(frame).toHaveCSS('pointer-events','auto');
+ await expect(frame).toHaveAttribute('data-seek-position','42');
  await expect(page.getByRole('button',{name:'全螢幕播放'})).toBeHidden();
  await page.getByRole('button',{name:'隱藏畫質選擇'}).click();
  await expect(frame).toHaveAttribute('src',/controls=0/);
+ await expect(frame).toHaveAttribute('data-seek-position','42');
  await expect(frame).toHaveCSS('pointer-events','none');
  const screen=page.locator('#screen');
  const fullscreen=page.getByRole('button',{name:'全螢幕播放'});

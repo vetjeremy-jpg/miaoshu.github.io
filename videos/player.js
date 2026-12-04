@@ -3,7 +3,7 @@
 const screen=document.getElementById('screen'),buttons=[...document.querySelectorAll('.video-pick')];
 const videos=buttons.map(button=>({id:button.dataset.video,title:button.textContent.trim()}));if(!videos.length)return;
 let selected=Math.max(0,videos.findIndex(v=>v.id===new URLSearchParams(location.search).get('video'))),timer,serial=0;
-let showQuality=false, startMuted=false;
+let showQuality=false, startMuted=false, resumePosition=0;
 const controls=document.createElement('div');controls.className='video-controls';controls.style.cssText='display:flex;flex-wrap:wrap;gap:10px;margin:16px 0';
 const pause=document.createElement('button'),stop=document.createElement('button'),retry=document.createElement('button'),fullscreen=document.createElement('button'),quality=document.createElement('button'),exitFullscreen=document.createElement('button');for(const b of [pause,stop,retry,fullscreen,quality,exitFullscreen]){b.type='button';b.style.cssText='min-height:48px;padding:10px 16px;border:1px solid #c8aa70;border-radius:8px;background:#142332;color:#ead8b3;font:inherit;cursor:pointer;touch-action:manipulation'}stop.textContent='■ 停止播放';retry.textContent='重新載入影片';fullscreen.textContent='全螢幕播放';exitFullscreen.textContent='退出全螢幕';exitFullscreen.className='video-fullscreen-exit';quality.textContent='開啟畫質選擇';controls.append(pause,stop,retry,fullscreen,quality);controls.hidden=true;controls.style.display='none';
 let exitButtonTimer;
@@ -68,23 +68,25 @@ function resetPause(){
   pause.disabled=true;
   pause.textContent='暫停影片';
 }
-function setPaused(paused){
+function setPaused(paused,label){
   const focusControls=controls.contains(document.activeElement);
   screen.classList.toggle('video-paused',paused);
-  screen.tabIndex=paused&&!showQuality?0:-1;
-  if(paused&&!showQuality){
-    screen.setAttribute('role','button');
-    screen.setAttribute('aria-label','繼續播放影片');
-    if(focusControls) screen.focus({preventScroll:true});
+  const keyboardControl=Boolean(label)&&!showQuality;
+  screen.tabIndex=keyboardControl?0:-1;
+  if(keyboardControl){
+    screen.setAttribute('role',paused?'button':'group');
+    screen.setAttribute('aria-label',label);
+    if(paused&&focusControls) screen.focus({preventScroll:true});
   } else {
     screen.removeAttribute('role');
     screen.removeAttribute('aria-label');
   }
 }
 function updatePause(state){
-  setPaused(state===2);
+  const label=state===1||state===3?'暫停影片':state===2?'繼續播放影片':'播放影片';
+  pause.textContent=state===2?'繼續播放':label;
+  setPaused(state===2,pause.disabled?undefined:state===2?label:label+'（影片畫面）');
   if(state===2) hideExitButton();
-  pause.textContent=state===1||state===3?'暫停影片':state===2?'繼續播放':'播放影片';
 }
 function togglePlayback(){
   if(pause.disabled) return;
@@ -102,7 +104,7 @@ screen.addEventListener('keydown',event=>{
     if(!event.repeat) togglePlayback();
   }
 });
-async function connectPause(frame,request){
+async function connectPause(frame,request,position){
   try {
     const yt=await loadPlayerAPI();
     if(request!==serial) return;
@@ -110,8 +112,9 @@ async function connectPause(frame,request){
       events:{
         onReady({target}){
           if(request!==serial) return;
-          updatePause(target.getPlayerState());
+          if(position>0) target.seekTo(position,true);
           pause.disabled=false;
+          updatePause(target.getPlayerState());
         },
         onStateChange({data}){
           if(request===serial) updatePause(data);
@@ -124,18 +127,20 @@ async function connectPause(frame,request){
 }
 function update(sync=false){buttons.forEach((b,i)=>i===selected?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));if(sync){const u=new URL(location.href);u.searchParams.set('video',videos[selected].id);try{history.replaceState(null,'',u)}catch{}}}
 function idle(message=''){hideExitButton();screen.classList.remove('video-fullscreen-fallback');serial++;resetPause();clearTimeout(timer);screen.removeAttribute('aria-busy');const play=document.createElement('button');play.type='button';play.className='play-primary';play.id='play-video';play.textContent='▶ 播放影片';play.onclick=embed;screen.replaceChildren(play);controls.hidden=true;controls.style.display='none';status.textContent=message}
-function embed({muted=false}={}){startMuted=muted;const request=++serial;resetPause();clearTimeout(timer);status.textContent='';screen.setAttribute('aria-busy','true');controls.hidden=false;controls.style.display='flex';const frame=document.createElement('iframe');
+function embed({muted=false,position=0}={}){startMuted=muted;resumePosition=position;const request=++serial;resetPause();clearTimeout(timer);status.textContent='';screen.setAttribute('aria-busy','true');controls.hidden=false;controls.style.display='flex';const frame=document.createElement('iframe');
 if(!showQuality){
   frame.style.pointerEvents='none';
   frame.tabIndex=-1;
 }
 frame.src='https://www.youtube-nocookie.com/embed/'+videos[selected].id+'?autoplay=1&playsinline=1&controls='+(showQuality?'1':'0')+'&loop=1&playlist='+videos[selected].id+(muted?'&mute=1':'')+'&enablejsapi=1&origin='+encodeURIComponent(location.origin);
-frame.title='短片 '+videos[selected].title;frame.allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share;fullscreen';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;frame.onload=()=>{if(request!==serial)return;clearTimeout(timer);screen.removeAttribute('aria-busy');};frame.onerror=()=>{if(request!==serial)return;clearTimeout(timer);screen.removeAttribute('aria-busy');status.textContent='播放器暫時無法開啟，可點選「重新載入」再試一次。'};screen.replaceChildren(frame,exitFullscreen);connectPause(frame,request);timer=setTimeout(()=>{if(request!==serial)return;screen.removeAttribute('aria-busy');status.textContent='播放器載入較慢，可點選「重新載入」再試一次。'},8000)}
+frame.title='短片 '+videos[selected].title;frame.allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share;fullscreen';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;frame.onload=()=>{if(request!==serial)return;clearTimeout(timer);screen.removeAttribute('aria-busy');};frame.onerror=()=>{if(request!==serial)return;clearTimeout(timer);screen.removeAttribute('aria-busy');status.textContent='播放器暫時無法開啟，可點選「重新載入」再試一次。'};screen.replaceChildren(frame,exitFullscreen);connectPause(frame,request,position);timer=setTimeout(()=>{if(request!==serial)return;screen.removeAttribute('aria-busy');status.textContent='播放器載入較慢，可點選「重新載入」再試一次。'},8000)}
 quality.onclick=()=>{
+  const position=pause.disabled?resumePosition:player.getCurrentTime();
+  const muted=pause.disabled?startMuted:player.isMuted();
   showQuality=!showQuality;
   fullscreen.hidden=showQuality;
   quality.textContent=showQuality?'隱藏畫質選擇':'開啟畫質選擇';
-  embed({muted:startMuted});
+  embed({muted,position});
   if(showQuality) status.textContent='請在影片右下角點選「設定」⚙，再選擇畫質。';
 };
 stop.onclick=()=>idle();retry.onclick=embed;document.getElementById('play-video').onclick=embed;
