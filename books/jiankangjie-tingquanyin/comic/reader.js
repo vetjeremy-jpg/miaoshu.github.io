@@ -202,9 +202,13 @@ $('zoom-prev').onclick=()=>showZoomPage(zoomIndex-1);
 $('zoom-next').onclick=()=>showZoomPage(zoomIndex+1);
 zoom.addEventListener('keydown',event=>{
  if(zoomImage.classList.contains('actual')||event.altKey||event.ctrlKey||event.metaKey)return;
- if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
- event.preventDefault();
- showZoomPage(zoomIndex+(event.key==='ArrowLeft'?-1:1));
+ if(event.key==='Home'||event.key==='End'){
+  event.preventDefault();
+  showZoomPage(event.key==='Home'?0:pages.length-1);
+ }else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+  event.preventDefault();
+  showZoomPage(zoomIndex+(event.key==='ArrowLeft'?-1:1));
+ }
 });
 zoom.addEventListener('close',()=>{
  zoomImage.removeAttribute('src');
@@ -235,7 +239,18 @@ function bindTouchTurn(surface,onTurn,canTurn=()=>true){
 bindTouchTurn(book,direction=>{lastSwipe=Date.now();turn(direction)});
 bindTouchTurn($('zoom-scroll'),direction=>showZoomPage(zoomIndex+direction),
  ()=>zoom.open&&!zoomImage.classList.contains('actual'));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&immersive&&!zoom.open){collapse();return}if(zoom.open||/SELECT|INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'){e.preventDefault();turn(1)}if(e.key==='ArrowLeft'){e.preventDefault();turn(-1)}});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&immersive&&!zoom.open){collapse();return}
+ if(!pages.length||zoom.open||event.defaultPrevented||event.altKey||event.ctrlKey||
+    event.metaKey||event.shiftKey||event.target.closest?.('select,input,textarea,button,[contenteditable]'))return;
+ if(event.key==='Home'||event.key==='End'){
+  event.preventDefault();
+  go(event.key==='Home'?0:pages.length-1);
+ }else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+  event.preventDefault();
+  turn(event.key==='ArrowLeft'?-1:1);
+ }
+});
 let loadingCatalog=false;
 function loadCatalog(){
  if(loadingCatalog)return;loadingCatalog=true;book.setAttribute('aria-busy','true');$('status').textContent='正在載入漫畫目錄…';

@@ -231,8 +231,9 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  focus.setAttribute('aria-keyshortcuts','F Escape');
  const keyboardHint=document.createElement('span');
  keyboardHint.className='reader-keyboard-hint';
- keyboardHint.textContent='快捷鍵：＋／−調整字級、0 還原、F 專注閱讀、Esc 離開';
- keyboardHint.setAttribute('aria-label','鍵盤快捷鍵：加號放大字級、減號縮小字級、0 還原字級、F 切換專注閱讀、Escape 離開專注閱讀');
+ const hasAudioKeys=Boolean(window.speechSynthesis&&typeof window.SpeechSynthesisUtterance==='function');
+ keyboardHint.textContent='快捷鍵：＋／−調整字級、0 還原、F 專注、Esc 離開'+(hasAudioKeys?'、J/K/L/S 朗讀':'');
+ keyboardHint.setAttribute('aria-label','鍵盤快捷鍵：加號放大字級、減號縮小字級、0 還原字級、F 切換專注閱讀、Escape 離開專注閱讀'+(hasAudioKeys?'、J 上一段、K 播放或暫停、L 下一段、S 停止朗讀':''));
  readerControlsGroup?.append(keyboardHint);
  document.addEventListener('keydown',event=>{
   const target=event.target;
