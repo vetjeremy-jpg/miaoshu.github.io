@@ -43,10 +43,23 @@ $('collapse').onclick=collapse;
 $('immersive-zoom').onclick=()=>{if(pages.length)openZoom(page)};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&immersive)setImmersive(false)});
 
-function openZoom(index){
+const zoomPrev=$('zoom-prev'), zoomNext=$('zoom-next');
+let zoomIndex, initialZoomIndex;
+function showZoom(index){
+ zoomIndex=index;
+ const focused=document.activeElement;
+ zoomPrev.disabled=index===0;
+ zoomNext.disabled=index===pages.length-1;
+ if(focused===zoomPrev&&zoomPrev.disabled) zoomNext.focus({preventScroll:true});
+ if(focused===zoomNext&&zoomNext.disabled) zoomPrev.focus({preventScroll:true});
  const p=pages[index]; zoomImage.style.setProperty('--original-width',p.width?p.width+'px':'1500px');zoomImage.referrerPolicy='no-referrer';zoomImage.src=p.imageUrl;zoomImage.alt=p.title;
+ $('zoom-title').textContent=p.title;$('zoom-scroll').scrollTo(0,0);
+}
+function openZoom(index){
+ initialZoomIndex=index;
  zoomImage.classList.remove('actual');$('zoom-size').textContent='原尺寸細讀';
- $('zoom-title').textContent=p.title;zoom.showModal();$('zoom-scroll').scrollTo(0,0);
+ showZoom(index);
+ zoom.showModal();
 }
 const warmedPages = new Set();
 function warmNextSpread() {
@@ -109,7 +122,15 @@ if(mode)mode.onclick=()=>{single=!single;save(key+'-single',single);go(page)};
 wide.addEventListener('change',()=>{if(pages.length)render()});
 $('zoom-close').onclick=()=>zoom.close();
 $('zoom-size').onclick=()=>{const actual=zoomImage.classList.toggle('actual');$('zoom-size').textContent=actual?'適合螢幕':'原尺寸細讀';$('zoom-scroll').scrollTo(0,0)};
-zoom.addEventListener('close',()=>{zoomImage.removeAttribute('src')});
+zoomPrev.onclick=()=>showZoom(zoomIndex-1);
+zoomNext.onclick=()=>showZoom(zoomIndex+1);
+zoom.addEventListener('close',()=>{
+ zoomImage.removeAttribute('src');
+ if(zoomIndex===initialZoomIndex) return;
+ go(zoomIndex);
+ const target=immersive?$('immersive-zoom'):book.querySelector('.sheet button')||select;
+ target.focus();
+});
 book.addEventListener('touchstart',e=>{if(e.touches.length===1){const t=e.touches[0];touch={x:t.clientX,y:t.clientY}}else touch=null},{passive:true});
 book.addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;touch=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){lastSwipe=Date.now();turn(dx<0?1:-1)}},{passive:true});
 book.addEventListener('touchcancel',()=>touch=null,{passive:true});
