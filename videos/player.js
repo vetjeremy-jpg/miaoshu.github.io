@@ -5,20 +5,36 @@ const videos=buttons.map(button=>({id:button.dataset.video,title:button.textCont
 let selected=Math.max(0,videos.findIndex(v=>v.id===new URLSearchParams(location.search).get('video'))),timer,serial=0;
 const controls=document.createElement('div');controls.className='video-controls';controls.style.cssText='display:flex;flex-wrap:wrap;gap:10px;margin:16px 0';
 const stop=document.createElement('button'),retry=document.createElement('button'),fullscreen=document.createElement('button'),exitFullscreen=document.createElement('button');for(const b of [stop,retry,fullscreen,exitFullscreen]){b.type='button';b.style.cssText='min-height:48px;padding:10px 16px;border:1px solid #c8aa70;border-radius:8px;background:#142332;color:#ead8b3;font:inherit;cursor:pointer;touch-action:manipulation'}stop.textContent='■ 停止播放';retry.textContent='重新載入影片';fullscreen.textContent='全螢幕播放';exitFullscreen.textContent='退出全螢幕';exitFullscreen.className='video-fullscreen-exit';controls.append(stop,retry,fullscreen);controls.hidden=true;controls.style.display='none';
+let exitButtonTimer;
+screen.tabIndex=-1;
+function hideExitButton(){
+  clearTimeout(exitButtonTimer);
+  screen.classList.remove('video-fullscreen-active');
+}
+function showExitButton(){
+  if(document.fullscreenElement!==screen && !screen.classList.contains('video-fullscreen-fallback')) return;
+  screen.classList.add('video-fullscreen-active');
+  clearTimeout(exitButtonTimer);
+  exitButtonTimer=setTimeout(hideExitButton,2500);
+}
+screen.addEventListener('pointermove',showExitButton);
+screen.addEventListener('pointerdown',showExitButton);
+document.addEventListener('fullscreenchange',hideExitButton);
 fullscreen.onclick=async()=>{
   if(document.fullscreenEnabled && screen.requestFullscreen){
     try {
       await screen.requestFullscreen();
-      exitFullscreen.focus();
+      screen.focus({preventScroll:true});
       return;
     } catch {}
   }
   screen.classList.add('video-fullscreen-fallback');
-  exitFullscreen.focus();
+  screen.focus({preventScroll:true});
 };
 exitFullscreen.onclick=async()=>{
   if(document.fullscreenElement===screen) await document.exitFullscreen();
   screen.classList.remove('video-fullscreen-fallback');
+  hideExitButton();
   fullscreen.focus();
 };
 document.addEventListener('keydown',event=>{
@@ -26,7 +42,7 @@ document.addEventListener('keydown',event=>{
 });
 const status=document.createElement('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');screen.after(controls,status);
 function update(sync=false){buttons.forEach((b,i)=>i===selected?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));if(sync){const u=new URL(location.href);u.searchParams.set('video',videos[selected].id);try{history.replaceState(null,'',u)}catch{}}}
-function idle(message=''){screen.classList.remove('video-fullscreen-fallback');serial++;clearTimeout(timer);screen.removeAttribute('aria-busy');const play=document.createElement('button');play.type='button';play.className='play-primary';play.id='play-video';play.textContent='▶ 播放影片';play.onclick=embed;screen.replaceChildren(play);controls.hidden=true;controls.style.display='none';status.textContent=message}
+function idle(message=''){hideExitButton();screen.classList.remove('video-fullscreen-fallback');serial++;clearTimeout(timer);screen.removeAttribute('aria-busy');const play=document.createElement('button');play.type='button';play.className='play-primary';play.id='play-video';play.textContent='▶ 播放影片';play.onclick=embed;screen.replaceChildren(play);controls.hidden=true;controls.style.display='none';status.textContent=message}
 function embed({muted=false}={}){const request=++serial;clearTimeout(timer);status.textContent='';screen.setAttribute('aria-busy','true');controls.hidden=false;controls.style.display='flex';const frame=document.createElement('iframe');
 frame.style.pointerEvents='none';
 frame.tabIndex=-1;
