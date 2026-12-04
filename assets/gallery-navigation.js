@@ -47,7 +47,8 @@
     const fullscreenButton = document.createElement('button');
     fullscreenButton.type = 'button';
     fullscreenButton.textContent = '全螢幕';
-    fullscreenButton.setAttribute('aria-description', '按 Esc、向下滑動或輕點畫面上緣可返回控制列');
+    fullscreenButton.setAttribute('aria-keyshortcuts', 'F');
+    fullscreenButton.setAttribute('aria-description', '電腦按 F 或 Esc，手機向下滑動或輕點畫面上緣，可返回控制列');
     fullscreenButton.className = 'photo-viewer-fullscreen';
     bar.insertBefore(fullscreenButton, bar.querySelector('.photo-viewer-close'));
     stage.tabIndex = -1;
@@ -154,12 +155,23 @@
     const retry = viewer.querySelector('.photo-viewer-retry, .photo-viewer-reload');
     retry.addEventListener('click', stop);
     new MutationObserver(() => {
-      if (!retry.hidden && image.hidden) stop();
+      if (retry.hidden || !image.hidden) return;
+      stop();
+      if (isImmersive()) {
+        leaveImmersive();
+        retry.focus({preventScroll: true});
+      }
     }).observe(retry, {attributes: true, attributeFilter: ['hidden']});
     arrows[0].addEventListener('click', () => step(-1));
     arrows[1].addEventListener('click', () => step(1));
     viewer.addEventListener('keydown', event => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.target === speed) return;
+      if (event.key.toLowerCase() === 'f' && !event.repeat) {
+        event.preventDefault();
+        if (isImmersive()) leaveImmersive();
+        else fullscreenButton.click();
+        return;
+      }
       if (event.key === 'Escape' && isImmersive()) {
         event.preventDefault();
         leaveImmersive();
