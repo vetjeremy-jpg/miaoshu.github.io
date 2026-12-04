@@ -37,10 +37,12 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  const pause=page.getByRole('button',{name:'暫停影片',exact:true});
  await pause.click();
  await expect(frame).toHaveCount(1);
- await page.getByRole('button',{name:'繼續播放',exact:true}).click();
+ await expect(page.locator('.video-controls')).toBeHidden();
+ await expect(page.getByRole('button',{name:'繼續播放影片',exact:true})).toBeFocused();
+ await page.keyboard.press('Enter');
  await expect(pause).toBeEnabled();
  await page.locator('#screen').click();
- await expect(page.getByRole('button',{name:'繼續播放',exact:true})).toBeEnabled();
+ await expect(page.locator('.video-controls')).toBeHidden();
  await page.locator('#screen').click();
  await expect(pause).toBeEnabled();
  await page.getByRole('button',{name:'開啟畫質選擇'}).click();

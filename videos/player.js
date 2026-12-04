@@ -62,14 +62,27 @@ function loadPlayerAPI(){
   return apiReady;
 }
 function resetPause(){
-  screen.classList.remove('video-paused');
+  setPaused(false);
   player?.destroy();
   player=undefined;
   pause.disabled=true;
   pause.textContent='暫停影片';
 }
+function setPaused(paused){
+  const focusControls=controls.contains(document.activeElement);
+  screen.classList.toggle('video-paused',paused);
+  screen.tabIndex=paused&&!showQuality?0:-1;
+  if(paused&&!showQuality){
+    screen.setAttribute('role','button');
+    screen.setAttribute('aria-label','繼續播放影片');
+    if(focusControls) screen.focus({preventScroll:true});
+  } else {
+    screen.removeAttribute('role');
+    screen.removeAttribute('aria-label');
+  }
+}
 function updatePause(state){
-  screen.classList.toggle('video-paused',state===2);
+  setPaused(state===2);
   if(state===2) hideExitButton();
   pause.textContent=state===1||state===3?'暫停影片':state===2?'繼續播放':'播放影片';
 }
@@ -82,6 +95,12 @@ function togglePlayback(){
 pause.onclick=togglePlayback;
 screen.addEventListener('click',event=>{
   if(!showQuality && event.target===screen) togglePlayback();
+});
+screen.addEventListener('keydown',event=>{
+  if(event.target===screen && screen.tabIndex===0 && (event.key==='Enter'||event.key===' ')){
+    event.preventDefault();
+    if(!event.repeat) togglePlayback();
+  }
 });
 async function connectPause(frame,request){
   try {
