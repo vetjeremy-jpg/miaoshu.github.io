@@ -83,12 +83,6 @@
       event.preventDefault();
       leaveImmersive();
     });
-    stage.addEventListener('click', event => {
-      if (!isImmersive() || !event.detail ||
-          event.clientY - stage.getBoundingClientRect().top > 48) return;
-      event.stopPropagation();
-      leaveImmersive();
-    }, true);
     const controls = document.createElement('div');
     controls.className = 'photo-viewer-controls';
     controls.setAttribute('role', 'group');
@@ -101,7 +95,7 @@
     controls.append(arrows[0], play, arrows[1], jump);
     stage.after(controls);
     hint.textContent =
-      '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · Home／End 跳到首張或末張 · 全螢幕可按 Esc、向下滑動或輕點畫面上緣返回';
+      '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · Home／End 跳到首張或末張 · 全螢幕按 Esc 返回，手機可向下滑或輕點上緣';
 
     let albumLength, photoIndex;
     captionToggle.addEventListener('click', () => {
@@ -220,7 +214,10 @@
       const point = event.changedTouches[0];
       const dx = point.clientX - start.clientX;
       const dy = point.clientY - start.clientY;
-      if (isImmersive() && dy >= 65 && dy > 1.5 * Math.abs(dx)) {
+      const tapsTopEdge = start.clientY - stage.getBoundingClientRect().top <= 48 &&
+        Math.abs(dx) < 12 && Math.abs(dy) < 12;
+      const swipesDown = dy >= 65 && dy > 1.5 * Math.abs(dx);
+      if (isImmersive() && (tapsTopEdge || swipesDown)) {
         if (event.cancelable) event.preventDefault();
         leaveImmersive();
         return;
