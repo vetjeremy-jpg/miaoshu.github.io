@@ -13,6 +13,7 @@ function hideExitButton(){
   screen.classList.remove('video-fullscreen-active');
 }
 function showExitButton(){
+  if(screen.classList.contains('video-paused')) return;
   if(document.fullscreenElement!==screen && !screen.classList.contains('video-fullscreen-fallback')) return;
   screen.classList.add('video-fullscreen-active');
   clearTimeout(exitButtonTimer);
@@ -61,12 +62,15 @@ function loadPlayerAPI(){
   return apiReady;
 }
 function resetPause(){
+  screen.classList.remove('video-paused');
   player?.destroy();
   player=undefined;
   pause.disabled=true;
   pause.textContent='暫停影片';
 }
 function updatePause(state){
+  screen.classList.toggle('video-paused',state===2);
+  if(state===2) hideExitButton();
   pause.textContent=state===1||state===3?'暫停影片':state===2?'繼續播放':'播放影片';
 }
 function togglePlayback(){
