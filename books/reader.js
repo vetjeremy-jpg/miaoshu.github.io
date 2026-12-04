@@ -217,6 +217,32 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
   readerControls.append(audioShortcut);
  }
 
+ /* Keyboard shortcuts mirror the visible reader controls and leave text inputs untouched. */
+ const readerControlsGroup=document.querySelector('.reader-controls');
+ if(readerControlsGroup){readerControlsGroup.setAttribute('role','group');readerControlsGroup.setAttribute('aria-label','閱讀控制');}
+ const smallerButton=document.getElementById('font-smaller');
+ const largerButton=document.getElementById('font-larger');
+ const resetButton=document.getElementById('font-reset');
+ smallerButton?.setAttribute('aria-keyshortcuts','-');
+ largerButton?.setAttribute('aria-keyshortcuts','+');
+ resetButton?.setAttribute('aria-keyshortcuts','0');
+ focus.setAttribute('aria-keyshortcuts','F Escape');
+ const keyboardHint=document.createElement('span');
+ keyboardHint.className='reader-keyboard-hint';
+ keyboardHint.textContent='快捷鍵：＋／−調整字級、0 還原、F 專注閱讀、Esc 離開';
+ keyboardHint.setAttribute('aria-label','鍵盤快捷鍵：加號放大字級、減號縮小字級、0 還原字級、F 切換專注閱讀、Escape 離開專注閱讀');
+ readerControlsGroup?.append(keyboardHint);
+ document.addEventListener('keydown',event=>{
+  const target=event.target;
+  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName||''))return;
+  let button=null;
+  if(event.key==='+'||event.key==='=')button=largerButton;
+  else if(event.key==='-')button=smallerButton;
+  else if(event.key==='0')button=resetButton;
+  else if(event.key.toLowerCase()==='f')button=focus;
+  else if(event.key==='Escape'&&document.body.classList.contains('moonlit-focus-mode'))button=focus;
+  if(button&&!button.disabled){event.preventDefault();button.click()}
+ });
 
 })();
 
