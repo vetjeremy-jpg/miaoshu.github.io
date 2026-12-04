@@ -1,6 +1,113 @@
 /* Show the album directory or the selected album, with shareable URLs. */
 (() => {
   if (!document.body.classList.contains('gallery-page')) return;
+
+  window.setupGalleryPhotoControls = (viewer, move) => {
+    const bar = viewer.querySelector('.photo-viewer-bar');
+    const stage = viewer.querySelector('.photo-viewer-stage');
+    const image = stage.querySelector('img');
+    const count = bar.querySelector('.photo-viewer-count');
+    const arrows = viewer.querySelectorAll('.photo-viewer-prev, .photo-viewer-next');
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'photo-viewer-play';
+    play.textContent = '播放';
+    bar.insertBefore(play, bar.querySelector('button'));
+    viewer.querySelector('.photo-viewer-hint').textContent =
+      '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · Esc 關閉';
+
+    let playing = false;
+    let timer;
+    let touch;
+    const schedule = () => {
+      if (!playing || !viewer.open || document.hidden || timer || image.hidden ||
+          !image.complete || !image.naturalWidth) return;
+      timer = setTimeout(() => {
+        timer = undefined;
+        if (!viewer.open) return;
+        move(1);
+        schedule();
+      }, 5000);
+    };
+    const stop = () => {
+      playing = false;
+      clearTimeout(timer);
+      timer = undefined;
+      play.textContent = '播放';
+      count.setAttribute('aria-live', 'polite');
+    };
+    const toggle = () => {
+      if (play.hidden) return;
+      if (playing) { stop(); return; }
+      playing = true;
+      play.textContent = '暫停';
+      count.setAttribute('aria-live', 'off');
+      schedule();
+    };
+    const step = offset => {
+      if (play.hidden) return;
+      stop();
+      move(offset);
+    };
+
+    play.addEventListener('click', toggle);
+    image.addEventListener('click', toggle);
+    image.addEventListener('load', () => queueMicrotask(schedule));
+    image.addEventListener('error', () => {
+      if (image.hidden) stop();
+    });
+    const retry = viewer.querySelector('.photo-viewer-retry, .photo-viewer-reload');
+    retry.addEventListener('click', stop);
+    new MutationObserver(() => {
+      if (!retry.hidden && image.hidden) stop();
+    }).observe(retry, {attributes: true, attributeFilter: ['hidden']});
+    arrows[0].addEventListener('click', () => step(-1));
+    arrows[1].addEventListener('click', () => step(1));
+    viewer.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        step(event.key === 'ArrowLeft' ? -1 : 1);
+      }
+      if (event.code === 'Space' && !event.target.closest('button, a')) {
+        event.preventDefault();
+        if (!event.repeat) toggle();
+      }
+    });
+    viewer.addEventListener('close', () => {
+      stop();
+      touch = null;
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && viewer.open) stop();
+    });
+    stage.addEventListener('touchstart', event => {
+      touch = event.touches.length === 1 && !event.target.closest('button')
+        ? event.touches[0] : null;
+    }, {passive: true});
+    stage.addEventListener('touchcancel', () => { touch = null; }, {passive: true});
+    stage.addEventListener('touchend', event => {
+      const start = touch;
+      touch = null;
+      if (!start || event.touches.length || play.hidden) return;
+      const point = event.changedTouches[0];
+      const dx = point.clientX - start.clientX;
+      const dy = point.clientY - start.clientY;
+      if (Math.abs(dx) < 45 || Math.abs(dx) <= 1.5 * Math.abs(dy)) return;
+      if (event.cancelable) event.preventDefault();
+      step(dx < 0 ? 1 : -1);
+    }, {passive: false});
+
+    return length => {
+      stop();
+      play.hidden = length < 2;
+      image.classList.toggle('photo-viewer-clickable', length > 1);
+      viewer.querySelector('.photo-viewer-hint').hidden = length < 2;
+      for (const arrow of arrows) arrow.hidden = length < 2;
+      (play.hidden ? viewer.querySelector('.photo-viewer-close') : play).focus({preventScroll: true});
+    };
+  };
+
   const main = document.querySelector('main');
   const directory = main.querySelector('.intro');
   const controls = main.querySelector('.gallery-album-controls');
@@ -21,6 +128,7 @@
     const heading = document.getElementById(location.hash.slice(1));
     const album = heading?.matches('.collection-heading') ? heading.parentElement : null;
     const previousAlbum = activeAlbum;
+    if (previousAlbum !== album) document.querySelector('.photo-viewer[open]')?.close();
     if (album && !previousAlbum) directoryScroll = scrollY;
     activeAlbum = album;
     directory.hidden = !!album;
@@ -41,7 +149,7 @@
         const start = document.createElement('button');
         start.className = 'gallery-start';
         start.type = 'button';
-        start.textContent = '從第一張開始';
+        start.textContent = album.querySelectorAll('figure > a').length > 1 ? '從第一張開始' : '放大觀看';
         start.addEventListener('click', () => {
           start.focus({preventScroll: true});
           firstPhoto.click();
@@ -49,7 +157,7 @@
         heading.append(start);
         const note = document.createElement('p');
         note.className = 'gallery-story-note gallery-reading-note';
-        note.textContent = '點照片可放大，左右滑動或使用方向鍵切換。';
+        note.textContent = '點照片可放大觀看。';
         heading.after(note);
       }
       const header = document.querySelector('.top');

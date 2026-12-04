@@ -1,0 +1,73 @@
+const {test, expect} = require('@playwright/test');
+
+for (const {hash, first, second, third, last} of [
+  {hash: 'earlier-work', first: /1 ／ 3/, second: /2 ／ 3/, third: /3 ／ 3/, last: /3 ／ 3/},
+  {hash: 'album-street-daylight', first: /01 ／/, second: /02 ／/, third: /03 ／/, last: /55 ／/}
+]) {
+  test(`photo controls can pause, resume and wrap in ${hash}`, async ({page}) => {
+    await page.setViewportSize({width: 320, height: 640});
+    await page.clock.install();
+    const pixel = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+    await page.route('**/*', route => route.request().resourceType() === 'image' ?
+      route.fulfill({contentType: 'image/gif', body: pixel}) : route.continue());
+    await page.goto('gallery/#' + hash);
+    const start = page.getByRole('button', {name: '從第一張開始'});
+    await start.click();
+    const viewer = page.locator('dialog[open]');
+    const count = viewer.locator('.photo-viewer-count');
+    const image = viewer.locator('.photo-viewer-image');
+    const play = viewer.locator('.photo-viewer-play');
+    await expect(count).toHaveText(first);
+    await expect(play).toBeFocused();
+    await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+    await page.keyboard.press('Space');
+    await expect(play).toHaveText('暫停');
+    await page.clock.fastForward(5100);
+    await expect(count).toHaveText(second);
+
+    await image.click();
+    await expect(play).toHaveText('播放');
+    await page.clock.fastForward(10000);
+    await expect(count).toHaveText(second);
+    await image.click();
+    await expect(play).toHaveText('暫停');
+    await page.clock.fastForward(5100);
+    await expect(count).toHaveText(third);
+
+    const next = viewer.locator('.photo-viewer-next');
+    const imageBox = await image.boundingBox();
+    const nextBox = await next.boundingBox();
+    expect(nextBox.y).toBeGreaterThanOrEqual(imageBox.y + imageBox.height - 1);
+    await next.click();
+    await expect(play).toHaveText('播放');
+    await page.keyboard.press('ArrowLeft');
+    await expect(count).toHaveText(third);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(count).toHaveText(first);
+    await page.keyboard.press('ArrowLeft');
+    await expect(count).toHaveText(last);
+    await image.evaluate(img => {
+      const start = new Touch({identifier: 1, target: img, clientX: 200, clientY: 200});
+      const end = new Touch({identifier: 1, target: img, clientX: 100, clientY: 204});
+      img.dispatchEvent(new TouchEvent('touchstart', {bubbles: true, touches: [start]}));
+      img.dispatchEvent(new TouchEvent('touchend', {bubbles: true, cancelable: true, changedTouches: [end]}));
+    });
+    await expect(count).toHaveText(first);
+    await expect(play).toHaveText('播放');
+    await page.keyboard.press('Escape');
+    await expect(viewer).toHaveCount(0);
+    await expect(start).toBeFocused();
+  });
+}
+
+test('single-photo albums hide playback and paging controls', async ({page}) => {
+  await page.goto('gallery/#moonlit-sky');
+  await page.getByRole('button', {name: '放大觀看', exact: true}).click();
+  const viewer = page.locator('dialog[open]');
+  await expect(viewer.locator('.photo-viewer-play')).toBeHidden();
+  await expect(viewer.locator('.photo-viewer-prev')).toBeHidden();
+  await expect(viewer.locator('.photo-viewer-next')).toBeHidden();
+  await viewer.locator('.photo-viewer-close').click();
+  await expect(viewer).toHaveCount(0);
+});
