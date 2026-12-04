@@ -400,8 +400,11 @@ quality.onclick=()=>{
 };
 stop.onclick=()=>{startMuted=isMuted();idle();screen.querySelector('button').focus({preventScroll:true});};retry.onclick=()=>embed({position:currentPosition()});document.getElementById('play-video').onclick=embed;
 function selectVideo(index){
+  const focused=document.activeElement;
   selected=index;
   update(true);
+  if(focused===previous&&previous.disabled) next.focus({preventScroll:true});
+  if(focused===next&&next.disabled) previous.focus({preventScroll:true});
   embed();
 }
 previous.onclick=()=>selectVideo(selected-1);

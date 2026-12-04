@@ -189,9 +189,16 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',nextId);
  await expect(mute).toBeEnabled();
  await expect(speed).toHaveValue('1.5');
- await previous.click();
+ await previous.press('Enter');
  await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',firstId);
  await expect(previous).toBeDisabled();
+ await expect(next).toBeFocused();
+ const entries=page.locator('.video-pick');
+ await entries.nth(await entries.count()-2).click();
+ await next.press('Enter');
+ await expect(entries.last()).toHaveAttribute('aria-current','true');
+ await expect(next).toBeDisabled();
+ await expect(previous).toBeFocused();
  const pick=page.locator('.video-pick').nth(1),id=await pick.getAttribute('data-video');await pick.click();await expect(page).toHaveURL(new RegExp('video='+id));await expect(page.locator('#screen iframe')).toHaveAttribute('src',new RegExp(id));
  await expect(mute).toBeEnabled();
  await expect(frame).not.toHaveAttribute('src',/mute=1/);
