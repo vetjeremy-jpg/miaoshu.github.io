@@ -28,7 +28,12 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
      mute(){this.muted=true;}
      unMute(){this.muted=false;}
      seekTo(position){this.frame.dataset.seekPosition=String(position);}
-     pauseVideo(){this.state=2;this.events.onStateChange({data:this.state});}
+     pauseVideo(){
+       this.events.onStateChange({data:3});
+       this.frame.dataset.hiddenWhilePausing=String(this.frame.parentElement.classList.contains('video-paused'));
+       this.state=2;
+       this.events.onStateChange({data:this.state});
+     }
      playVideo(){this.state=1;this.events.onStateChange({data:this.state});}
      destroy(){this.frame.remove();}
    }};
@@ -79,9 +84,16 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(exitFullscreen).toBeHidden();
  await page.mouse.move(75,75);
  await expect(exitFullscreen).toBeHidden();
+ await expect(frame).toHaveAttribute('data-hidden-while-pausing','true');
  await screen.click();
  await expect(screen).not.toHaveClass(/video-paused/);
  await expect(exitFullscreen).toHaveCSS('opacity','0');
+ await screen.click();
+ await expect(screen).toHaveClass(/video-paused/);
+ await expect(exitFullscreen).toBeHidden();
+ await expect(frame).toHaveAttribute('data-hidden-while-pausing','true');
+ await screen.click();
+ await expect(screen).not.toHaveClass(/video-paused/);
  await page.mouse.move(90,90);
  await exitFullscreen.click();
  await expect(page.locator('#screen:fullscreen')).toHaveCount(0);

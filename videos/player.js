@@ -43,7 +43,7 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape' && screen.classList.contains('video-fullscreen-fallback')) exitFullscreen.click();
 });
 const status=document.createElement('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');screen.after(controls,status);
-let player, apiReady;
+let player, apiReady, pendingPaused=null, playbackTimer;
 function loadPlayerAPI(){
   if(typeof window.YT?.Player==='function') return Promise.resolve(window.YT);
   if(!apiReady){
@@ -74,7 +74,12 @@ audio.onclick=()=>{
   else player.mute();
   updateAudio(!muted);
 };
+function clearPlaybackRequest(){
+  clearTimeout(playbackTimer);
+  pendingPaused=null;
+}
 function resetPause(){
+  clearPlaybackRequest();
   setPaused(false);
   player?.destroy();
   player=undefined;
@@ -106,7 +111,15 @@ function updatePause(state){
 function togglePlayback(){
   if(pause.disabled) return;
   const state=player.getPlayerState();
-  if(state===1||state===3) player.pauseVideo();
+  const shouldPause=pendingPaused===null?state===1||state===3:!pendingPaused;
+  clearPlaybackRequest();
+  pendingPaused=shouldPause;
+  updatePause(shouldPause?2:1);
+  playbackTimer=setTimeout(()=>{
+    clearPlaybackRequest();
+    updatePause(player.getPlayerState());
+  },2000);
+  if(shouldPause) player.pauseVideo();
   else player.playVideo();
 }
 pause.onclick=togglePlayback;
@@ -134,7 +147,12 @@ async function connectPause(frame,request,position){
           updatePause(target.getPlayerState());
         },
         onStateChange({data}){
-          if(request===serial) updatePause(data);
+          if(request!==serial) return;
+          if(pendingPaused!==null){
+            if(data!==(pendingPaused?2:1)) return;
+            clearPlaybackRequest();
+          }
+          updatePause(data);
         }
       }
     });
