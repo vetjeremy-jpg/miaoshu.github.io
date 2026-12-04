@@ -22,8 +22,18 @@ for (const {hash, first, second, third, last} of [
     await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
     await page.keyboard.press('Space');
     await expect(play).toHaveText('暫停');
+    const captionToggle = viewer.locator('.photo-viewer-caption-toggle');
+    const story = viewer.locator('.photo-viewer-caption .photo-story');
+    await captionToggle.click();
+    await expect(captionToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(story).toBeHidden();
+    await expect(play).toHaveText('暫停');
     await page.clock.fastForward(5100);
     await expect(count).toHaveText(second);
+    await expect(story).toBeHidden();
+    await captionToggle.click();
+    await expect(captionToggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(story).toBeVisible();
 
     await image.click();
     await expect(play).toHaveText('播放');
