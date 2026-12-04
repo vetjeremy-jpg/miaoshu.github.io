@@ -428,7 +428,21 @@ jumpButton.type='submit';
 const jumpStatus=document.createElement('p');
 jumpStatus.id='video-jump-status';
 jumpStatus.setAttribute('role','status');
-jumpForm.append(jumpLabel,jumpButton,jumpStatus);
+const copyLink=controlButton('複製目前影片連結');
+jumpForm.append(jumpLabel,jumpButton,copyLink,jumpStatus);
+copyLink.addEventListener('click',async()=>{
+  const url=new URL(location.pathname,location.origin);
+  url.searchParams.set('video',videos[selected].id);
+  try {
+    await navigator.clipboard.writeText(url.href);
+    jumpStatus.textContent='已複製影片連結。';
+  } catch {
+    const link=document.createElement('a');
+    link.href=url.href;
+    link.textContent=url.href;
+    jumpStatus.replaceChildren('請手動複製這個連結。',link);
+  }
+});
 document.getElementById('playlist-title').after(jumpForm);
 jumpInput.addEventListener('input',()=>{
   jumpInput.removeAttribute('aria-invalid');

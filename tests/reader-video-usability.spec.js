@@ -212,5 +212,17 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  const fourth=await page.locator('.video-pick').nth(3).getAttribute('data-video');
  await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',fourth);
  await expect(frame).toHaveAttribute('src',new RegExp(fourth));
+ await page.evaluate(()=>{
+   Object.defineProperty(navigator,'clipboard',{
+     configurable:true,
+     value:{writeText:async url=>{window.copiedVideoUrl=url;}}
+   });
+ });
+ await page.getByRole('button',{name:'複製目前影片連結'}).click();
+ await expect(page.locator('#video-jump-status')).toHaveText('已複製影片連結。');
+ expect(await page.evaluate(()=>new URL(window.copiedVideoUrl).searchParams.get('video'))).toBe(fourth);
+ await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw new Error('denied');};});
+ await page.getByRole('button',{name:'複製目前影片連結'}).click();
+ await expect(page.locator('#video-jump-status a')).toHaveAttribute('href',new RegExp('video='+fourth));
 
 });
