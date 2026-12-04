@@ -37,6 +37,52 @@ for(const [label,...actions] of [
   group.append(...actions);
   controls.append(group);
 }
+const progress=document.createElement('input');
+progress.type='range';
+progress.min='0';
+progress.max='0';
+progress.disabled=true;
+progress.setAttribute('aria-label','影片播放進度');
+const progressTime=document.createElement('span');
+progressTime.setAttribute('aria-hidden','true');
+const progressRow=document.createElement('div');
+progressRow.className='video-progress';
+progressRow.append(progress,progressTime);
+controls.prepend(progressRow);
+let progressTimer;
+function formatTime(seconds){
+  const whole=Math.floor(seconds);
+  const minutes=Math.floor(whole/60);
+  return minutes+':'+String(whole%60).padStart(2,'0');
+}
+function showProgressTime(){
+  const time=formatTime(Number(progress.value));
+  const duration=formatTime(Number(progress.max));
+  progressTime.textContent=time+' / '+duration;
+  progress.setAttribute('aria-valuetext',time+'，全長 '+duration);
+}
+function resetProgress(){
+  clearInterval(progressTimer);
+  progress.disabled=true;
+  progress.max='0';
+  progress.value='0';
+  showProgressTime();
+}
+function syncProgress(){
+  if(document.hidden||screen.classList.contains('video-paused')||progress.matches(':active')) return;
+  const duration=player.getDuration();
+  const position=player.getCurrentTime();
+  if(!Number.isFinite(duration)||duration<1||!Number.isFinite(position)) return;
+  progress.max=String(Math.floor(duration));
+  progress.value=String(Math.floor(position));
+  progress.disabled=false;
+  showProgressTime();
+}
+progress.addEventListener('input',showProgressTime);
+progress.addEventListener('change',()=>{
+  if(!pause.disabled&&pendingPaused===null) player.seekTo(Number(progress.value),true);
+});
+resetProgress();
 let exitButtonTimer;
 screen.tabIndex=-1;
 function hideExitButton(){
@@ -111,6 +157,7 @@ function clearPlaybackRequest(){
   pendingPaused=null;
 }
 function resetPause(){
+  resetProgress();
   clearPlaybackRequest();
   setPaused(false);
   player?.destroy();
@@ -213,6 +260,8 @@ async function connectPause(frame,request,position){
           fullscreenAudio.disabled=false;
           updateAudio(isMuted());
           updatePause(target.getPlayerState());
+          syncProgress();
+          progressTimer=setInterval(syncProgress,500);
         },
         onStateChange({data}){
           if(request!==serial||playbackFailed) return;
@@ -237,6 +286,7 @@ async function connectPause(frame,request,position){
         onError(){
           if(request!==serial) return;
           playbackFailed=true;
+          resetProgress();
           clearPlaybackRequest();
           finishLoading();
           rewind.disabled=forward.disabled=pause.disabled=true;
