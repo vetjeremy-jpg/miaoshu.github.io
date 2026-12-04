@@ -20,7 +20,6 @@ for (const {hash, first, second, third, last} of [
     await expect(count).toHaveText(first);
     await expect(play).toBeFocused();
     await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
-    await page.keyboard.press('Space');
     await expect(play).toHaveText('暫停');
     const captionToggle = viewer.locator('.photo-viewer-caption-toggle');
     const story = viewer.locator('.photo-viewer-caption .photo-story');
@@ -188,6 +187,7 @@ test('a slow built-in photo offers retry while preserving its preview and positi
   const retry = viewer.getByRole('button', {name: '重試照片'});
   await expect(image).toBeVisible();
   await expect.poll(() => typeof finish).toBe('function');
+  await viewer.getByRole('button', {name: '暫停', exact: true}).click();
   await page.clock.fastForward(8100);
   await expect(retry).toBeVisible();
   await expect(image).toBeVisible();
