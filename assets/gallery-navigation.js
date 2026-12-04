@@ -4,6 +4,7 @@
 
   window.setupGalleryPhotoControls = (viewer, move) => {
     const bar = viewer.querySelector('.photo-viewer-bar');
+    const shell = viewer.querySelector('.photo-viewer-shell');
     const stage = viewer.querySelector('.photo-viewer-stage');
     const image = stage.querySelector('img');
     const count = bar.querySelector('.photo-viewer-count');
@@ -35,6 +36,44 @@
     }
     bar.insertBefore(speed, bar.querySelector('button'));
     bar.insertBefore(captionToggle, bar.querySelector('button'));
+    const fullscreenButton = document.createElement('button');
+    fullscreenButton.type = 'button';
+    fullscreenButton.textContent = '全螢幕';
+    fullscreenButton.setAttribute('aria-description', '按 Esc 或向下滑動可返回控制列');
+    fullscreenButton.className = 'photo-viewer-fullscreen';
+    bar.insertBefore(fullscreenButton, bar.querySelector('.photo-viewer-close'));
+    stage.tabIndex = -1;
+
+    const immersiveClass = 'photo-viewer-immersive';
+    const isImmersive = () => viewer.classList.contains(immersiveClass);
+    let nativeFullscreen = false;
+    const leaveImmersive = () => {
+      viewer.classList.remove(immersiveClass);
+      if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
+      if (viewer.open) fullscreenButton.focus({preventScroll: true});
+    };
+    fullscreenButton.addEventListener('click', () => {
+      viewer.classList.add(immersiveClass);
+      stage.focus({preventScroll: true});
+      if (document.fullscreenEnabled && shell.requestFullscreen) {
+        shell.requestFullscreen({navigationUI: 'hide'}).catch(() => {
+          // The expanded dialog still fills the viewport if fullscreen is unavailable.
+        });
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const wasNative = nativeFullscreen;
+      nativeFullscreen = document.fullscreenElement === shell;
+      if (wasNative && !nativeFullscreen && isImmersive()) leaveImmersive();
+      if (nativeFullscreen && (!viewer.open || !isImmersive())) {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+    viewer.addEventListener('cancel', event => {
+      if (!isImmersive()) return;
+      event.preventDefault();
+      leaveImmersive();
+    });
     const controls = document.createElement('div');
     controls.className = 'photo-viewer-controls';
     controls.setAttribute('role', 'group');
@@ -44,7 +83,7 @@
     controls.append(arrows[0], play, arrows[1]);
     stage.after(controls);
     hint.textContent =
-      '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · Esc 關閉';
+      '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · 全螢幕可按 Esc 或向下滑動返回';
 
     let albumLength;
     captionToggle.addEventListener('click', () => {
@@ -104,6 +143,11 @@
     arrows[1].addEventListener('click', () => step(1));
     viewer.addEventListener('keydown', event => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.target === speed) return;
+      if (event.key === 'Escape' && isImmersive()) {
+        event.preventDefault();
+        leaveImmersive();
+        return;
+      }
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         step(event.key === 'ArrowLeft' ? -1 : 1);
@@ -115,6 +159,7 @@
     });
     viewer.addEventListener('close', () => {
       stop();
+      if (isImmersive()) leaveImmersive();
       touch = null;
     });
     document.addEventListener('visibilitychange', () => {
@@ -128,11 +173,16 @@
     stage.addEventListener('touchend', event => {
       const start = touch;
       touch = null;
-      if (!start || event.touches.length || play.hidden) return;
+      if (!start || event.touches.length) return;
       const point = event.changedTouches[0];
       const dx = point.clientX - start.clientX;
       const dy = point.clientY - start.clientY;
-      if (Math.abs(dx) < 45 || Math.abs(dx) <= 1.5 * Math.abs(dy)) return;
+      if (isImmersive() && dy >= 65 && dy > 1.5 * Math.abs(dx)) {
+        if (event.cancelable) event.preventDefault();
+        leaveImmersive();
+        return;
+      }
+      if (play.hidden || Math.abs(dx) < 45 || Math.abs(dx) <= 1.5 * Math.abs(dy)) return;
       if (event.cancelable) event.preventDefault();
       step(dx < 0 ? 1 : -1);
     }, {passive: false});
