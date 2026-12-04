@@ -47,7 +47,8 @@
     const fullscreenButton = document.createElement('button');
     fullscreenButton.type = 'button';
     fullscreenButton.textContent = '全螢幕';
-    fullscreenButton.setAttribute('aria-description', '按 Esc、向下滑動或輕點畫面上緣可返回控制列');
+    fullscreenButton.setAttribute('aria-keyshortcuts', 'F');
+    fullscreenButton.setAttribute('aria-description', '按 F、Esc、向下滑動或輕點畫面上緣可返回控制列');
     fullscreenButton.className = 'photo-viewer-fullscreen';
     bar.insertBefore(fullscreenButton, bar.querySelector('.photo-viewer-close'));
     stage.tabIndex = -1;
@@ -55,20 +56,27 @@
     const immersiveClass = 'photo-viewer-immersive';
     const isImmersive = () => viewer.classList.contains(immersiveClass);
     let nativeFullscreen = false;
+    let fullscreenRequestPending = false;
     const leaveImmersive = () => {
       viewer.classList.remove(immersiveClass);
       if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
       if (viewer.open) fullscreenButton.focus({preventScroll: true});
     };
-    fullscreenButton.addEventListener('click', () => {
+    const toggleImmersive = () => {
+      if (isImmersive()) {
+        leaveImmersive();
+        return;
+      }
       viewer.classList.add(immersiveClass);
       stage.focus({preventScroll: true});
-      if (document.fullscreenEnabled && shell.requestFullscreen) {
+      if (document.fullscreenEnabled && shell.requestFullscreen && !fullscreenRequestPending) {
+        fullscreenRequestPending = true;
         shell.requestFullscreen({navigationUI: 'hide'}).catch(() => {
           // The expanded dialog still fills the viewport if fullscreen is unavailable.
-        });
+        }).finally(() => { fullscreenRequestPending = false; });
       }
-    });
+    };
+    fullscreenButton.addEventListener('click', toggleImmersive);
     document.addEventListener('fullscreenchange', () => {
       const wasNative = nativeFullscreen;
       nativeFullscreen = document.fullscreenElement === shell;
@@ -97,7 +105,7 @@
     controls.append(arrows[0], play, arrows[1]);
     stage.after(controls);
     hint.textContent =
-      '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · 全螢幕可按 Esc、向下滑動或輕點畫面上緣返回';
+      '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · 按 F 切換全螢幕 · Esc、向下滑動或輕點畫面上緣返回';
 
     let albumLength;
     captionToggle.addEventListener('click', () => {
@@ -160,6 +168,11 @@
     arrows[1].addEventListener('click', () => step(1));
     viewer.addEventListener('keydown', event => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.target === speed) return;
+      if (event.key === 'f' && !event.shiftKey) {
+        event.preventDefault();
+        if (!event.repeat) toggleImmersive();
+        return;
+      }
       if (event.key === 'Escape' && isImmersive()) {
         event.preventDefault();
         leaveImmersive();

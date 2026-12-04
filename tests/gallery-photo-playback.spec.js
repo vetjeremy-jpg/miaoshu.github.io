@@ -118,6 +118,11 @@ test('full-screen photo view hides controls and restores them without closing th
   await viewer.locator('.photo-viewer-stage').click({position:{x:100,y:15}});
   await expect(fullscreen).toBeFocused();
   await expect(viewer.locator('.photo-viewer-count')).toHaveText('2 ／ 3');
+  await page.keyboard.press('f');
+  await expect(viewer.locator('button:visible, select:visible')).toHaveCount(0);
+  await page.keyboard.press('f');
+  await expect(fullscreen).toBeFocused();
+  await expect(viewer.locator('.photo-viewer-count')).toHaveText('2 ／ 3');
 });
 
 test('gallery remembers playback speed and caption preference after reload',async ({page})=>{
