@@ -56,6 +56,15 @@ loopButton.onclick=()=>{loopOn=!loopOn;save(key+'-loop',loopOn);updatePlaybackCo
 intervalSelect.onchange=()=>{interval=Number(intervalSelect.value)||12;save(key+'-interval',interval);if(autoplayOn)scheduleAutoplay()};
 playback.append(autoplayButton,loopButton,intervalSelect);playbackHost?.append(playback);
 updatePlaybackControls();
+function measureControls(){
+ if(!immersive||!playbackHost)return;
+ const height=Math.ceil(playbackHost.getBoundingClientRect().height);
+ document.body.style.setProperty('--comic-controls-height',height+'px');
+}
+if(typeof ResizeObserver==='function'&&playbackHost){
+ new ResizeObserver(measureControls).observe(playbackHost);
+}
+window.addEventListener('resize',measureControls);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&autoplayOn)setAutoplay(false)});
 
 single=read(key+'-single')==='true';
@@ -81,6 +90,7 @@ function setImmersive(enabled){
  $('immersive-bar').hidden=!enabled;$('expand').setAttribute('aria-pressed',String(enabled));
  save(key+'-immersive',enabled);
  if(pages.length)render();
+ if(enabled)measureControls();
  if(enabled)$('collapse').focus({preventScroll:true});else $('expand').focus({preventScroll:true});
 }
 $('expand').onclick=()=>{
