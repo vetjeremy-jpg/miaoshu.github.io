@@ -82,7 +82,7 @@
   background: #37485a;
 }
 
-.gallery-page .photo-viewer-speed {
+.gallery-page :is(.photo-viewer-speed,.photo-viewer-jump) {
   min-height: 48px;
   max-width: 100%;
   padding: 6px 8px;
@@ -92,7 +92,7 @@
   color: #e6d5b7;
   font: 600 14px system-ui,sans-serif;
 }
-.gallery-page .photo-viewer-speed:focus-visible {
+.gallery-page :is(.photo-viewer-speed,.photo-viewer-jump):focus-visible {
   outline: 3px solid #e6d5b7;
   outline-offset: 3px;
 }
@@ -120,4 +120,10 @@
   outline: none;
   background: #000;
   touch-action: pinch-zoom;
+}
+
+.gallery-page .photo-viewer-jump {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-width: min(9rem, 100%);
 }

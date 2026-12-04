@@ -95,12 +95,15 @@
     controls.setAttribute('aria-label', '照片播放控制');
     arrows[0].textContent = '上一張';
     arrows[1].textContent = '下一張';
-    controls.append(arrows[0], play, arrows[1]);
+    const jump = document.createElement('select');
+    jump.className = 'photo-viewer-jump';
+    jump.setAttribute('aria-label', '跳到指定照片');
+    controls.append(arrows[0], play, arrows[1], jump);
     stage.after(controls);
     hint.textContent =
       '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · 全螢幕可按 Esc、向下滑動或輕點畫面上緣返回';
 
-    let albumLength;
+    let albumLength, photoIndex;
     captionToggle.addEventListener('click', () => {
       const expanded = captionToggle.getAttribute('aria-expanded') !== 'true';
       savePreference('caption', expanded);
@@ -140,6 +143,7 @@
       move(offset);
     };
 
+    jump.addEventListener('change', () => step(Number(jump.value) - photoIndex));
     speed.addEventListener('change', () => {
       savePreference('speed', speed.value);
       clearTimeout(timer);
@@ -165,7 +169,7 @@
     arrows[0].addEventListener('click', () => step(-1));
     arrows[1].addEventListener('click', () => step(1));
     viewer.addEventListener('keydown', event => {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.target === speed) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('select')) return;
       if (event.key.toLowerCase() === 'f' && !event.repeat) {
         event.preventDefault();
         if (isImmersive()) leaveImmersive();
@@ -216,18 +220,29 @@
       step(dx < 0 ? 1 : -1);
     }, {passive: false});
 
-    return length => {
+    const setIndex = index => {
+      photoIndex = index;
+      jump.value = String(index);
+    };
+    const reset = (length, index) => {
       stop();
       play.hidden = length < 2;
       speed.hidden = length < 2;
       controls.hidden = length < 2;
       image.classList.toggle('photo-viewer-clickable', length > 1);
+      if (albumLength !== length) {
+        jump.replaceChildren(...Array.from({length}, (_, position) =>
+          new Option('跳至第 ' + (position + 1) + ' 張', String(position))
+        ));
+      }
       albumLength = length;
+      setIndex(index);
       applyCaption(preferences.caption !== false, length);
       speed.value = ['3','5','8'].includes(preferences.speed) ? preferences.speed : '5';
       for (const arrow of arrows) arrow.hidden = length < 2;
       (play.hidden ? viewer.querySelector('.photo-viewer-close') : play).focus({preventScroll: true});
     };
+    return {reset, setIndex};
   };
 
   const main = document.querySelector('main');

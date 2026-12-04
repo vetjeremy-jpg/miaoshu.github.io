@@ -20,7 +20,7 @@
  const retry=dialog.querySelector('.photo-viewer-reload');
  let current=0,returnFocus=null,previousOverflow='',touch=null,requestId=0,pendingFull=null,loadTimer,originalFailed=false;
  const neighbors=new Map();
- const resetControls=window.setupGalleryPhotoControls?.(dialog,offset=>show(current+offset));
+ const galleryControls=window.setupGalleryPhotoControls?.(dialog,offset=>show(current+offset));
  function warmNeighbors(){
   if(navigator.connection&&navigator.connection.saveData)return;
   const urls=[current,(current+1)%links.length,(current-1+links.length)%links.length].map(i=>{const p=links[i].querySelector('img');return p.currentSrc||p.src});
@@ -35,6 +35,7 @@
   title.textContent=caption?.querySelector('h3,strong')?.textContent||photo.alt||'攝影作品';
   description.textContent=caption?.querySelector('.photo-story')?.textContent ||
    (caption?[...caption.querySelectorAll('p:not(.photo-meta)')].map(p=>p.textContent).join('　'):'');
+  galleryControls?.setIndex(current);
   count.textContent=(current+1)+' ／ '+links.length;
   image.alt=photo.alt;
   retry.hidden=true;status.hidden=false;status.textContent='照片載入中…';
@@ -44,7 +45,7 @@
   image.referrerPolicy=photo.referrerPolicy;
   image.hidden=!(photo.complete&&photo.naturalWidth>0);image.src=preview;
   if(!image.hidden)status.hidden=true;
-  if(resetControls){
+  if(galleryControls){
    loadTimer=setTimeout(()=>{
     if(id!==requestId||!dialog.open)return;
     if(image.hidden){
@@ -75,12 +76,12 @@
   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();links=albumLinks;returnFocus=document.activeElement?.matches('.gallery-start')?document.activeElement:link;show(index);previousOverflow=document.body.style.overflow;
   document.body.style.overflow='hidden';dialog.showModal();
-  if(resetControls)resetControls(links.length);else dialog.querySelector('.photo-viewer-close').focus();
+  if(galleryControls)galleryControls.reset(links.length,current);else dialog.querySelector('.photo-viewer-close').focus();
  }));
  dialog.querySelector('.photo-viewer-close').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
  dialog.addEventListener('close',()=>{clearTimeout(loadTimer);for(const img of neighbors.values())img.src='';neighbors.clear();requestId++;if(pendingFull){pendingFull.onload=null;pendingFull.onerror=null;pendingFull=null}document.body.style.overflow=previousOverflow;returnFocus?.focus({preventScroll:true})});
- if(!resetControls){
+ if(!galleryControls){
   dialog.querySelector('.photo-viewer-prev').addEventListener('click',()=>show(current-1));
   dialog.querySelector('.photo-viewer-next').addEventListener('click',()=>show(current+1));
   dialog.addEventListener('keydown',event=>{

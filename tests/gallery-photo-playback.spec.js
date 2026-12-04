@@ -61,6 +61,12 @@ for (const {hash, first, second, third, last} of [
     await expect(count).toHaveText(first);
     await page.keyboard.press('ArrowLeft');
     await expect(count).toHaveText(last);
+    const jump = viewer.getByRole('combobox', {name:'跳到指定照片'});
+    await expect(jump).toHaveValue(String(await jump.locator('option').count()-1));
+    await jump.selectOption('1');
+    await expect(count).toHaveText(second);
+    await jump.selectOption(String(await jump.locator('option').count()-1));
+    await expect(count).toHaveText(last);
     await image.evaluate(img => {
       const start = new Touch({identifier: 1, target: img, clientX: 200, clientY: 200});
       const end = new Touch({identifier: 1, target: img, clientX: 100, clientY: 204});
