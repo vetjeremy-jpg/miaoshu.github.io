@@ -45,3 +45,20 @@ test('gallery opens one album and returns to the same cover on mobile', async ({
  await expect(page.locator('main > .gallery:visible')).toHaveCount(0);
  await expect(cover).toBeFocused();
 });
+
+test('comic zoom can turn pages and return to the new reading position', async ({page}) => {
+ await page.setViewportSize({width:390,height:740});
+ await page.route('**/*',route=>route.request().resourceType()==='image'
+  ? route.fulfill({contentType:'image/gif',body:Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')})
+  : route.continue());
+ await page.goto('books/jiankangjie-tingquanyin/comic/#page-1',{waitUntil:'domcontentloaded'});
+ await page.locator('.page-button').first().click();
+ const zoom=page.locator('#zoom');
+ await expect(zoom.getByRole('button',{name:'上一頁',exact:true})).toBeDisabled();
+ await zoom.getByRole('button',{name:'原尺寸細讀'}).click();
+ await zoom.getByRole('button',{name:'下一頁',exact:true}).press('Enter');
+ await expect(zoom.locator('#zoom-image')).toHaveClass(/actual/);
+ await page.keyboard.press('Escape');
+ await expect(page).toHaveURL(/#page-2$/);
+ await expect(page.locator('#immersive-zoom')).toBeFocused();
+});
