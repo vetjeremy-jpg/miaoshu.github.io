@@ -141,7 +141,8 @@ function render(direction=0){
  if(mode){mode.textContent=single?'雙頁閱讀':'單頁閱讀';mode.setAttribute('aria-pressed',String(single));mode.hidden=!wide.matches}
  $('progress').style.width=(Math.min(page+count(),pages.length)/pages.length*100)+'%';
  $('finish').hidden=page+count()<pages.length;
- save(key,page);setHash();\n scheduleAutoplay();
+ save(key,page);setHash();
+ scheduleAutoplay();
 }
 function go(next,direction=0){if(!pages.length)return;page=Math.max(0,Math.min(pages.length-1,next));render(direction)}
 function turn(direction){const n=page+direction*count();if(direction>0&&n>=pages.length||direction<0&&page===0)return;go(n,direction)}
