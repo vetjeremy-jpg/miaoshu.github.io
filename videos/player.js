@@ -55,7 +55,12 @@ const speedLabel=document.createElement('label');
 speedLabel.className='video-speed';
 speedLabel.append('播放速度',speed);
 controls.querySelector('[aria-label="觀看設定"]').append(speedLabel);
+const playbackRateKey='miaoshu-video-playback-rate';
 let preferredRate=1;
+try {
+  const savedRate=Number(localStorage.getItem(playbackRateKey));
+  if(Number.isFinite(savedRate)&&savedRate>0) preferredRate=savedRate;
+} catch {}
 function resetSpeed(){
   speed.replaceChildren(new Option('1×', '1'));
   speed.disabled=true;
@@ -74,6 +79,7 @@ function refreshSpeed(target){
 speed.addEventListener('change',()=>{
   preferredRate=Number(speed.value);
   player.setPlaybackRate(preferredRate);
+  try { localStorage.setItem(playbackRateKey,String(preferredRate)); } catch {}
   speed.value=String(player.getPlaybackRate());
 });
 resetSpeed();
