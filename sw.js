@@ -104,10 +104,11 @@ self.addEventListener('fetch',event=>{
 
  // Upgrade older novel documents without discarding their offline fallback.
  if(url.pathname===SCOPE+'books/reader.js'&&['20261018-response2','20260930-reading-mode','20261101-responsive1','20261101-sharing1','20261101-search2','20261106-bookshelf'].includes(url.searchParams.get('v'))){
-  const current=new URL(url.href);current.searchParams.set('v','20261106-chapter-jump');
+  const previous=new URL(url.href);previous.searchParams.set('v','20261106-chapter-jump');
+  const current=new URL(url.href);current.searchParams.set('v','20261205-chapter-search-keys');
   event.respondWith(caches.open(RUNTIME).then(async cache=>{
    const hit=await cache.match(current.href);if(hit)return hit;
-   try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('reader unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await cache.match(req)||Response.error()}
+   try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('reader unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await cache.match(previous.href)||await cache.match(req)||Response.error()}
   }));return;
  }
  if(url.pathname===SCOPE+'books/reader-audio-fallback.js'&&url.searchParams.get('v')==='20261018-response2'){

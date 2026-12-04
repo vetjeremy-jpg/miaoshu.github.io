@@ -138,7 +138,21 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
   if(term)chapterIndex.forEach(({link,text})=>{const match=text.includes(term);link.hidden=!match;if(match)count++});else links.forEach(link=>link.hidden=false);
   clearSearch.hidden=!term;if(status)status.textContent=term?count+' 個符合的章節'+(!count?'，可縮短關鍵字或清除搜尋。':''):'';
  }
- input?.addEventListener('input',filterChapters);clearSearch.addEventListener('click',()=>{input.value='';filterChapters();input.focus({preventScroll:true})});
+ function resetChapterSearch(){
+  input.value='';filterChapters();input.focus({preventScroll:true});
+ }
+ input?.addEventListener('input',filterChapters);
+ clearSearch.addEventListener('click',resetChapterSearch);
+ input?.addEventListener('keydown',event=>{
+  if(event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey||!input.value.trim())return;
+  if(event.key==='Escape'){
+   event.preventDefault();resetChapterSearch();
+  }
+  if(event.key==='Enter'){
+   const result=links.find(link=>!link.hidden);
+   if(result){event.preventDefault();result.click()}
+  }
+ });
  const shelf=document.getElementById('saved-chapters');
  const bookmarks=()=>{
   try{return JSON.parse(get('bookmarks')||'[]').filter(valid)}catch(e){return []}
