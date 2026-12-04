@@ -18,7 +18,7 @@
  document.body.append(dialog);
  const image=dialog.querySelector('.photo-viewer-image'),status=dialog.querySelector('.photo-viewer-loading'),count=dialog.querySelector('.photo-viewer-count'),title=dialog.querySelector('h2'),description=dialog.querySelector('#photo-viewer-description');
  const retry=dialog.querySelector('.photo-viewer-reload');
- let current=0,returnFocus=null,previousOverflow='',touch=null,requestId=0,pendingFull=null;
+ let current=0,returnFocus=null,previousOverflow='',touch=null,requestId=0,pendingFull=null,loadTimer,originalFailed=false;
  const neighbors=new Map();
  const resetControls=window.setupGalleryPhotoControls?.(dialog,offset=>show(current+offset));
  function warmNeighbors(){
@@ -28,6 +28,8 @@
   for(const url of urls.slice(1)){if(neighbors.has(url))continue;const img=new Image();img.decoding='async';img.referrerPolicy=links[current].querySelector('img').referrerPolicy;neighbors.set(url,img);img.src=url}
  }
  function show(index){
+  clearTimeout(loadTimer);
+  originalFailed=false;
   current=(index+links.length)%links.length;
   const link=links[current],photo=link.querySelector('img'),figure=link.closest('figure'),caption=figure.querySelector('figcaption');
   title.textContent=caption?.querySelector('h3,strong')?.textContent||photo.alt||'攝影作品';
@@ -42,16 +44,27 @@
   image.referrerPolicy=photo.referrerPolicy;
   image.hidden=!(photo.complete&&photo.naturalWidth>0);image.src=preview;
   if(!image.hidden)status.hidden=true;
+  if(resetControls){
+   loadTimer=setTimeout(()=>{
+    if(id!==requestId||!dialog.open)return;
+    if(image.hidden){
+     status.textContent='照片載入較慢，可重試或切換照片。';
+     status.hidden=false;
+    }
+    retry.hidden=false;
+   },8000);
+  }
   if(full!==preview){
    const original=new Image();pendingFull=original;
    original.decoding='async';original.referrerPolicy=photo.referrerPolicy;
-   original.onload=()=>{if(id!==requestId)return;pendingFull=null;retry.hidden=true;image.src=full;image.hidden=false;status.hidden=true};
-   original.onerror=()=>{if(id!==requestId)return;pendingFull=null;retry.hidden=false};
+   original.onload=()=>{if(id!==requestId)return;clearTimeout(loadTimer);pendingFull=null;retry.hidden=true;image.src=full;image.hidden=false;status.hidden=true};
+   original.onerror=()=>{if(id!==requestId)return;pendingFull=null;originalFailed=true;if(!image.hidden)clearTimeout(loadTimer);retry.hidden=false};
    original.src=full;
   }
+  if(!image.hidden&&!pendingFull)clearTimeout(loadTimer);
   warmNeighbors();
  }
- image.addEventListener('load',()=>{image.hidden=false;status.hidden=true});
+ image.addEventListener('load',()=>{if(!pendingFull){clearTimeout(loadTimer);if(!originalFailed)retry.hidden=true}image.hidden=false;status.hidden=true});
  image.addEventListener('error',()=>{image.hidden=true;status.hidden=false;status.textContent='照片暫時無法載入。';retry.hidden=false});
  retry.addEventListener('click',()=>{
   dialog.querySelector('.photo-viewer-close').focus({preventScroll:true});
@@ -66,7 +79,7 @@
  }));
  dialog.querySelector('.photo-viewer-close').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
- dialog.addEventListener('close',()=>{for(const img of neighbors.values())img.src='';neighbors.clear();requestId++;if(pendingFull){pendingFull.onload=null;pendingFull.onerror=null;pendingFull=null}document.body.style.overflow=previousOverflow;returnFocus?.focus({preventScroll:true})});
+ dialog.addEventListener('close',()=>{clearTimeout(loadTimer);for(const img of neighbors.values())img.src='';neighbors.clear();requestId++;if(pendingFull){pendingFull.onload=null;pendingFull.onerror=null;pendingFull=null}document.body.style.overflow=previousOverflow;returnFocus?.focus({preventScroll:true})});
  if(!resetControls){
   dialog.querySelector('.photo-viewer-prev').addEventListener('click',()=>show(current-1));
   dialog.querySelector('.photo-viewer-next').addEventListener('click',()=>show(current+1));
