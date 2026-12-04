@@ -73,6 +73,8 @@ function syncProgress(){
   const duration=player.getDuration();
   const position=player.getCurrentTime();
   if(!Number.isFinite(duration)||duration<1||!Number.isFinite(position)) return;
+  resumePosition=position;
+  startMuted=player.isMuted();
   progress.max=String(Math.floor(duration));
   progress.value=String(Math.floor(position));
   progress.disabled=false;
@@ -141,6 +143,11 @@ function loadPlayerAPI(){
 function isMuted(){
   return pause.disabled?startMuted:player.isMuted();
 }
+function currentPosition(){
+  if(pause.disabled) return resumePosition;
+  const position=player.getCurrentTime();
+  return Number.isFinite(position)&&position>=0?position:resumePosition;
+}
 function updateAudio(muted){
   audio.textContent=muted?'開啟聲音':'靜音';
   fullscreenAudio.textContent=audio.textContent;
@@ -150,7 +157,8 @@ audio.onclick=fullscreenAudio.onclick=()=>{
   const muted=isMuted();
   if(muted) player.unMute();
   else player.mute();
-  updateAudio(!muted);
+  startMuted=!muted;
+  updateAudio(startMuted);
 };
 function clearPlaybackRequest(){
   clearTimeout(playbackTimer);
@@ -317,7 +325,7 @@ if(!showQuality){
 frame.src='https://www.youtube-nocookie.com/embed/'+videos[selected].id+'?autoplay=1&playsinline=1&controls='+(showQuality?'1':'0')+'&loop=1&playlist='+videos[selected].id+(muted?'&mute=1':'')+'&enablejsapi=1&origin='+encodeURIComponent(location.origin);
 frame.title='短片 '+videos[selected].title;frame.allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share;fullscreen';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;frame.onerror=()=>{if(request!==serial)return;clearTimeout(timer);screen.removeAttribute('aria-busy');status.textContent='播放器暫時無法開啟，可點選「重新載入」再試一次。'};screen.replaceChildren(frame,fullscreenAudio,exitFullscreen);connectPause(frame,request,position);timer=setTimeout(()=>{if(request!==serial)return;screen.removeAttribute('aria-busy');status.textContent='播放器載入較慢，可點選「重新載入」再試一次。'},8000)}
 quality.onclick=()=>{
-  const position=pause.disabled?resumePosition:player.getCurrentTime();
+  const position=currentPosition();
   const muted=isMuted();
   showQuality=!showQuality;
   fullscreen.hidden=showQuality;
@@ -325,7 +333,7 @@ quality.onclick=()=>{
   quality.textContent=showQuality?'隱藏畫質選擇':'開啟畫質選擇';
   embed({muted,position});
 };
-stop.onclick=()=>{startMuted=isMuted();idle();screen.querySelector('button').focus({preventScroll:true});};retry.onclick=embed;document.getElementById('play-video').onclick=embed;
+stop.onclick=()=>{startMuted=isMuted();idle();screen.querySelector('button').focus({preventScroll:true});};retry.onclick=()=>embed({position:currentPosition()});document.getElementById('play-video').onclick=embed;
 function selectVideo(index){
   selected=index;
   update(true);
