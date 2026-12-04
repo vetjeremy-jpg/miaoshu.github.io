@@ -156,3 +156,26 @@ test('photo failure in full-screen reveals media controls and focuses retry', as
   await expect(viewer.getByRole('button', {name: '重試照片'})).toBeFocused();
   await expect(viewer.locator('.photo-viewer-count')).toHaveText('2 ／ 3');
 });
+
+test('rapid full-screen toggles send only one pending native request', async ({page}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(document, 'fullscreenEnabled', {value: true});
+    window.nativeFullscreenRequests = 0;
+    Element.prototype.requestFullscreen = () => {
+      window.nativeFullscreenRequests++;
+      return new Promise(() => {});
+    };
+  });
+  await page.goto('gallery/#earlier-work', {waitUntil: 'domcontentloaded'});
+  await page.getByRole('button', {name: '從第一張開始'}).click();
+  const viewer = page.locator('dialog[open]');
+  const fullscreen = viewer.getByRole('button', {name: '全螢幕', exact: true});
+  await fullscreen.click();
+  await page.keyboard.press('f');
+  await expect(fullscreen).toBeFocused();
+  await page.keyboard.press('f');
+  await expect(fullscreen).toBeHidden();
+  expect(await page.evaluate(() => window.nativeFullscreenRequests)).toBe(1);
+  await page.keyboard.press('f');
+  await expect(fullscreen).toBeFocused();
+});

@@ -56,6 +56,7 @@
     const immersiveClass = 'photo-viewer-immersive';
     const isImmersive = () => viewer.classList.contains(immersiveClass);
     let nativeFullscreen = false;
+    let fullscreenRequestPending = false;
     const leaveImmersive = () => {
       viewer.classList.remove(immersiveClass);
       if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
@@ -64,10 +65,11 @@
     fullscreenButton.addEventListener('click', () => {
       viewer.classList.add(immersiveClass);
       stage.focus({preventScroll: true});
-      if (document.fullscreenEnabled && shell.requestFullscreen) {
+      if (document.fullscreenEnabled && shell.requestFullscreen && !fullscreenRequestPending) {
+        fullscreenRequestPending = true;
         shell.requestFullscreen({navigationUI: 'hide'}).catch(() => {
           // The expanded dialog still fills the viewport if fullscreen is unavailable.
-        });
+        }).finally(() => { fullscreenRequestPending = false; });
       }
     });
     document.addEventListener('fullscreenchange', () => {
