@@ -296,3 +296,18 @@ test('comic shares the current page from the mobile fullscreen toolbar',async({p
  await copy.click();
  expect(await page.evaluate(()=>new URL(window.copiedComic).hash)).toBe('#page-7');
 });
+
+test('mobile comic controls never cover the image when the toolbar wraps',async({page})=>{
+ await page.setViewportSize({width:320,height:700});
+ await page.goto('books/jiankangjie-tingquanyin/comic/#page-2');
+ await expect(page.locator('body')).toHaveClass(/immersive/);
+ const fits=()=>page.evaluate(()=>{
+   const book=document.querySelector('#book').getBoundingClientRect();
+   const buttons=document.querySelector('.controls').getBoundingClientRect();
+   const progress=document.querySelector('.progress').getBoundingClientRect();
+   return book.bottom<=progress.top+1&&progress.bottom<=buttons.top+1;
+ });
+ await expect.poll(fits).toBe(true);
+ await page.setViewportSize({width:430,height:700});
+ await expect.poll(fits).toBe(true);
+});

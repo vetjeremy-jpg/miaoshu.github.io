@@ -47,8 +47,8 @@ body.immersive .book{top:calc(110px + env(safe-area-inset-top))}
 #autoplay[aria-pressed="true"]{background:#c9aa75;color:#101a22;border-color:#e4d2af}
 #loop[aria-pressed="true"]{border-color:#e4d2af;color:#f4d79e}
 @media(max-width:760px){.controls{flex-wrap:wrap;gap:8px}.controls #counter{order:0;flex:0 0 auto;text-align:center}.controls>button{flex:1 1 120px;max-width:none}.playback-controls{flex:1 1 100%;flex-wrap:wrap}.playback-controls button,.playback-controls select{flex:1 1 105px}.playback-controls select{max-width:180px}}
-body.immersive .book{bottom:calc(112px + env(safe-area-inset-bottom))}
-body.immersive .progress{bottom:calc(112px + env(safe-area-inset-bottom))}
+body.immersive .book{bottom:calc(var(--comic-controls-height,112px + env(safe-area-inset-bottom)) + 2px)}
+body.immersive .progress{bottom:var(--comic-controls-height,calc(112px + env(safe-area-inset-bottom)))}
 body.immersive .controls{min-height:104px;flex-wrap:wrap}
 body.immersive .controls .playback-controls{flex-basis:100%}
 
