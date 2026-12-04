@@ -43,6 +43,16 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await page.goto('videos/',{waitUntil:'domcontentloaded'});const apiParams='&enablejsapi=1&origin='+encodeURIComponent(new URL(page.url()).origin);const firstId=await page.locator('.video-pick').first().getAttribute('data-video');
  await expect(page.locator('#screen iframe')).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+firstId+'?autoplay=1&playsinline=1&controls=0&loop=1&playlist='+firstId+'&mute=1'+apiParams);
  const frame=page.locator('#screen iframe');
+ await page.setViewportSize({width:360,height:800});
+ const controls=page.locator('.video-controls');
+ await expect(controls.getByRole('group')).toHaveCount(4);
+ const layout=await controls.evaluate(element=>({
+   fits:element.getBoundingClientRect().right<=innerWidth,
+   minHeight:Math.min(...[...element.querySelectorAll('button')].map(button=>button.getBoundingClientRect().height))
+ }));
+ expect(layout.fits).toBe(true);
+ expect(layout.minHeight).toBeGreaterThanOrEqual(48);
+ await page.setViewportSize({width:1280,height:720});
  await expect(frame).toHaveAttribute('allowfullscreen','');
  await expect(frame).toHaveCSS('pointer-events','none');
  await expect(frame).toHaveAttribute('tabindex','-1');
