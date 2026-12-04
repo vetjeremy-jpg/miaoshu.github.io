@@ -89,6 +89,18 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(frame).toHaveAttribute('data-seek-position','47');
  await rewind.click();
  await expect(frame).toHaveAttribute('data-seek-position','42');
+ await page.evaluate(()=>{
+   window.videoTestPlayer.getCurrentTime=()=>42;
+   const forward=[...document.querySelectorAll('.video-action')].find(button=>button.textContent==='快轉 5 秒');
+   forward.click();
+   forward.click();
+ });
+ await expect(frame).toHaveAttribute('data-seek-position','52');
+ await expect(progress).toHaveValue('52');
+ await page.evaluate(()=>delete window.videoTestPlayer.getCurrentTime);
+ await rewind.click();
+ await rewind.click();
+ await expect(frame).toHaveAttribute('data-seek-position','42');
  const speed=page.getByRole('combobox',{name:'播放速度'});
  await speed.selectOption('1.5');
  await expect(frame).toHaveAttribute('data-playback-rate','1.5');
