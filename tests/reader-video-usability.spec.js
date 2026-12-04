@@ -83,9 +83,9 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(frame).toHaveAttribute('data-seek-position','42');
  const enableSound=page.getByRole('button',{name:'開啟聲音',exact:true});
  const mute=page.getByRole('button',{name:'靜音',exact:true});
- await enableSound.click();
+ await page.locator('#screen').press('m');
  await expect(mute).toBeEnabled();
- await mute.click();
+ await page.locator('#screen').press('m');
  await expect(enableSound).toBeEnabled();
  const pause=page.getByRole('button',{name:'暫停影片',exact:true});
  await pause.click();
@@ -109,7 +109,7 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(frame).toHaveCSS('pointer-events','none');
  const screen=page.locator('#screen');
  const fullscreen=page.getByRole('button',{name:'全螢幕播放'});
- await fullscreen.click();
+ await screen.press('f');
  await expect(page.locator('#screen:fullscreen')).toHaveCount(1);
  const fullscreenProgress=screen.locator('.video-progress');
  await expect(fullscreenProgress).toHaveCSS('opacity','0');
@@ -166,7 +166,7 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(screen).not.toHaveClass(/video-paused/);
  await expect(fullscreenAudio).toHaveCSS('opacity','1');
  await expect(exitFullscreen).toHaveCSS('opacity','1');
- await page.keyboard.press('Escape');
+ await screen.press('f');
  await expect(screen).not.toHaveClass(/video-fullscreen-fallback/);
  const previous=page.getByRole('button',{name:'上一部',exact:true});
  const next=page.getByRole('button',{name:'下一部',exact:true});
