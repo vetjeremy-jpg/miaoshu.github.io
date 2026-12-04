@@ -17,6 +17,47 @@ let animationTimer;
 let pages=[], page=0, single=false, touch=null, lastSwipe=0, immersive=false;
 const read=(k)=>{try{return localStorage.getItem(k)}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,String(v))}catch{}};
+const playbackHost=$('prev')?.parentElement;
+let autoplayTimer=null,autoplayOn=false,loopOn=read(key+'-loop')!=='false';
+let interval=Number(read(key+'-interval'))||12;
+const intervalOptions=[8,12,20,30];
+const playback=document.createElement('div');playback.className='playback-controls';playback.setAttribute('role','group');playback.setAttribute('aria-label','自動翻頁設定');
+const autoplayButton=document.createElement('button');autoplayButton.type='button';autoplayButton.id='autoplay';autoplayButton.setAttribute('aria-pressed','false');
+const loopButton=document.createElement('button');loopButton.type='button';loopButton.id='loop';loopButton.setAttribute('aria-label','循環播放');loopButton.setAttribute('aria-pressed',String(loopOn));
+const intervalSelect=document.createElement('select');intervalSelect.id='playback-interval';intervalSelect.setAttribute('aria-label','自動翻頁間隔');
+intervalOptions.forEach(seconds=>{const option=document.createElement('option');option.value=String(seconds);option.textContent='每頁 '+seconds+' 秒';intervalSelect.append(option)});
+if(!intervalOptions.includes(interval))interval=12;
+intervalSelect.value=String(interval);
+function updatePlaybackControls(){
+ autoplayButton.textContent=autoplayOn?'⏸ 暫停播放':'▶ 自動播放';
+ autoplayButton.setAttribute('aria-label',autoplayOn?'暫停自動翻頁':'開始自動翻頁');
+ autoplayButton.setAttribute('aria-pressed',String(autoplayOn));
+ loopButton.textContent='循環：'+(loopOn?'開':'關');
+ loopButton.setAttribute('aria-pressed',String(loopOn));
+ intervalSelect.value=String(interval);
+}
+function scheduleAutoplay(){
+ clearTimeout(autoplayTimer);
+ if(!autoplayOn||!pages.length)return;
+ autoplayTimer=setTimeout(()=>{
+  if(page+count()>=pages.length){
+   if(loopOn)go(0,1);
+   else{setAutoplay(false);$('status').textContent='已到最後一頁，自動播放已停止。';return}
+  }else turn(1);
+ },interval*1000);
+}
+function setAutoplay(enabled){
+ autoplayOn=enabled;clearTimeout(autoplayTimer);autoplayTimer=null;
+ updatePlaybackControls();
+ if(enabled){$('status').textContent='自動翻頁已開始，每頁 '+interval+' 秒。';scheduleAutoplay()}
+}
+autoplayButton.onclick=()=>setAutoplay(!autoplayOn);
+loopButton.onclick=()=>{loopOn=!loopOn;save(key+'-loop',loopOn);updatePlaybackControls()};
+intervalSelect.onchange=()=>{interval=Number(intervalSelect.value)||12;save(key+'-interval',interval);if(autoplayOn)scheduleAutoplay()};
+playback.append(autoplayButton,loopButton,intervalSelect);playbackHost?.append(playback);
+updatePlaybackControls();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&autoplayOn)setAutoplay(false)});
+
 single=read(key+'-single')==='true';
 const spread=()=>mode&&wide.matches&&!single&&!immersive;
 const count=()=>spread()?2:1;
@@ -44,6 +85,7 @@ $('immersive-zoom').onclick=()=>{if(pages.length)openZoom(page)};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&immersive)setImmersive(false)});
 
 function openZoom(index){
+ if(autoplayOn)setAutoplay(false);
  const p=pages[index]; zoomImage.style.setProperty('--original-width',p.width?p.width+'px':'1500px');zoomImage.referrerPolicy='no-referrer';zoomImage.src=p.imageUrl;zoomImage.alt=p.title;
  zoomImage.classList.remove('actual');$('zoom-size').textContent='原尺寸細讀';
  $('zoom-title').textContent=p.title;zoom.showModal();$('zoom-scroll').scrollTo(0,0);
@@ -99,7 +141,7 @@ function render(direction=0){
  if(mode){mode.textContent=single?'雙頁閱讀':'單頁閱讀';mode.setAttribute('aria-pressed',String(single));mode.hidden=!wide.matches}
  $('progress').style.width=(Math.min(page+count(),pages.length)/pages.length*100)+'%';
  $('finish').hidden=page+count()<pages.length;
- save(key,page);setHash();
+ save(key,page);setHash();\n scheduleAutoplay();
 }
 function go(next,direction=0){if(!pages.length)return;page=Math.max(0,Math.min(pages.length-1,next));render(direction)}
 function turn(direction){const n=page+direction*count();if(direction>0&&n>=pages.length||direction<0&&page===0)return;go(n,direction)}
