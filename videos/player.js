@@ -15,6 +15,7 @@ function controlButton(label=''){
   return button;
 }
 const pause=controlButton(),audio=controlButton(),fullscreenAudio=controlButton();
+const rewind=controlButton('倒轉 5 秒'),forward=controlButton('快轉 5 秒');
 const previous=controlButton('上一部'),next=controlButton('下一部');
 const fullscreen=controlButton('全螢幕播放'),quality=controlButton('開啟畫質選擇');
 const stop=controlButton('■ 停止播放'),retry=controlButton('重新載入影片');
@@ -24,6 +25,7 @@ fullscreenAudio.classList.add('video-fullscreen-audio');
 pause.classList.add('video-action-primary');
 for(const [label,...actions] of [
   ['播放與聲音',pause,audio],
+  ['播放進度',rewind,forward],
   ['影片切換',previous,next],
   ['觀看設定',fullscreen,quality],
   ['停止與重新載入',stop,retry]
@@ -113,7 +115,7 @@ function resetPause(){
   setPaused(false);
   player?.destroy();
   player=undefined;
-  pause.disabled=true;
+  rewind.disabled=forward.disabled=pause.disabled=true;
   audio.disabled=true;
   fullscreenAudio.disabled=true;
   updateAudio(startMuted);
@@ -176,13 +178,17 @@ screen.addEventListener('keydown',event=>{
   }
   if(event.key!=='ArrowLeft' && event.key!=='ArrowRight') return;
   event.preventDefault();
-  if(pendingPaused!==null) return;
+  seekBy(event.key==='ArrowLeft'?-5:5);
+});
+function seekBy(offset){
+  if(pause.disabled||pendingPaused!==null) return;
   const duration=player.getDuration();
   if(!Number.isFinite(duration)||duration<=0) return;
-  const offset=event.key==='ArrowLeft'?-5:5;
   const position=player.getCurrentTime();
   if(Number.isFinite(position)) player.seekTo(Math.max(0,Math.min(duration,position+offset)),true);
-});
+}
+rewind.onclick=()=>seekBy(-5);
+forward.onclick=()=>seekBy(5);
 function finishLoading(){
   clearTimeout(timer);
   screen.removeAttribute('aria-busy');
@@ -202,7 +208,7 @@ async function connectPause(frame,request,position){
           finishLoading();
           if(!autoplayBlocked) showReadyStatus();
           if(position>0) target.seekTo(position,true);
-          pause.disabled=false;
+          rewind.disabled=forward.disabled=pause.disabled=false;
           audio.disabled=false;
           fullscreenAudio.disabled=false;
           updateAudio(isMuted());
@@ -233,7 +239,7 @@ async function connectPause(frame,request,position){
           playbackFailed=true;
           clearPlaybackRequest();
           finishLoading();
-          pause.disabled=true;
+          rewind.disabled=forward.disabled=pause.disabled=true;
           audio.disabled=true;
           fullscreenAudio.disabled=true;
           setPaused(false);
