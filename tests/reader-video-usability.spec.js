@@ -18,6 +18,7 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
      constructor(frame,{events}){
        this.frame=frame;
        this.events=events;
+       window.videoTestPlayer=this;
        this.state=1;
        this.muted=new URL(frame.src).searchParams.get('mute')==='1';
        queueMicrotask(()=>events.onReady({target:this}));
@@ -56,6 +57,17 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(frame).toHaveAttribute('allowfullscreen','');
  await expect(frame).toHaveCSS('pointer-events','none');
  await expect(frame).toHaveAttribute('tabindex','-1');
+ await page.evaluate(()=>{
+   window.videoTestPlayer.state=-1;
+   window.videoTestPlayer.events.onAutoplayBlocked();
+ });
+ await expect(page.getByRole('status')).toContainText('已阻擋自動播放');
+ await page.getByRole('button',{name:'播放影片',exact:true}).click();
+ await expect(page.getByRole('status')).toBeEmpty();
+ await page.evaluate(()=>window.videoTestPlayer.events.onError());
+ await expect(page.getByRole('status')).toContainText('暫時無法播放');
+ await page.getByRole('button',{name:'重新載入影片',exact:true}).click();
+ await expect(page.getByRole('status')).toBeEmpty();
  const enableSound=page.getByRole('button',{name:'開啟聲音',exact:true});
  const mute=page.getByRole('button',{name:'靜音',exact:true});
  await enableSound.click();
