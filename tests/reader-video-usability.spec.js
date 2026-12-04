@@ -234,3 +234,22 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',fourth);
 
 });
+
+test('comic zoom can turn pages and returns to the selected page',async({page})=>{
+ await page.setViewportSize({width:360,height:760});
+ await page.route('https://lh3.googleusercontent.com/**',route=>route.fulfill({contentType:'image/gif',body:Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')}));
+ await page.goto('books/jiankangjie-tingquanyin/comic/#page-2');
+ await expect(page.locator('#chapters')).toBeEnabled();
+ await page.locator('#book .page-button').first().click();
+ const dialog=page.locator('#zoom');
+ await expect(dialog).toBeVisible();
+ await expect(dialog.locator('#zoom-counter')).toHaveText('2 / 39');
+ await dialog.locator('#zoom-next').click();
+ await expect(dialog.locator('#zoom-counter')).toHaveText('3 / 39');
+ await page.keyboard.press('ArrowRight');
+ await expect(dialog.locator('#zoom-counter')).toHaveText('4 / 39');
+ await page.keyboard.press('Escape');
+ await expect(dialog).toBeHidden();
+ await expect(page.locator('#chapters')).toHaveValue('3');
+ await expect(page.locator('#immersive-zoom')).toBeFocused();
+});
