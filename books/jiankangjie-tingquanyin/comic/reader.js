@@ -61,6 +61,20 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&autoplayOn
 single=read(key+'-single')==='true';
 const spread=()=>mode&&wide.matches&&!single&&!immersive;
 const count=()=>spread()?2:1;
+const copyPage=$('copy-page');
+let copyFeedbackTimer;
+copyPage.onclick=async()=>{
+ const url=new URL(location.href);
+ url.hash='page-'+(page+1);
+ try {
+  await navigator.clipboard.writeText(url.href);
+  clearTimeout(copyFeedbackTimer);
+  copyPage.textContent='已複製本頁';
+  copyFeedbackTimer=setTimeout(()=>{copyPage.textContent='複製本頁連結'},2000);
+ } catch {
+  window.prompt('請手動複製本頁連結',url.href);
+ }
+};
 function setHash(){history.replaceState(null,'','#page-'+(page+1))}
 function setImmersive(enabled){
  immersive=enabled;document.body.classList.toggle('immersive',enabled);
@@ -213,7 +227,7 @@ function loadCatalog(){
  fetch('pages.json',{cache:'no-cache',signal:controller.signal}).then(r=>{if(!r.ok)throw Error('目錄載入失敗');return r.json()}).then(data=>{
  if(!Array.isArray(data.pages)||data.pages.length!==expectedPages)throw Error('目錄不完整');
  pages=data.pages;select.replaceChildren();pages.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=String(i+1).padStart(2,'0')+' · '+p.title;select.append(o)});immersiveSelect.replaceChildren(...[...select.options].map(option=>option.cloneNode(true)));
- select.disabled=immersiveSelect.disabled=false;
+ select.disabled=immersiveSelect.disabled=copyPage.disabled=false;
  const hash=location.hash.match(/^#page-(\d+)$/);const saved=hash?Number(hash[1])-1:Number(read(key)||0);go(Number.isInteger(saved)?saved:0);$('expand').disabled=false;
  const preferred=read(key+'-immersive');if(preferred==='true'||(preferred===null&&!wide.matches))setImmersive(true);
 }).catch(()=>{

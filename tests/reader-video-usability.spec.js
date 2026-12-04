@@ -268,3 +268,20 @@ test('comic chapter selection stays synchronized in fullscreen on mobile',async(
  await page.locator('#collapse').click();
  await expect(page.locator('#chapters')).toHaveValue('13');
 });
+
+test('comic shares the current page from the mobile fullscreen toolbar',async({page})=>{
+ await page.setViewportSize({width:320,height:700});
+ await page.addInitScript(()=>{
+   Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.copiedComic=value;}}});
+ });
+ await page.goto('books/jiankangjie-tingquanyin/comic/#page-6');
+ const copy=page.locator('#copy-page');
+ await expect(copy).toBeEnabled();
+ expect((await copy.boundingBox()).height).toBeGreaterThanOrEqual(44);
+ await copy.click();
+ await expect(copy).toHaveText('已複製本頁');
+ expect(await page.evaluate(()=>new URL(window.copiedComic).hash)).toBe('#page-6');
+ await page.locator('#next').click();
+ await copy.click();
+ expect(await page.evaluate(()=>new URL(window.copiedComic).hash)).toBe('#page-7');
+});
