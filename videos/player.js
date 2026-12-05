@@ -417,12 +417,14 @@ function selectVideo(index){
   update(true);
   embed();
 }
+function selectFromDirectory(index){
+  selectVideo(index);
+  screen.closest('#player').scrollIntoView({behavior:'instant',block:'start'});
+  screen.focus({preventScroll:true});
+}
 previous.onclick=()=>selectVideo(selected-1);
 next.onclick=()=>selectVideo(selected+1);
-buttons.forEach((button,index)=>button.addEventListener('click',()=>{
-  selectVideo(index);
-  screen.closest('#player').scrollIntoView({behavior:'auto',block:'start'});
-}));
+buttons.forEach((button,index)=>button.addEventListener('click',()=>selectFromDirectory(index)));
 const jumpForm=document.createElement('form');
 jumpForm.className='video-jump';
 jumpForm.noValidate=true;
@@ -475,9 +477,7 @@ jumpForm.addEventListener('submit',event=>{
     return;
   }
   jumpStatus.textContent='';
-  selectVideo(number-1);
-  screen.closest('#player').scrollIntoView({behavior:'auto',block:'start'});
-  screen.focus({preventScroll:true});
+  selectFromDirectory(number-1);
 });
 function autoplay(){embed({muted:true});}
 addEventListener('pagehide',()=>idle());

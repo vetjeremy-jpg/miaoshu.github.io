@@ -193,6 +193,7 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',firstId);
  await expect(previous).toBeDisabled();
  const pick=page.locator('.video-pick').nth(1),id=await pick.getAttribute('data-video');await pick.click();await expect(page).toHaveURL(new RegExp('video='+id));await expect(page.locator('#screen iframe')).toHaveAttribute('src',new RegExp(id));
+ await expect(screen).toBeFocused();
  await expect(mute).toBeEnabled();
  await expect(frame).not.toHaveAttribute('src',/mute=1/);
  await progress.press('ArrowRight');
@@ -212,6 +213,7 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  const fourth=await page.locator('.video-pick').nth(3).getAttribute('data-video');
  await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',fourth);
  await expect(frame).toHaveAttribute('src',new RegExp(fourth));
+ await expect(screen).toBeFocused();
  await page.evaluate(()=>{
    Object.defineProperty(navigator,'clipboard',{
      configurable:true,
