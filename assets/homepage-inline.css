@@ -95,7 +95,7 @@ body:not([data-book-id]) > header.hero .hero-actions{margin-top:25px!important;g
 body:not([data-book-id]) > header.hero .hero-index{margin-top:28px!important}
 /* The moon is decoration, never a flex item. Keep its positioning critical so
    delayed or cached enhancement styles cannot squeeze the text column. */
-body:not([data-book-id]) > header.hero .moonlight-emblem{display:block;position:absolute;z-index:0;pointer-events:none;left:27%!important;right:auto!important;top:82px!important;width:330px!important;height:330px!important;opacity:.93!important;filter:drop-shadow(0 0 18px rgba(255,214,135,.31))}
+body:not([data-book-id]) > header.hero .moonlight-emblem{display:block;position:absolute;z-index:0;pointer-events:none;left:27%!important;right:auto!important;top:82px!important;width:330px!important;height:330px!important;opacity:.97!important;filter:drop-shadow(0 0 18px rgba(255,214,135,.31))}
 body:not([data-book-id]) > header.hero .moonlight-emblem svg{display:block;width:100%;height:100%;filter:brightness(1.04) saturate(.85)}
 body:not([data-book-id]) > header.hero .hero-side-caption{left:8%!important;top:61%!important}
 @media(max-width:980px){
@@ -112,7 +112,7 @@ body:not([data-book-id]) > header.hero .hero-side-caption{left:8%!important;top:
  body:not([data-book-id]) > header.hero{min-height:0!important}
  body:not([data-book-id]) > header.hero .hero-inner{grid-template-columns:1fr!important;height:auto!important}
  body:not([data-book-id]) > header.hero .hero-copy{grid-column:auto!important;padding:0!important}
- body:not([data-book-id]) > header.hero .moonlight-emblem{width:230px!important;height:230px!important;top:14px!important;right:-94px!important;left:auto!important;opacity:.92!important}
+ body:not([data-book-id]) > header.hero .moonlight-emblem{width:230px!important;height:230px!important;top:14px!important;right:-94px!important;left:auto!important;opacity:.96!important}
  body:not([data-book-id]) > header.hero .hero-side-caption{display:none!important}
 }
 @media(max-width:380px){body:not([data-book-id]) > header.hero h1{font-size:42px!important}}
@@ -213,7 +213,7 @@ body:not([data-book-id])>header.hero .hero-starlight{
   linear-gradient(160deg,#040b16,#071320 62%,#071420);
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band{
- position:absolute;left:-12%;top:19%;width:112%;height:56%;transform:rotate(-24deg);
+ position:absolute;left:-12%;top:calc(19% - 28px);width:112%;height:56%;transform:rotate(-24deg);
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band::before,
 body:not([data-book-id])>header.hero .hero-galaxy-band::after{
@@ -251,7 +251,7 @@ body:not([data-book-id])>header.hero .hero-sky-credit{
 body:not([data-book-id])>header.hero .hero-sky-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:700px){
  body:not([data-book-id])>header.hero .hero-galaxy-band{
-  left:-23%;top:17%;width:145%;height:365px;transform:rotate(-30deg);
+  left:-23%;top:calc(17% - 74px);width:145%;height:365px;transform:rotate(-34deg);
  }
  body:not([data-book-id])>header.hero .hero-galaxy-band::before{
   background:
