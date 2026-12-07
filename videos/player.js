@@ -122,8 +122,11 @@ function syncProgress(){
   if(!Number.isFinite(duration)||duration<1||!Number.isFinite(position)) return;
   resumePosition=position;
   startMuted=player.isMuted();
-  progress.max=String(Math.floor(duration));
-  progress.value=String(Math.floor(position));
+  const max=String(Math.floor(duration));
+  const value=String(Math.max(0,Math.min(Number(max),Math.floor(position))));
+  if(!progress.disabled && progress.max===max && progress.value===value) return;
+  progress.max=max;
+  progress.value=value;
   progress.disabled=false;
   showProgressTime();
 }
