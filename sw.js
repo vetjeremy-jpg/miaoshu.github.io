@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v84';
+const CACHE='moonlit-shell-v85';
 const PAGES='moonlit-pages-v4';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
@@ -57,7 +57,8 @@ self.addEventListener('message',event=>{
  if(event.data?.type!=='moonlit:prefetch')return;
  let url;try{url=new URL(event.data.url,self.location.origin)}catch{return}
  if(url.origin!==self.location.origin||!url.pathname.startsWith(SCOPE)||!(/\/$|\.html$/.test(url.pathname)))return;
- const key=url.origin+url.pathname;
+ url.hash='';
+ const key=url.href;
  if(warming.has(key)||warming.size>=3||(recentlyWarmed.has(key)&&Date.now()-recentlyWarmed.get(key)<30000))return;warming.add(key);
  if(recentlyWarmed.size>8)recentlyWarmed.delete(recentlyWarmed.keys().next().value);
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4000);
@@ -73,32 +74,39 @@ self.addEventListener('fetch',event=>{
  // Prefer fresh HTML, but let warmed pages remain usable when the network stalls.
  // Keep the original request alive so a timeout never cancels the cache refresh.
  if(req.mode==='navigate'){
-  let timer;
-  const network=fetch(req)
-   .then(res=>{
-    if(res&&res.ok){
-     const copy=res.clone(),key=pageKey(req);
-     keepAlive(event,caches.open(PAGES).then(async cache=>{await cache.delete(key);await cache.put(key,copy);await trimPages(cache)}));
-    }
-    return res;
-   })
-   .catch(async()=>{
-    const hit=await caches.match(pageKey(req)).catch(()=>undefined);
-    if(hit)return hit;
-    if(url.pathname===SCOPE||url.pathname===SCOPE+'index.html')return await caches.match(SCOPE).catch(()=>undefined)||Response.error();
-    return Response.error();
+  url.hash='';
+  const navigate=()=>{
+   let timer;
+   const network=fetch(req)
+    .then(res=>{
+     if(res&&res.ok){
+      const copy=res.clone(),key=pageKey(req);
+      keepAlive(event,caches.open(PAGES).then(async cache=>{await cache.delete(key);await cache.put(key,copy);await trimPages(cache)}));
+     }
+     return res;
+    })
+    .catch(async()=>{
+     const hit=await caches.match(pageKey(req)).catch(()=>undefined);
+     if(hit)return hit;
+     if(url.pathname===SCOPE||url.pathname===SCOPE+'index.html')return await caches.match(SCOPE).catch(()=>undefined)||Response.error();
+     return Response.error();
+    });
+   keepAlive(event,network.then(()=>{}));
+   const cachedAfterDeadline=new Promise(resolve=>{
+    timer=setTimeout(()=>{
+     caches.match(pageKey(req)).then(async hit=>{
+      if(!hit&&(url.pathname===SCOPE||url.pathname===SCOPE+'index.html'))hit=await caches.match(SCOPE);
+      if(hit)resolve(hit); // Cache misses keep waiting for the network.
+     }).catch(()=>{});
+    },NAVIGATION_TIMEOUT);
    });
-  keepAlive(event,network.then(()=>{}));
-  const cachedAfterDeadline=new Promise(resolve=>{
-   timer=setTimeout(()=>{
-    caches.match(pageKey(req)).then(async hit=>{
-     if(!hit&&(url.pathname===SCOPE||url.pathname===SCOPE+'index.html'))hit=await caches.match(SCOPE);
-     if(hit)resolve(hit); // Cache misses keep waiting for the network.
-    }).catch(()=>{});
-   },NAVIGATION_TIMEOUT);
-  });
-  const warm=recentlyWarmed.get(url.origin+url.pathname);
-  event.respondWith((warm&&Date.now()-warm<30000?caches.match(pageKey(req)).then(hit=>hit||network):Promise.race([network,cachedAfterDeadline])).finally(()=>clearTimeout(timer)));
+   return Promise.race([network,cachedAfterDeadline]).finally(()=>clearTimeout(timer));
+  };
+  // Prefetch already revalidated this exact URL. Do not download it again just
+  // because the user tapped the link. Explicit reloads still check the network.
+  const warm=recentlyWarmed.get(url.href);
+  const useWarm=warm&&Date.now()-warm<30000&&req.cache!=='reload'&&req.cache!=='no-cache'&&req.cache!=='no-store';
+  event.respondWith(useWarm?caches.match(pageKey(req)).catch(()=>undefined).then(hit=>hit||navigate()):navigate());
   return;
  }
 
