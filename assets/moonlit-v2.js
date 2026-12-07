@@ -58,10 +58,26 @@ if('serviceWorker' in navigator){let swReg,lastSWCheck=0;const checkSW=()=>{cons
 
 /* Native links respond immediately; warm intended destinations without intercepting navigation. */
 (()=>{
- const root='/miaoshu.github.io/';let status,timer;
+ const root='/miaoshu.github.io/';let status,timer,warmTimer,warmKey;
  const internal=target=>{const a=target?.closest?.('a[href]');if(!a||a.target||a.hasAttribute('download'))return;let u;try{u=new URL(a.href,location.href)}catch{return}if(u.origin!==location.origin||!u.pathname.startsWith(root)||!(/\/$|\.html$/.test(u.pathname))||u.pathname===location.pathname)return;return {a,u}};
- const warm=e=>{const link=internal(e.target);if(link)navigator.serviceWorker?.controller?.postMessage({type:'moonlit:prefetch',url:link.u.href})};
- for(const type of ['pointerover','pointerdown','focusin'])document.addEventListener(type,warm,{passive:true});
+ // Warm only a deliberate hover/focus, not the same touch that navigates.
+ const cancelWarm=()=>{clearTimeout(warmTimer);warmKey=null};
+ const warm=e=>{
+  if(e.type==='pointerover'&&e.pointerType==='touch')return;
+  const link=internal(e.target);
+  if(!link||(e.type==='focusin'&&!link.a.matches(':focus-visible')))return;
+  if(warmKey===link.u.href)return;
+  cancelWarm();warmKey=link.u.href;
+  warmTimer=setTimeout(()=>{
+   navigator.serviceWorker?.controller?.postMessage({type:'moonlit:prefetch',url:link.u.href});
+  },110);
+ };
+ document.addEventListener('pointerover',warm,{passive:true});
+ document.addEventListener('focusin',warm,{passive:true});
+ const leave=e=>{const link=internal(e.target);if(link&&link.u.href===warmKey&&(!e.relatedTarget||!link.a.contains(e.relatedTarget)))cancelWarm()};
+ document.addEventListener('pointerout',leave,{passive:true});
+ document.addEventListener('focusout',leave,{passive:true});
+ document.addEventListener('pointerdown',cancelWarm,{passive:true});
  const reset=()=>{clearTimeout(timer);status?.remove();status=null;document.querySelectorAll('[data-navigation-pending]').forEach(a=>{a.removeAttribute('aria-busy');delete a.dataset.navigationPending})};
  document.addEventListener('click',e=>{
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;

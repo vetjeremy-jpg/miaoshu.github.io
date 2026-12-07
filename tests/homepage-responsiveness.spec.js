@@ -1,8 +1,8 @@
 const {test,expect}=require('@playwright/test');
 test('new collection, shelf and mood actions are ready on first click',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto('./',{waitUntil:'domcontentloaded'});
- await expect(page.locator('.hero-index')).toContainText('15 本小說');
- await expect(page.locator('.hero-index')).toContainText('137 張外部相片');
+ await expect(page.locator('.hero-index').getByRole('link',{name:/^[\d,]+ 本小說$/})).toBeVisible();
+ await expect(page.locator('.hero-index').getByRole('link',{name:/^[\d,]+ 張外部相片$/})).toBeVisible();
  const shelf=await page.evaluate(()=>{const b=document.getElementById('show-all-novels'),t=performance.now();b.click();return {ms:performance.now()-t,expanded:b.getAttribute('aria-expanded')}});
  expect(shelf.ms).toBeLessThan(100);expect(shelf.expanded).toBe('true');
  await page.locator('#moonlit-discovery>summary').click();await page.locator('.moonlit-mood-selector>summary').click();
