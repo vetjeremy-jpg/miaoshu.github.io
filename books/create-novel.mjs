@@ -32,7 +32,7 @@ const html = `<!doctype html>
 <meta name="theme-color" content="#070f1c">
 <title>${e(name)}｜喵叔小說全文閱讀</title>
 <link rel="stylesheet" href="../reader.css">
-<link rel="stylesheet" href="../../assets/moonlit-refinement-reader.css?v=20261207-audio-dock1" data-moonlit-refinement>
+<link rel="stylesheet" href="../../assets/moonlit-refinement-reader.css?v=20261207-moonlight-edge1" data-moonlit-refinement>
 <link rel="stylesheet" href="../../editorial-interiors.css?v=20260930-reading-mode">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="index,follow,max-image-preview:large">

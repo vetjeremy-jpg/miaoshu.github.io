@@ -8,10 +8,8 @@ body[data-book-id].moonlit-reading-focus .topbar{transform:translateY(-105%);opa
 body[data-book-id].moonlit-reading-focus .chapter{border-color:transparent;background:color-mix(in srgb,var(--panel,#112231) 88%,transparent)}
 
 .moonlit-bookmark-note{display:inline-flex;align-items:center;gap:7px}
-.chapter-body p.moonlit-saved-line{background:linear-gradient(90deg,rgba(228,210,175,.1),transparent);box-shadow:inset 2px 0 var(--ml-moon);padding-left:12px;margin-left:-14px}
-.moonlit-line-save{position:absolute;transform:translate(-115%,-2px);opacity:0;border:0;background:transparent;color:var(--ml-moon);cursor:pointer;font-size:17px}
+.chapter-body p.moonlit-saved-line{background:linear-gradient(90deg,rgba(228,210,175,.1),transparent);box-shadow:inset 2px 0 var(--ml-moon)}
 .chapter-body p:hover>.moonlit-line-save,.moonlit-line-save:focus-visible,.moonlit-saved-line>.moonlit-line-save{opacity:1}
-@media(max-width:720px){.moonlit-line-save{position:static;transform:none;float:right;opacity:.58;margin-left:8px}}
 
 /* Cross-work moonlight path */
 .moonlit-path{margin:34px 0;padding:24px;border-top:1px solid var(--ml-line);border-bottom:1px solid var(--ml-line)}
@@ -21,11 +19,15 @@ body[data-book-id].moonlit-reading-focus .chapter{border-color:transparent;backg
 
 .chapter-body{font-size:var(--reader-size,18px);line-height:2.02}
 .chapter-body p{position:relative}
-.chapter-body p.moonlit-saved-line{background:linear-gradient(90deg,rgba(228,210,175,.1),transparent);box-shadow:inset 2px 0 var(--ml-moon);padding-left:12px;margin-left:-14px}
-.moonlit-line-save{position:absolute;transform:translate(-115%,-2px);opacity:0;border:0;background:transparent;color:var(--ml-moon);cursor:pointer;font-size:17px}
-.moonlit-line-save{opacity:1}
-.moonlit-line-save{position:static;transform:none;float:right;opacity:.58;margin-left:8px}
-.moonlit-line-save{min-width:44px;min-height:44px;display:inline-grid;place-items:center}
+.chapter-body p.moonlit-saved-line{background:linear-gradient(90deg,rgba(228,210,175,.1),transparent);box-shadow:inset 2px 0 var(--ml-moon)}
+/* Use the existing outer margin. The bookmark never participates in text wrapping. */
+.chapter-body p>.moonlit-line-save{
+ position:absolute;inset-block-start:0;inset-inline-start:100%;inline-size:36px;min-inline-size:0;
+ min-block-size:44px;box-sizing:border-box;margin:0;padding:0 3px 0 0;text-indent:0;line-height:1;
+ display:inline-grid;align-items:center;justify-items:end;border:0;background:transparent;
+ color:var(--ml-moon);cursor:pointer;font-size:17px;opacity:.58;outline-offset:-2px;
+}
+.moonlit-focus-mode :is(.moonlit-line-save,.moonlit-bookmarks-link){display:none!important}
 .chapter-body p:hover>.moonlit-line-save,.moonlit-line-save:focus-visible,.moonlit-saved-line>.moonlit-line-save{opacity:1}
 .moonlit-bookmarks-link{position:fixed;right:18px;bottom:68px;z-index:42;min-height:44px;display:flex;align-items:center;padding:8px 13px;border:1px solid rgba(228,210,175,.22);background:rgba(7,17,29,.88);backdrop-filter:blur(10px);color:var(--ml-moon);font:500 12px/1 var(--ml-sans);letter-spacing:.05em;text-decoration:none;border-radius:999px}
 .moonlit-bookmarks-link{left:12px;right:auto;bottom:12px;padding-inline:12px}
@@ -34,7 +36,7 @@ body[data-book-id].moonlit-reading-focus .chapter{border-color:transparent;backg
 .moonlit-bookmarks-link:hover,.moonlit-bookmarks-link:focus-visible{border-color:rgba(228,210,175,.55);color:#fff}
 @media(max-width:430px){.moonlit-bookmarks-link{left:12px;right:auto;bottom:12px;padding-inline:12px}.moonlit-reading-focus .moonlit-bookmarks-link{opacity:.34}}
 @media(prefers-reduced-motion:reduce){.moonlit-bookmarks-link{transition:none}}
-@media(max-width:720px){body{max-width:100%;overflow-x:clip}.moonlit-line-save{min-width:44px;min-height:44px;display:inline-grid;place-items:center}.chapter-body{font-size:var(--reader-size,18px);line-height:2.02}}
+@media(max-width:720px){body{max-width:100%;overflow-x:clip}.chapter-body{font-size:var(--reader-size,18px);line-height:2.02}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}:where(*,::before,::after){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* One in-flow focus control, with shared shortcuts placed above the bottom dock. */
