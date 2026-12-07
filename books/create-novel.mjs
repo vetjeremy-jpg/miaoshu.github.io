@@ -32,6 +32,7 @@ const html = `<!doctype html>
 <meta name="theme-color" content="#070f1c">
 <title>${e(name)}｜喵叔小說全文閱讀</title>
 <link rel="stylesheet" href="../reader.css">
+<link rel="stylesheet" href="../../assets/moonlit-refinement-reader.css?v=20261207-audio-dock1" data-moonlit-refinement>
 <link rel="stylesheet" href="../../editorial-interiors.css?v=20260930-reading-mode">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -60,6 +61,7 @@ const html = `<!doctype html>
 </main><footer>© 喵叔 Moonlit Stories · <a href="../../index.html">回到首頁</a></footer>
 <script src="../reader.js?v=20261205-controls-a11y2" defer></script>
 <script src="../reader-audio-fallback.js?v=20261205-audiokeys1" defer></script>
+<script src="../../assets/moonlit-v2.js?v=20261207-audio-dock1" defer></script>
 </body></html>
 `;
 const bookRoot = dirname(new URL(import.meta.url).pathname);

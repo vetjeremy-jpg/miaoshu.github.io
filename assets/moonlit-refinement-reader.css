@@ -41,7 +41,7 @@ body[data-book-id].moonlit-reading-focus .chapter{border-color:transparent;backg
 .moonlit-reader-comfort button[hidden]{display:none}
 .moonlit-reader-comfort .moonlit-focus-toggle{position:static;min-width:44px;min-height:44px}
 .moonlit-reader-dock{bottom:calc(12px + env(safe-area-inset-bottom));right:12px;max-width:calc(100vw - 24px)}
-.reader-audio-quick{right:12px;bottom:calc(80px + env(safe-area-inset-bottom))}
+.reader-audio-quick{right:12px;bottom:calc(144px + env(safe-area-inset-bottom))}
 .moonlit-bookmarks-link{left:12px;right:auto;bottom:calc(80px + env(safe-area-inset-bottom));opacity:1}
 .moonlit-reader-dock button{min-width:44px;min-height:44px}
 
