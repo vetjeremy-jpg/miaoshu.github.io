@@ -202,14 +202,14 @@ body:not([data-book-id])>.hero .hero-index{display:flex!important;gap:12px!impor
 body:not([data-book-id])>header.hero .hero-starlight{
  position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
  background:
-  radial-gradient(circle at 8% 18%,#d7dff13c .55px,transparent 1.15px),
-  radial-gradient(circle at 18% 76%,#d7dff12c .5px,transparent 1.2px),
-  radial-gradient(circle at 33% 13%,#d7dff144 .66px,transparent 1.3px),
-  radial-gradient(circle at 46% 86%,#d7dff129 .5px,transparent 1.15px),
-  radial-gradient(circle at 53% 17%,#d7dff12b .55px,transparent 1.15px),
-  radial-gradient(circle at 71% 8%,#d7dff12c .5px,transparent 1.15px),
-  radial-gradient(circle at 90% 63%,#d7dff12c .55px,transparent 1.15px),
-  radial-gradient(circle at 94% 79%,#d7dff13c .59px,transparent 1.2px),
+  radial-gradient(circle at 8% 18%,#91b5dd30 .37px,transparent 1.15px),
+  radial-gradient(circle at 18% 76%,#95abd225 .31px,transparent 1.2px),
+  radial-gradient(circle at 33% 13%,#b0bfde31 .40px,transparent 1.3px),
+  radial-gradient(circle at 46% 86%,#98acd022 .31px,transparent 1.15px),
+  radial-gradient(circle at 53% 17%,#95b7d824 .33px,transparent 1.15px),
+  radial-gradient(circle at 71% 8%,#95abd225 .31px,transparent 1.15px),
+  radial-gradient(circle at 90% 63%,#9db9d628 .34px,transparent 1.15px),
+  radial-gradient(circle at 94% 79%,#acbdd835 .36px,transparent 1.2px),
   linear-gradient(160deg,#040b16,#071320 62%,#071420);
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band{
@@ -231,17 +231,24 @@ body:not([data-book-id])>header.hero .hero-galaxy-band::before{
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band::after{
  background:
-  radial-gradient(circle at 24% 34%,#f2f4ff .65px,#c9d9f6a0 1.2px,transparent 4.2px),
-  radial-gradient(circle at 34% 63%,#eef3ff .65px,#c7d8f780 1.2px,transparent 3.7px),
-  radial-gradient(circle at 44% 38%,#fff0d4 .72px,#edd2a987 1.3px,transparent 4.3px),
-  radial-gradient(circle at 51% 65%,#f3f6ff .9px,#cfddffa2 1.4px,transparent 4.7px),
-  radial-gradient(circle at 63% 35%,#eff6ff .70px,#c7e0fa90 1.3px,transparent 4.4px),
-  radial-gradient(circle at 72% 61%,#eaf1ff .66px,#c9d9f670 1.15px,transparent 3.6px),
-  radial-gradient(circle at 79% 42%,#fff4e1 .66px,#e8d2b78a 1.2px,transparent 3.7px),
-  radial-gradient(circle at 58% 43%,#e0ebff9a .62px,transparent 1.85px),
-  radial-gradient(circle at 32% 42%,#e0ebff75 .61px,transparent 1.8px),
-  radial-gradient(circle at 56% 60%,#e0ebff88 .61px,transparent 1.8px),
-  radial-gradient(circle at 69% 51%,#e0ebff83 .60px,transparent 1.8px);
+  radial-gradient(circle at 21% 37%,#a4c9ef 0 .25px,#a4c9ef29 .58px,transparent 1.05px),
+  radial-gradient(circle at 25% 52%,#e6bf82 0 .34px,#e6bf8229 .67px,transparent 1.15px),
+  radial-gradient(circle at 29% 62%,#d8a77f 0 .29px,#d8a77f2c .61px,transparent 1.08px),
+  radial-gradient(circle at 31% 42%,#a8c2ed 0 .41px,#a8c2ed26 .72px,transparent 1.32px),
+  radial-gradient(circle at 35% 56%,#e6d0a2 0 .31px,#e6d0a224 .63px,transparent 1.10px),
+  radial-gradient(circle at 38% 36%,#91b1e1 0 .25px,#91b1e125 .58px,transparent 1.05px),
+  radial-gradient(circle at 42% 64%,#a4c9ef 0 .34px,#a4c9ef29 .67px,transparent 1.15px),
+  radial-gradient(circle at 45% 43%,#e6bf82 0 .29px,#e6bf8229 .61px,transparent 1.08px),
+  radial-gradient(circle at 48% 56%,#d8a77f 0 .41px,#d8a77f2c .72px,transparent 1.32px),
+  radial-gradient(circle at 52% 34%,#a8c2ed 0 .31px,#a8c2ed26 .63px,transparent 1.10px),
+  radial-gradient(circle at 55% 63%,#e6d0a2 0 .25px,#e6d0a224 .58px,transparent 1.05px),
+  radial-gradient(circle at 58% 46%,#91b1e1 0 .34px,#91b1e125 .67px,transparent 1.15px),
+  radial-gradient(circle at 61% 57%,#a4c9ef 0 .29px,#a4c9ef29 .61px,transparent 1.08px),
+  radial-gradient(circle at 65% 37%,#e6bf82 0 .41px,#e6bf8229 .72px,transparent 1.32px),
+  radial-gradient(circle at 68% 63%,#d8a77f 0 .31px,#d8a77f2c .63px,transparent 1.10px),
+  radial-gradient(circle at 72% 44%,#a8c2ed 0 .25px,#a8c2ed26 .58px,transparent 1.05px),
+  radial-gradient(circle at 76% 55%,#e6d0a2 0 .34px,#e6d0a224 .67px,transparent 1.15px),
+  radial-gradient(circle at 81% 40%,#91b1e1 0 .29px,#91b1e125 .61px,transparent 1.08px);
 }
 body:not([data-book-id])>header.hero .hero-sky-credit{
  position:absolute;z-index:12;inset:auto auto 13px clamp(18px,5vw,76px);
