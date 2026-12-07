@@ -98,7 +98,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
   const progress=document.getElementById('progress');
   if(progress){progress.style.width='100%';progress.style.transformOrigin='left center';progress.style.transform='scaleX(0)'}
   let scrollRange=0,rangeObserver=null;
-  const measureScrollRange=()=>{const doc=document.documentElement;scrollRange=Math.max(0,doc.scrollHeight-doc.clientHeight)};
+  const measureScrollRange=()=>{const doc=document.documentElement;scrollRange=Math.max(0,doc.scrollHeight-doc.clientHeight);if(progress){const ratio=scrollRange?Math.max(0,Math.min(1,scrollY/scrollRange)):0;progress.style.transform='scaleX('+ratio+')'}};
   measureScrollRange();
   if('ResizeObserver'in window){rangeObserver=new ResizeObserver(measureScrollRange);rangeObserver.observe(document.documentElement);rangeObserver.observe(document.body)}
   addEventListener('resize',measureScrollRange,{passive:true});
