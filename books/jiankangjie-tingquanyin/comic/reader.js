@@ -51,7 +51,7 @@ function scheduleAutoplay(){
 function setAutoplay(enabled){
  autoplayOn=enabled;clearTimeout(autoplayTimer);autoplayTimer=null;
  updatePlaybackControls();
- if(enabled){$('status').textContent='自動翻頁已開始，每頁 '+interval+' 秒。';scheduleAutoplay()}
+ if(enabled){$('status').textContent='目前頁面載入完成後開始自動翻頁，每頁 '+interval+' 秒。';scheduleAutoplay()}
 }
 autoplayButton.onclick=()=>setAutoplay(!autoplayOn);
 loopButton.onclick=()=>{loopOn=!loopOn;save(key+'-loop',loopOn);updatePlaybackControls()};
