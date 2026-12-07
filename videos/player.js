@@ -19,9 +19,13 @@ function controlButton(label=''){
   return button;
 }
 const pause=controlButton(),audio=controlButton(),fullscreenAudio=controlButton();
+pause.setAttribute('aria-label','影片播放／暫停');
+audio.setAttribute('aria-label','影片聲音');
+fullscreenAudio.setAttribute('aria-label','影片聲音');
 const rewind=controlButton('倒轉 5 秒'),forward=controlButton('快轉 5 秒');
 const previous=controlButton('上一部'),next=controlButton('下一部');
 const fullscreen=controlButton('全螢幕播放'),quality=controlButton('開啟畫質選擇');
+fullscreen.setAttribute('aria-label','全螢幕模式');
 const stop=controlButton('■ 停止播放'),retry=controlButton('重新載入影片');
 const exitFullscreen=controlButton('退出全螢幕');
 exitFullscreen.classList.add('video-fullscreen-exit');
@@ -256,6 +260,7 @@ function resetPause(){
   fullscreenAudio.disabled=true;
   updateAudio(startMuted);
   pause.textContent='暫停影片';
+  pause.setAttribute('aria-pressed','false');
 }
 function setPaused(paused,label){
   const focusControls=controls.contains(document.activeElement);
