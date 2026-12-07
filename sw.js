@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v87';
+const CACHE='moonlit-shell-v88';
 const PAGES='moonlit-pages-v4';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
@@ -9,6 +9,7 @@ const trimRuntime=async cache=>{const keys=await cache.keys();await Promise.all(
 const SCOPE='/miaoshu.github.io/';
 const trimPages=async cache=>{const keys=await cache.keys();if(keys.length>MAX_PAGES)await Promise.all(keys.slice(0,keys.length-MAX_PAGES).map(key=>cache.delete(key)));};
 const pageKey=req=>{const u=new URL(req.url);for(const key of [...u.searchParams.keys()])if(key==='v'||key==='fbclid'||key==='gclid'||key.startsWith('utm_'))u.searchParams.delete(key);return new Request(u.href,{method:'GET',headers:{accept:'text/html'}})};
+const sharedRuntimeAliases=['20261018-runtime31','20261106-album-focus','20261121-album-layout'];
 const SHELL=[
  SCOPE,
  SCOPE+'site.webmanifest',
@@ -113,11 +114,12 @@ self.addEventListener('fetch',event=>{
  // Upgrade older novel documents without discarding their offline fallback.
  if(url.pathname===SCOPE+'books/reader.js'&&['20261018-response2','20260930-reading-mode','20261101-responsive1','20261101-sharing1','20261101-search2','20261106-bookshelf','20261205-controls-a11y2','20261207-reader-scroll-response1','20261207-reader-startup-fix1'].includes(url.searchParams.get('v'))){
   const previous=new URL(url.href);previous.searchParams.set('v','20261106-chapter-jump');
+  const priorDock=new URL(url.href);priorDock.searchParams.set('v','20261207-instant-reader-dock1');
   const startup=new URL(url.href);startup.searchParams.set('v','20261207-reader-startup-fix1');
-  const current=new URL(url.href);current.searchParams.set('v','20261207-instant-reader-dock1');
+  const current=new URL(url.href);current.searchParams.set('v','20261207-instant-reader-dock2');
   event.respondWith(caches.open(RUNTIME).then(async cache=>{
    const hit=await cache.match(current.href);if(hit)return hit;
-   try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('reader unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await cache.match(startup.href)||await cache.match(previous.href)||await cache.match(req)||Response.error()}
+   try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('reader unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await cache.match(priorDock.href)||await cache.match(startup.href)||await cache.match(previous.href)||await cache.match(req)||Response.error()}
   }));return;
  }
  if(url.pathname===SCOPE+'books/reader-audio-fallback.js'&&url.searchParams.get('v')==='20261018-response2'){
@@ -125,7 +127,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith(caches.open(RUNTIME).then(async cache=>{const hit=await cache.match(current.href);if(hit)return hit;try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('audio reader unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await cache.match(req)||Response.error()}}));return;
  }
  // Cached pages with the previous shared runtime get the same new click behavior.
- if(url.pathname===SCOPE+'assets/moonlit-v2.js'&&url.searchParams.get('v')==='20261018-runtime31'){
+ if(url.pathname===SCOPE+'assets/moonlit-v2.js'&&sharedRuntimeAliases.includes(url.searchParams.get('v'))){
   const current=new URL(url.href);current.searchParams.set('v','20261207-pointer-intent1');
   event.respondWith(caches.match(current.href).then(hit=>hit||fetch(current.href).catch(()=>caches.match(req).then(old=>old||Response.error()))));
   return;

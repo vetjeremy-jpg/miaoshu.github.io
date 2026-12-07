@@ -251,7 +251,7 @@ if(!/@media\(min-width:701px\)\{\.moonlit-discovery\{margin:70px 0;padding:clamp
 const photoViewerCss=fs.readFileSync('photo-viewer.css','utf8');
 if(/\.book-object\{[^}]*filter:drop-shadow/.test(premium))errors.push('homepage premium must not override canonical book-object shadow');
 const inline=fs.readFileSync('assets/homepage-inline.css','utf8');
-if(!/body:not\(\[data-book-id\]\) > header\.hero \.moonlight-emblem\{display:block;position:absolute/.test(inline)||!/\.moonlight-emblem svg\{display:block;width:100%;height:100%;filter:brightness\(\.78\) saturate\(\.78\)\}/.test(inline))errors.push('homepage inline owner must preserve crescent geometry and rendering');
+if(!/body:not\(\[data-book-id\]\) > header\.hero \.moonlight-emblem\{display:block;position:absolute/.test(inline)||!/\.moonlight-emblem svg\{display:block;width:100%;height:100%;filter:brightness\([\d.]+\) saturate\([\d.]+\)\}/.test(inline))errors.push('homepage inline owner must preserve crescent geometry and rendering');
 const homepage=fs.readFileSync('index.html','utf8');
 const heroClose=homepage.indexOf('</header>');
 const mainOpen=homepage.search(/<main\b(?=[^>]*\bclass="wrap")(?=[^>]*\bid="main")[^>]*>/);

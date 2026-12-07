@@ -18,3 +18,14 @@ test('reader actions work on a phone without waiting for the optional moonlight 
  await expect(page).toHaveURL(/#chapter-1$/);
  expect(errors).toEqual([]);
 });
+
+test('scrolling updates the reader progress without using optional scripts',async({page})=>{
+ await page.setViewportSize({width:390,height:840});
+ await page.route('https://**/*',route=>route.abort());
+ await page.route('**/moonlit-refinement-reader.js?*',route=>route.abort());
+ await page.goto('books/meiyue-shiwu/index.html',{waitUntil:'domcontentloaded'});
+ const progress=page.locator('.moonlit-reader-dock .reading-percent');
+ await expect(progress).toHaveAttribute('aria-valuenow','0');
+ await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight*.65,behavior:'instant'}));
+ await expect.poll(async()=>Number(await progress.getAttribute('aria-valuenow'))).toBeGreaterThan(50);
+});
