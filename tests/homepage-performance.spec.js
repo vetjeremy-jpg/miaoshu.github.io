@@ -34,7 +34,7 @@ test.describe('homepage performance regression contract',()=>{
         const resources=performance.getEntriesByType('resource');
         const local=resources.filter(r=>r.name.startsWith(location.origin));
         const bytes=r=>r.transferSize||r.encodedBodySize||0;
-        const images=local.filter(r=>r.initiatorType==='img'||r.name.includes('/milky-way-bardon-'));
+        const images=local.filter(r=>r.initiatorType==='img'||r.name.includes('/milky-way-eso-panorama-'));
         const imageEls=[...document.images].map(img=>({
           src:img.currentSrc||img.src,
           naturalWidth:img.naturalWidth,
@@ -45,7 +45,7 @@ test.describe('homepage performance regression contract',()=>{
         }));
         return {
           requests:local.length,
-          sky:local.filter(r=>r.name.includes('/milky-way-bardon-')).map(r=>({name:r.name,kb:bytes(r)/1024})),
+          sky:local.filter(r=>r.name.includes('/milky-way-eso-panorama-')).map(r=>({name:r.name,kb:bytes(r)/1024})),
           galleryCatalogRequests:local.filter(r=>r.name.endsWith('/data/gallery-albums.json')).length,
           transferKB:local.reduce((n,r)=>n+bytes(r),0)/1024,
           imageKB:images.reduce((n,r)=>n+bytes(r),0)/1024,
@@ -58,7 +58,7 @@ test.describe('homepage performance regression contract',()=>{
 
       expect(metrics.galleryCatalogRequests).toBe(0);
       expect(metrics.sky).toHaveLength(1);
-      expect(metrics.sky[0].name).toContain('milky-way-bardon-mobile.webp');
+      expect(metrics.sky[0].name).toContain('milky-way-eso-panorama-mobile.webp');
       expect(metrics.sky[0].kb).toBeLessThan(60);
       expect(metrics.requests,width+'px request count').toBeLessThanOrEqual(BUDGET.requests);
       expect(metrics.transferKB,width+'px transferred KB').toBeLessThanOrEqual(BUDGET.transferKB);

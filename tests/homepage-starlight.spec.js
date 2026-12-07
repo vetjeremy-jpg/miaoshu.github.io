@@ -9,8 +9,8 @@ for(const width of [390,1280]){
   await expect(sky).toHaveAttribute('aria-hidden','true');
   await expect(sky).toHaveCSS('pointer-events','none');
   const variant=width<701?'mobile':'desktop';
-  expect(await sky.locator('.hero-galaxy-band').evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('milky-way-bardon-'+variant+'.webp');
-  await expect(page.getByRole('link',{name:'Zdeněk Bardon (bardon.cz)/ESO'})).toBeVisible();
+  expect(await sky.locator('.hero-galaxy-band').evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('milky-way-eso-panorama-'+variant+'.webp');
+  await expect(page.getByRole('link',{name:'ESO/S. Brunier'})).toBeVisible();
   if(width<701){
    const credit=await page.locator('.hero-sky-credit').boundingBox();
    const shortcuts=await page.locator('.homepage-shortcuts').boundingBox();
@@ -46,8 +46,8 @@ for(const width of [390,1280]){
   await expect(page.locator('.about-stardust')).toHaveCSS('pointer-events','none');
   await expect(page.locator('.hero>.moon')).toHaveCSS('opacity','0.97');
   await expect(page.locator('#about-crescent-gold stop').first()).toHaveAttribute('stop-color','#e4edfa');
-  expect(await page.locator('.about-galaxy').evaluate(e=>getComputedStyle(e,'::before').backgroundImage)).toContain('milky-way-bardon-mobile.webp');
-  await expect(page.getByRole('link',{name:'Zdeněk Bardon (bardon.cz)/ESO'})).toBeVisible();
+  expect(await page.locator('.about-galaxy').evaluate(e=>getComputedStyle(e,'::before').backgroundImage)).toContain('milky-way-eso-panorama-mobile.webp');
+  await expect(page.getByRole('link',{name:'ESO/S. Brunier'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
  });
 }
