@@ -187,7 +187,8 @@ function render(direction=0){
  book.setAttribute('aria-busy','false');select.value=String(page);if(immersiveSelect)immersiveSelect.value=String(page);
  $('counter').textContent=(spread()&&page+1<pages.length?(page+1)+'–'+(page+2):page+1)+' / '+pages.length;
  if(pageSeek){pageSeek.value=String(page);pageSeek.setAttribute('aria-valuetext','第 '+(page+1)+' 頁，共 '+pages.length+' 頁：'+pages[page].title);}
- $('status').textContent=pages[page].title+(spread()&&page+1<pages.length?' ／ '+pages[page+1].title:'');
+ const pageRange=spread()&&page+1<pages.length?(page+1)+'–'+(page+2):String(page+1);
+ $('status').textContent='第 '+pageRange+' 頁，共 '+pages.length+' 頁：'+pages[page].title+(spread()&&page+1<pages.length?' ／ '+pages[page+1].title:'');
  updatePageButtons($('prev'),$('next'),page===0,page+count()>=pages.length);
  $('prev').textContent=spread()?'← 上一跨頁':'← 上一頁';$('next').textContent=spread()?'下一跨頁 →':'下一頁 →';
  if(mode){mode.textContent=single?'雙頁閱讀':'單頁閱讀';mode.setAttribute('aria-pressed',String(single));mode.hidden=!wide.matches}
