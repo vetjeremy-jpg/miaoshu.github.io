@@ -95,37 +95,62 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  set('chapter-titles',JSON.stringify(Object.fromEntries(chapters.map(chapter=>[chapter.id,chapter.querySelector('h2')?.textContent||'章節']))));
  function show(id){const chapter=valid(id);if(!chapter||!box)return;label.textContent='上次讀到'+bookTitle+'：'+chapter.querySelector('h2').textContent;resume.href='#'+id;box.classList.add('is-visible')}
  show(get('chapter'));
- const progress=document.getElementById('progress');
- const progressConsumers=new Set();window.__moonlitReaderProgress={subscribe(fn){if(typeof fn==='function'){progressConsumers.add(fn);fn(getRatio())}return()=>progressConsumers.delete(fn)}};
- const getRatio=()=>{const doc=document.documentElement,h=doc.scrollHeight-doc.clientHeight;return h?Math.max(0,Math.min(1,scrollY/h)):0};
- function syncAccessibleProgress(ratio=getRatio()){
-  const percent=document.querySelector('.moonlit-reader-dock .reading-percent');if(!percent)return;
-  const value=Math.round(ratio*100);percent.setAttribute('role','progressbar');percent.setAttribute('aria-label','閱讀進度');percent.setAttribute('aria-valuemin','0');percent.setAttribute('aria-valuemax','100');percent.setAttribute('aria-valuenow',String(value));percent.setAttribute('aria-valuetext','閱讀進度 '+value+'%');
- }
- function syncQuickReaderControls(){syncQuickFocus();syncFontControls();syncAccessibleProgress();}
- const quickDockObserver=new MutationObserver(()=>{if(!document.querySelector('.moonlit-reader-dock'))return;syncQuickReaderControls();quickDockObserver.disconnect()});
- quickDockObserver.observe(document.body,{childList:true,subtree:true});
- syncQuickReaderControls();
- let queued=false,last='';
- function rememberChapter(id){
-  if(id===last)return;
-  last=id;set('chapter',id);set('last-read-at',String(Date.now()));show(id);
- }
- function onScroll(){
-  if(queued)return;queued=true;
-  requestAnimationFrame(()=>{
-   queued=false;
-   const ratio=getRatio();
-   // Read chapter geometry before progress UI writes to avoid forced layouts.
-   let current;
-   for(const chapter of visibleChapter?[visibleChapter]:chapters){if(chapter.hidden)continue;if(chapter.getBoundingClientRect().top<innerHeight*.55)current=chapter;else break}
-   if(progress)progress.style.width=(ratio*100)+'%';
-   progressConsumers.forEach(fn=>fn(ratio));
-   syncAccessibleProgress(ratio);
-   if(current)rememberChapter(current.id);
-  });
- }
- addEventListener('scroll',onScroll,{passive:true});
+  const progress=document.getElementById('progress');
+  if(progress){progress.style.width='100%';progress.style.transformOrigin='left center';progress.style.transform='scaleX(0)'}
+  let scrollRange=0,rangeObserver=null;
+  const measureScrollRange=()=>{const doc=document.documentElement;scrollRange=Math.max(0,doc.scrollHeight-doc.clientHeight)};
+  measureScrollRange();
+  if('ResizeObserver'in window){rangeObserver=new ResizeObserver(measureScrollRange);rangeObserver.observe(document.documentElement);rangeObserver.observe(document.body)}
+  addEventListener('resize',measureScrollRange,{passive:true});
+  const progressConsumers=new Set();window.__moonlitReaderProgress={subscribe(fn){if(typeof fn==='function'){progressConsumers.add(fn);fn(getRatio())}return()=>progressConsumers.delete(fn)}};
+  const getRatio=()=>scrollRange?Math.max(0,Math.min(1,scrollY/scrollRange)):0;
+  let accessibleProgress=-1;
+  function syncAccessibleProgress(ratio=getRatio()){
+   const percent=document.querySelector('.moonlit-reader-dock .reading-percent');if(!percent)return;
+   const value=Math.round(ratio*100);if(value===accessibleProgress)return;accessibleProgress=value;
+   percent.setAttribute('role','progressbar');percent.setAttribute('aria-label','閱讀進度');percent.setAttribute('aria-valuemin','0');percent.setAttribute('aria-valuemax','100');percent.setAttribute('aria-valuenow',String(value));percent.setAttribute('aria-valuetext','閱讀進度 '+value+'%');
+  }
+  function syncQuickReaderControls(){syncQuickFocus();syncFontControls();syncAccessibleProgress();}
+  const quickDockObserver=new MutationObserver(()=>{if(!document.querySelector('.moonlit-reader-dock'))return;syncQuickReaderControls();quickDockObserver.disconnect()});
+  quickDockObserver.observe(document.body,{childList:true,subtree:true});
+  syncQuickReaderControls();
+  let queued=false,last='',lastConsumerAt=0,consumerTimer=0,pendingRatio=0;
+  function rememberChapter(id){
+   if(id===last)return;
+   last=id;set('chapter',id);set('last-read-at',String(Date.now()));show(id);
+  }
+  function notifyProgressConsumers(ratio){
+   pendingRatio=ratio;
+   const now=performance.now(),remaining=100-(now-lastConsumerAt);
+   if(remaining<=0){
+    clearTimeout(consumerTimer);consumerTimer=0;lastConsumerAt=now;
+    progressConsumers.forEach(fn=>fn(ratio));
+   }else if(!consumerTimer){
+    consumerTimer=setTimeout(()=>{consumerTimer=0;lastConsumerAt=performance.now();progressConsumers.forEach(fn=>fn(pendingRatio))},remaining);
+   }
+  }
+  function chapterAtReadingLine(){
+   if(visibleChapter)return visibleChapter;
+   const threshold=innerHeight*.55;
+   let low=0,high=chapters.length-1,current=null;
+   while(low<=high){
+    const middle=(low+high)>>1,chapter=chapters[middle];
+    if(chapter.getBoundingClientRect().top<threshold){current=chapter;low=middle+1}
+    else high=middle-1;
+   }
+   return current;
+  }
+  function onScroll(){
+   if(queued)return;queued=true;
+   requestAnimationFrame(()=>{
+    queued=false;
+    const ratio=getRatio(),current=chapterAtReadingLine();
+    if(progress)progress.style.transform='scaleX('+ratio+')';
+    notifyProgressConsumers(ratio);
+    syncAccessibleProgress(ratio);
+    if(current)rememberChapter(current.id);
+   });
+  }
  if(location.hash.startsWith('#chapter-'))show(location.hash.slice(1));
  const root=document.documentElement;
  let size=Math.max(16,Math.min(24,Number(get('font-size'))||18));
