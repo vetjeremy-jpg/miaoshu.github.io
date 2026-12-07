@@ -95,7 +95,7 @@ body:not([data-book-id]) > header.hero .hero-actions{margin-top:25px!important;g
 body:not([data-book-id]) > header.hero .hero-index{margin-top:28px!important}
 /* The moon is decoration, never a flex item. Keep its positioning critical so
    delayed or cached enhancement styles cannot squeeze the text column. */
-body:not([data-book-id]) > header.hero .moonlight-emblem{display:block;position:absolute;z-index:0;pointer-events:none;left:27%!important;right:auto!important;top:82px!important;width:330px!important;height:330px!important;opacity:.86!important;filter:drop-shadow(0 0 18px rgba(255,214,135,.31))}
+body:not([data-book-id]) > header.hero .moonlight-emblem{display:block;position:absolute;z-index:0;pointer-events:none;left:27%!important;right:auto!important;top:82px!important;width:330px!important;height:330px!important;opacity:.93!important;filter:drop-shadow(0 0 18px rgba(255,214,135,.31))}
 body:not([data-book-id]) > header.hero .moonlight-emblem svg{display:block;width:100%;height:100%;filter:brightness(1.04) saturate(.85)}
 body:not([data-book-id]) > header.hero .hero-side-caption{left:8%!important;top:61%!important}
 @media(max-width:980px){
@@ -112,7 +112,7 @@ body:not([data-book-id]) > header.hero .hero-side-caption{left:8%!important;top:
  body:not([data-book-id]) > header.hero{min-height:0!important}
  body:not([data-book-id]) > header.hero .hero-inner{grid-template-columns:1fr!important;height:auto!important}
  body:not([data-book-id]) > header.hero .hero-copy{grid-column:auto!important;padding:0!important}
- body:not([data-book-id]) > header.hero .moonlight-emblem{width:230px!important;height:230px!important;top:14px!important;right:-94px!important;left:auto!important;opacity:.80!important}
+ body:not([data-book-id]) > header.hero .moonlight-emblem{width:230px!important;height:230px!important;top:14px!important;right:-94px!important;left:auto!important;opacity:.92!important}
  body:not([data-book-id]) > header.hero .hero-side-caption{display:none!important}
 }
 @media(max-width:380px){body:not([data-book-id]) > header.hero h1{font-size:42px!important}}
@@ -171,56 +171,6 @@ body:not([data-book-id]) > .topbar .navlinks a:hover{transform:translateY(-1px)}
 .panel{padding:48px 0!important}.section-title{word-break:keep-all}.notice{font-size:14px!important;line-height:1.85!important}
 }
 
-/* Homepage-only quiet starlight: static, irregular points behind existing content. */
-body#top:not([data-book-id]) > header.hero::after{
- content:""!important;
- position:absolute;
- inset:0;
- width:auto;
- height:auto;
- pointer-events:none;
- z-index:-1;
- background-size:100% 100%;
- background-image:
- radial-gradient(circle at 4% 13%,rgba(213,227,242,0.31) 0 0.6px,transparent 1.2999999999999998px),
- radial-gradient(circle at 12% 29%,rgba(213,227,242,0.39) 0 0.8px,transparent 1.5px),
- radial-gradient(circle at 19% 9%,rgba(213,227,242,0.25) 0 0.6px,transparent 1.2999999999999998px),
- radial-gradient(circle at 23% 43%,rgba(213,227,242,0.34) 0 0.7px,transparent 1.4px),
- radial-gradient(circle at 31% 18%,rgba(213,227,242,0.45) 0 0.9px,transparent 1.6px),
- radial-gradient(circle at 36% 6%,rgba(213,227,242,0.28) 0 0.5px,transparent 1.2px),
- radial-gradient(circle at 42% 31%,rgba(213,227,242,0.28) 0 0.6px,transparent 1.2999999999999998px),
- radial-gradient(circle at 47% 14%,rgba(213,227,242,0.38) 0 0.7px,transparent 1.4px),
- radial-gradient(circle at 56% 8%,rgba(213,227,242,0.31) 0 0.6px,transparent 1.2999999999999998px),
- radial-gradient(circle at 64% 23%,rgba(213,227,242,0.41) 0 0.8px,transparent 1.5px),
- radial-gradient(circle at 72% 5%,rgba(213,227,242,0.25) 0 0.5px,transparent 1.2px),
- radial-gradient(circle at 79% 17%,rgba(213,227,242,0.42) 0 0.9px,transparent 1.6px),
- radial-gradient(circle at 86% 34%,rgba(213,227,242,0.32) 0 0.6px,transparent 1.2999999999999998px),
- radial-gradient(circle at 94% 11%,rgba(213,227,242,0.36) 0 0.7px,transparent 1.4px),
- radial-gradient(circle at 7% 56%,rgba(213,227,242,0.35) 0 0.7px,transparent 1.4px),
- radial-gradient(circle at 16% 71%,rgba(213,227,242,0.25) 0 0.5px,transparent 1.2px),
- radial-gradient(circle at 27% 61%,rgba(213,227,242,0.42) 0 0.9px,transparent 1.6px),
- radial-gradient(circle at 34% 79%,rgba(213,227,242,0.31) 0 0.6px,transparent 1.2999999999999998px),
- radial-gradient(circle at 40% 51%,rgba(213,227,242,0.25) 0 0.5px,transparent 1.2px),
- radial-gradient(circle at 49% 69%,rgba(213,227,242,0.35) 0 0.8px,transparent 1.5px),
- radial-gradient(circle at 58% 46%,rgba(213,227,242,0.29) 0 0.6px,transparent 1.2999999999999998px),
- radial-gradient(circle at 68% 60%,rgba(213,227,242,0.32) 0 0.7px,transparent 1.4px),
- radial-gradient(circle at 77% 49%,rgba(213,227,242,0.27) 0 0.5px,transparent 1.2px),
- radial-gradient(circle at 89% 67%,rgba(213,227,242,0.39) 0 0.8px,transparent 1.5px),
- radial-gradient(circle at 96% 48%,rgba(213,227,242,0.28) 0 0.6px,transparent 1.2999999999999998px),
- radial-gradient(circle at 3% 87%,rgba(213,227,242,0.25) 0 0.5px,transparent 1.2px),
- radial-gradient(circle at 22% 92%,rgba(213,227,242,0.32) 0 0.7px,transparent 1.4px),
- radial-gradient(circle at 43% 88%,rgba(213,227,242,0.28) 0 0.6px,transparent 1.2999999999999998px),
- radial-gradient(circle at 60% 83%,rgba(213,227,242,0.36) 0 0.8px,transparent 1.5px),
- radial-gradient(circle at 73% 94%,rgba(213,227,242,0.25) 0 0.5px,transparent 1.2px),
- radial-gradient(circle at 84% 85%,rgba(213,227,242,0.29) 0 0.6px,transparent 1.2999999999999998px),
- radial-gradient(circle at 93% 93%,rgba(213,227,242,0.34) 0 0.7px,transparent 1.4px),
- radial-gradient(circle at 10% 19%,rgba(213,227,242,0.22) 0 0.5px,transparent 1.2px),
- radial-gradient(circle at 14% 24%,rgba(213,227,242,0.29) 0 0.6px,transparent 1.2999999999999998px),
- radial-gradient(circle at 81% 22%,rgba(213,227,242,0.25) 0 0.5px,transparent 1.2px),
- radial-gradient(circle at 88% 18%,rgba(213,227,242,0.31) 0 0.6px,transparent 1.2999999999999998px);
- background-repeat:no-repeat;
-}
-
 /* Current collection: direct native entrances and fast tap feedback. */
 a,button,summary,select{touch-action:manipulation}
 button:active,.cta:active,.homepage-shortcuts a:active{filter:brightness(1.18)}
@@ -247,78 +197,35 @@ body:not([data-book-id])>.hero .hero-index{display:flex!important;gap:12px!impor
 }
 .moonlit-video-launch:focus-visible{outline:2px solid #ffd48a;outline-offset:3px}
 
-/* A muted, static star field behind the crescent: no assets or animation. */
+/* Actual optical Milky Way photography, colour-balanced only with lightweight
+   CSS overlays. No repeating synthetic stars, animation, or layout impact. */
 body:not([data-book-id])>header.hero .hero-starlight{
  position:absolute;inset:0;z-index:0;pointer-events:none;
  background-image:
-  radial-gradient(circle at 5% 20%, rgba(212,226,248,0.35) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 9% 50%, rgba(212,226,248,0.53) 0.85px, transparent 1.40px),
-  radial-gradient(circle at 11% 14%, rgba(212,226,248,0.41) 0.55px, transparent 1.10px),
-  radial-gradient(circle at 14% 35%, rgba(212,226,248,0.29) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 16% 68%, rgba(212,226,248,0.47) 0.72px, transparent 1.27px),
-  radial-gradient(circle at 20% 24%, rgba(212,226,248,0.27) 0.5px, transparent 1.05px),
-  radial-gradient(circle at 24% 46%, rgba(212,226,248,0.35) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 25% 13%, rgba(212,226,248,0.53) 0.85px, transparent 1.40px),
-  radial-gradient(circle at 28% 71%, rgba(212,226,248,0.41) 0.55px, transparent 1.10px),
-  radial-gradient(circle at 29% 28%, rgba(212,226,248,0.29) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 32% 52%, rgba(212,226,248,0.47) 0.72px, transparent 1.27px),
-  radial-gradient(circle at 35% 18%, rgba(212,226,248,0.27) 0.5px, transparent 1.05px),
-  radial-gradient(circle at 36% 59%, rgba(212,226,248,0.35) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 39% 25%, rgba(212,226,248,0.53) 0.85px, transparent 1.40px),
-  radial-gradient(circle at 43% 49%, rgba(212,226,248,0.41) 0.55px, transparent 1.10px),
-  radial-gradient(circle at 45% 10%, rgba(212,226,248,0.29) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 49% 66%, rgba(212,226,248,0.47) 0.72px, transparent 1.27px),
-  radial-gradient(circle at 50% 32%, rgba(212,226,248,0.27) 0.5px, transparent 1.05px),
-  radial-gradient(circle at 53% 52%, rgba(212,226,248,0.35) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 55% 20%, rgba(212,226,248,0.53) 0.85px, transparent 1.40px),
-  radial-gradient(circle at 56% 77%, rgba(212,226,248,0.41) 0.55px, transparent 1.10px),
-  radial-gradient(circle at 61% 40%, rgba(212,226,248,0.29) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 63% 13%, rgba(212,226,248,0.47) 0.72px, transparent 1.27px),
-  radial-gradient(circle at 66% 63%, rgba(212,226,248,0.27) 0.5px, transparent 1.05px),
-  radial-gradient(circle at 68% 26%, rgba(212,226,248,0.35) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 71% 46%, rgba(212,226,248,0.53) 0.85px, transparent 1.40px),
-  radial-gradient(circle at 73% 18%, rgba(212,226,248,0.41) 0.55px, transparent 1.10px),
-  radial-gradient(circle at 76% 60%, rgba(212,226,248,0.29) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 81% 11%, rgba(212,226,248,0.47) 0.72px, transparent 1.27px),
-  radial-gradient(circle at 83% 37%, rgba(212,226,248,0.27) 0.5px, transparent 1.05px),
-  radial-gradient(circle at 86% 67%, rgba(212,226,248,0.35) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 88% 23%, rgba(212,226,248,0.53) 0.85px, transparent 1.40px),
-  radial-gradient(circle at 90% 50%, rgba(212,226,248,0.41) 0.55px, transparent 1.10px),
-  radial-gradient(circle at 93% 16%, rgba(212,226,248,0.29) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 95% 40%, rgba(212,226,248,0.47) 0.72px, transparent 1.27px),
-  radial-gradient(circle at 97% 64%, rgba(212,226,248,0.27) 0.5px, transparent 1.05px),
-  radial-gradient(ellipse 66% 27% at 48% 26%, rgba(89,127,171,.085), transparent 77%);
- mask-image:linear-gradient(to bottom,#000 0%,#000 52%,transparent 96%);
+  linear-gradient(90deg,rgba(5,16,31,.12) 0%,rgba(6,16,31,.18) 43%,rgba(6,16,30,.72) 79%,rgba(6,16,30,.83) 100%),
+  linear-gradient(180deg,rgba(5,12,24,.08) 0%,rgba(4,14,27,.13) 58%,#091726 100%),
+  url("optimized/milky-way-bardon-desktop.webp");
+ background-size:cover;background-position:center,center,center 67%;background-repeat:no-repeat;
+ opacity:.71;
 }
+body:not([data-book-id])>header.hero .hero-sky-credit{
+ position:absolute;z-index:12;inset:auto auto 13px clamp(18px,5vw,76px);
+ margin:0;color:#d0dce9;background:#0b1929e8;border-radius:3px;
+ padding:3px 7px;font:400 11px/1.35 system-ui,sans-serif;
+}
+body:not([data-book-id])>header.hero .hero-sky-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:700px){
  body:not([data-book-id])>header.hero .hero-starlight{
-  mask-image:linear-gradient(to bottom,#000 0%,#000 43%,transparent 84%);
+  inset:0 0 auto;height:clamp(440px,76%,620px);
+  background-image:
+   linear-gradient(90deg,rgba(5,15,28,.58),rgba(7,16,26,.12) 95%),
+   linear-gradient(180deg,rgba(5,14,25,.10) 25%,rgba(7,20,33,.30) 58%,#091726 100%),
+   url("optimized/milky-way-bardon-mobile.webp");
+  background-position:center,center,center 53%;opacity:.75;
+  mask-image:linear-gradient(#000 0 72%,transparent);
  }
-}
-
-/* A curved, cool silver-blue Milky Way with a darker dust lane.
-   Local gradients keep the sky static and add no image or script request. */
-body:not([data-book-id])>header.hero .hero-starlight::before{
- content:"";position:absolute;inset:-21% -13%;transform:rotate(-23deg);
- background:
-  radial-gradient(ellipse 27% 2% at 58% 43%,rgba(14,21,37,.83),transparent 96%),
-  radial-gradient(ellipse 19% 3% at 28% 45%,rgba(17,24,44,.61),transparent 95%),
-  radial-gradient(ellipse 36% 4% at 66% 40%,rgba(179,193,225,.34),transparent 94%),
-  radial-gradient(ellipse 25% 5% at 46% 48%,rgba(143,176,217,.29),transparent 96%),
-  radial-gradient(ellipse 32% 8% at 35% 42%,rgba(118,132,189,.31),transparent 97%),
-  radial-gradient(ellipse 52% 13% at 55% 44%,rgba(98,135,185,.32),transparent 93%),
-  radial-gradient(ellipse 35% 13% at 77% 43%,rgba(115,97,159,.23),transparent 94%),
-  radial-gradient(ellipse 57% 21% at 52% 44%,rgba(74,108,160,.17),transparent 91%);
-}
-body:not([data-book-id])>header.hero .hero-starlight::after{
- content:"";position:absolute;inset:-21% -13%;transform:rotate(-23deg);
- background-image:radial-gradient(circle,#e3edff 0 .55px,transparent 1.2px),
-  radial-gradient(circle,#c8d3f5 0 .65px,transparent 1.2px),
-  radial-gradient(circle,#d1bcf2 0 .5px,transparent 1px);
- background-size:29px 41px,47px 31px,59px 37px;
- background-position:7px 13px,22px 7px,34px 26px;
- mask-image:radial-gradient(ellipse 55% 11% at 53% 44%,#000 24%,transparent 97%);
- opacity:.51;
+ html{scroll-behavior:auto!important}
+ body:not([data-book-id])>header.hero .hero-sky-credit{inset:auto 12px 9px 18px;width:max-content;max-width:calc(100% - 30px);padding:3px 0;background:transparent;font-size:11px}
 }
 @media(min-width:981px){
  body:not([data-book-id])>header.hero .hero-copy{padding-block-start:clamp(34px,4vw,58px)!important}
@@ -326,10 +233,8 @@ body:not([data-book-id])>header.hero .hero-starlight::after{
 }
 @media(max-width:700px){
  body:not([data-book-id])>header.hero .moonlight-emblem{
-  width:202px!important;height:202px!important;right:-51px!important;top:-30px!important;
+  width:174px!important;height:174px!important;right:-33px!important;top:-38px!important;
  }
- body:not([data-book-id])>header.hero .hero-starlight::before,
- body:not([data-book-id])>header.hero .hero-starlight::after{inset:-15% -25%}
 }
 
 /* Editorial hierarchy: one warm lead action; quiet, aligned collection entries. */

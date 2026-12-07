@@ -157,3 +157,13 @@ html[data-reading-theme="paper"] :focus-visible{outline-color:#72532e}
 
 /* Interior action safeguards migrated from legacy moonlight responsive QA */
 @media(max-width:650px){.actions{max-width:100%}.actions :is(a,button){min-height:44px}}
+
+/* One quiet current-section marker across the editorial interior navigation.
+   It is absolutely positioned, so current-page feedback never shifts links. */
+:is(.top nav,.topbar nav,.navlinks) a[aria-current="page"]{
+ position:relative;color:#ffe4a9;
+}
+:is(.top nav,.topbar nav,.navlinks) a[aria-current="page"]::after{
+ content:"";position:absolute;inset:auto 10px 3px;height:2px;
+ background:#dbb76e;border-radius:2px;pointer-events:none;
+}

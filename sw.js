@@ -1,8 +1,10 @@
-const CACHE='moonlit-shell-v88';
+const CACHE='moonlit-shell-v89';
 const PAGES='moonlit-pages-v4';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
 const RUNTIME='moonlit-runtime-v1';
+const SKY_ASSETS=new Set(['milky-way-bardon-desktop.webp','milky-way-bardon-mobile.webp']);
+
 const MAX_RUNTIME=64;
 const keepAlive=(event,work)=>event.waitUntil(work.catch(()=>{}));
 const trimRuntime=async cache=>{const keys=await cache.keys();await Promise.all(keys.slice(0,Math.max(0,keys.length-MAX_RUNTIME)).map(key=>cache.delete(key)))};
@@ -13,7 +15,7 @@ const sharedRuntimeAliases=['20261018-runtime31','20261106-album-focus','2026112
 const SHELL=[
  SCOPE,
  SCOPE+'site.webmanifest',
- SCOPE+'assets/homepage-inline.css?v=20261207-silver-milky-way1',
+ SCOPE+'assets/homepage-inline.css?v=20261207-real-milky-way1',
  SCOPE+'assets/moonlit-v2.js?v=20261207-pointer-intent1',
  SCOPE+'assets/moonlit-home-loader.js?v=20261106-photo-retry',
  SCOPE+'assets/mobile-safety.css?v=20261004-books1'
@@ -143,6 +145,15 @@ self.addEventListener('fetch',event=>{
   return;
  }
  // Cache only first-party styles/scripts after use. Never copy external photos.
+ if(req.destination==='image'&&url.pathname.startsWith(SCOPE+'assets/optimized/')&&SKY_ASSETS.has(url.pathname.split('/').at(-1))){
+  event.respondWith(caches.open(CACHE).then(async cache=>{
+   const cached=await cache.match(req);if(cached)return cached;
+   const response=await fetch(req);
+   if(response.ok)keepAlive(event,cache.put(req,response.clone()));
+   return response;
+  }));
+  return;
+ }
  if(['style','script'].includes(req.destination)){
   const network=()=>fetch(req).then(res=>{
    if(res.ok){const copy=res.clone();keepAlive(event,caches.open(RUNTIME).then(async cache=>{await cache.put(req,copy);await trimRuntime(cache)}))}
