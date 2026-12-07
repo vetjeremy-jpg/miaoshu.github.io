@@ -23,6 +23,10 @@ pause.setAttribute('aria-label','影片播放／暫停');
 audio.setAttribute('aria-label','影片聲音');
 fullscreenAudio.setAttribute('aria-label','影片聲音');
 const rewind=controlButton('倒轉 5 秒'),forward=controlButton('快轉 5 秒');
+rewind.setAttribute('aria-keyshortcuts','ArrowLeft');
+rewind.title='快捷鍵 ←';
+forward.setAttribute('aria-keyshortcuts','ArrowRight');
+forward.title='快捷鍵 →';
 const previous=controlButton('上一部'),next=controlButton('下一部');
 const fullscreen=controlButton('全螢幕播放'),quality=controlButton('開啟畫質選擇');
 fullscreen.setAttribute('aria-label','全螢幕模式');
@@ -310,9 +314,13 @@ screen.addEventListener('click',event=>{
   }
   togglePlayback();
 });
-screen.addEventListener('keydown',event=>{
-  if(event.target!==screen || screen.tabIndex!==0 ||
-     event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+function handlePlayerShortcut(event){
+  const target=event.target;
+  const fromScreen=target===screen&&screen.tabIndex===0;
+  const activeButton=target instanceof Element?target.closest('button'):null;
+  const fromControlButton=Boolean(activeButton&&controls.contains(activeButton));
+  if((!fromScreen&&!fromControlButton)||
+     event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
   const key=event.key.toLowerCase();
   if(key==='m'||key==='f'){
     event.preventDefault();
@@ -322,14 +330,19 @@ screen.addEventListener('keydown',event=>{
     else fullscreen.click();
     return;
   }
-  if(event.key==='Enter'||event.key===' '){
+  if((event.key==='Enter'||event.key===' ')&&fromScreen){
     event.preventDefault();
     if(!event.repeat) togglePlayback();
     return;
   }
-  if(event.key!=='ArrowLeft' && event.key!=='ArrowRight') return;
+  if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight') return;
   event.preventDefault();
   seekBy(event.key==='ArrowLeft'?-5:5);
+}
+screen.addEventListener('keydown',handlePlayerShortcut);
+controls.addEventListener('keydown',event=>{
+  if(event.target instanceof Element&&event.target.closest('input,select,textarea,[contenteditable="true"]')) return;
+  handlePlayerShortcut(event);
 });
 function seekBy(offset){
   if(pause.disabled||pendingPaused!==null) return;
