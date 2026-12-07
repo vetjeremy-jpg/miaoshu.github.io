@@ -14,6 +14,9 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  document.head.append(controlTouchStyle);document.body.append(exitNav);
 
  const chapters=[...document.querySelectorAll('.chapter[id]')];
+ const chapterLinks=new Map([...document.querySelectorAll('#toc .toc a[href^="#chapter-"]')].map(link=>[link.hash,link]));
+ let activeChapterLink=document.querySelector('#toc .toc a[aria-current="location"]');
+ const chapterIndexes=new Map(chapters.map((chapter,index)=>[chapter,index]));
  const chapterView=document.body.dataset.bookId==='taipei-wumingye';
  let visibleChapter, chapterNavigated=false;
  function revealChapter(target){
@@ -31,10 +34,6 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
   chapterNavigated=true;
   revealChapter(target);
   const selected=target.closest('.chapter[id]');
-  if(selected){
-   rememberChapter(selected.id);
-   document.dispatchEvent(new CustomEvent('moonlit:chapterchange',{detail:{id:selected.id}}));
-  }
   // Safari must not inherit the page's smooth-scroll animation for chapter jumps.
   const root=document.documentElement,previous=root.style.scrollBehavior;
   root.style.scrollBehavior='auto';
@@ -45,10 +44,17 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
   root.style.scrollBehavior=previous;
   const heading=target.querySelector('h2')||target;
   heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
-  document.querySelectorAll('#toc .toc a').forEach(link=>{
-   if(link.hash==='#'+(target.closest('.chapter[id]')||target).id)link.setAttribute('aria-current','location');
-   else link.removeAttribute('aria-current');
-  });
+  const link=chapterLinks.get('#'+(selected||target).id);
+  if(activeChapterLink!==link){
+   activeChapterLink?.removeAttribute('aria-current');
+   link?.setAttribute('aria-current','location');
+   activeChapterLink=link;
+  }
+  if(selected){
+   rememberChapter(selected.id);
+   document.dispatchEvent(new CustomEvent('moonlit:chapterchange',{detail:{id:selected.id}}));
+  }
+  syncDockNavigation(selected);
  }
  window.__moonlitNavigateChapter=jumpToTarget;
  function hashTarget(){
@@ -126,9 +132,8 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
     consumerTimer=setTimeout(()=>{consumerTimer=0;lastConsumerAt=performance.now();progressConsumers.forEach(fn=>fn(pendingRatio))},remaining);
    }
   }
-  function chapterAtReadingLine(){
+  function chapterAtReadingLine(threshold=innerHeight*.55){
    if(visibleChapter)return visibleChapter;
-   const threshold=innerHeight*.55;
    let low=0,high=chapters.length-1,current=null;
    while(low<=high){
     const middle=(low+high)>>1,chapter=chapters[middle];
@@ -167,16 +172,51 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  function applySize(){root.style.setProperty('--reader-size',size+'px');set('font-size',String(size));syncFontControls()}
  applySize();
  new MutationObserver(syncFontControls).observe(root,{attributes:true,attributeFilter:['style']});
- // Synchronize the dock only after the font state and reading progress are ready.
- if(document.querySelector('.moonlit-reader-dock'))syncQuickReaderControls();
- else{
-  const quickDockObserver=new MutationObserver(()=>{
-   if(!document.querySelector('.moonlit-reader-dock'))return;
-   quickDockObserver.disconnect();
-   syncQuickReaderControls();
-  });
-  quickDockObserver.observe(document.body,{childList:true,subtree:true});
+ // Essential actions are ready with reader.js, never gated by the idle bundle.
+ const dock=document.createElement('div');
+ dock.className='moonlit-reader-dock';
+ dock.setAttribute('role','group');dock.setAttribute('aria-label','快速閱讀工具');
+ dock.innerHTML='<button type="button" data-act="prev" aria-label="上一章" title="上一章（[）" aria-keyshortcuts="[">‹</button><button type="button" data-act="smaller" aria-label="縮小文字" title="縮小文字">A−</button><button type="button" data-act="larger" aria-label="放大文字" title="放大文字">A+</button><button type="button" data-act="focus" aria-label="切換專注閱讀" title="切換專注閱讀（F）" aria-keyshortcuts="F">◐</button><button type="button" data-act="next" aria-label="下一章" title="下一章（]）" aria-keyshortcuts="]">›</button><span class="reading-percent" aria-live="off">0%</span>';
+ document.body.append(dock);
+ const prev=dock.querySelector('[data-act="prev"]'),next=dock.querySelector('[data-act="next"]');
+ const pct=dock.querySelector('.reading-percent');
+ let currentIndex=-1,dimTimer;
+ function syncDockNavigation(chapter){
+  const index=chapterIndexes.get(chapter||chapterAtReadingLine(innerHeight*.38))??0;
+  if(currentIndex===index)return;
+  currentIndex=index;prev.disabled=index===0;next.disabled=index>=chapters.length-1;
  }
+ function navigateDock(delta){
+  syncDockNavigation();
+  const chapter=chapters[currentIndex+delta];
+  if(!chapter)return;
+  if(location.hash!=='#'+chapter.id)history.pushState(null,'','#'+chapter.id);
+  jumpToTarget(chapter);
+ }
+ dock.addEventListener('click',event=>{
+  switch(event.target.closest('button')?.dataset.act){
+   case 'prev':navigateDock(-1);break;
+   case 'next':navigateDock(1);break;
+   case 'smaller':syncSize();size=Math.max(16,size-1);applySize();break;
+   case 'larger':syncSize();size=Math.min(24,size+1);applySize();break;
+   case 'focus':focus.click();break;
+  }
+ });
+ document.addEventListener('keydown',event=>{
+  const target=event.target;
+  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||target?.isContentEditable||
+    /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target?.tagName||'')||target?.closest?.('a,[role=button]')||!getSelection()?.isCollapsed)return;
+  const action=event.key==='['?prev:event.key===']'?next:null;
+  if(action&&!action.disabled){event.preventDefault();action.click()}
+ });
+ window.__moonlitReaderProgress.subscribe(ratio=>{
+  const value=Math.round(ratio*100)+'%';
+  if(pct.textContent!==value)pct.textContent=value;
+  syncDockNavigation();
+  document.body.classList.add('moonlit-ui-dim');
+  clearTimeout(dimTimer);dimTimer=setTimeout(()=>document.body.classList.remove('moonlit-ui-dim'),1500);
+ });
+ syncQuickReaderControls();
  document.getElementById('font-smaller')?.addEventListener('click',()=>{syncSize();size=Math.max(16,size-1);applySize()});
  document.getElementById('font-larger')?.addEventListener('click',()=>{syncSize();size=Math.min(24,size+1);applySize()});
  document.getElementById('font-reset')?.addEventListener('click',()=>{size=18;applySize()});

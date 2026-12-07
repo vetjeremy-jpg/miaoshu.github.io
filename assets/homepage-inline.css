@@ -95,8 +95,8 @@ body:not([data-book-id]) > header.hero .hero-actions{margin-top:25px!important;g
 body:not([data-book-id]) > header.hero .hero-index{margin-top:28px!important}
 /* The moon is decoration, never a flex item. Keep its positioning critical so
    delayed or cached enhancement styles cannot squeeze the text column. */
-body:not([data-book-id]) > header.hero .moonlight-emblem{display:block;position:absolute;z-index:0;pointer-events:none;left:27%!important;right:auto!important;top:82px!important;width:330px!important;height:330px!important;opacity:.68!important;filter:drop-shadow(0 0 14px rgba(199,222,242,.32))}
-body:not([data-book-id]) > header.hero .moonlight-emblem svg{display:block;width:100%;height:100%;filter:brightness(.87) saturate(.80)}
+body:not([data-book-id]) > header.hero .moonlight-emblem{display:block;position:absolute;z-index:0;pointer-events:none;left:27%!important;right:auto!important;top:82px!important;width:330px!important;height:330px!important;opacity:.86!important;filter:drop-shadow(0 0 18px rgba(255,214,135,.31))}
+body:not([data-book-id]) > header.hero .moonlight-emblem svg{display:block;width:100%;height:100%;filter:brightness(1.04) saturate(.85)}
 body:not([data-book-id]) > header.hero .hero-side-caption{left:8%!important;top:61%!important}
 @media(max-width:980px){
  body:not([data-book-id]) > header.hero{height:auto!important;min-height:650px!important;padding:42px 36px 54px!important}
@@ -112,7 +112,7 @@ body:not([data-book-id]) > header.hero .hero-side-caption{left:8%!important;top:
  body:not([data-book-id]) > header.hero{min-height:0!important}
  body:not([data-book-id]) > header.hero .hero-inner{grid-template-columns:1fr!important;height:auto!important}
  body:not([data-book-id]) > header.hero .hero-copy{grid-column:auto!important;padding:0!important}
- body:not([data-book-id]) > header.hero .moonlight-emblem{width:230px!important;height:230px!important;top:14px!important;right:-94px!important;left:auto!important;opacity:.58!important}
+ body:not([data-book-id]) > header.hero .moonlight-emblem{width:230px!important;height:230px!important;top:14px!important;right:-94px!important;left:auto!important;opacity:.80!important}
  body:not([data-book-id]) > header.hero .hero-side-caption{display:none!important}
 }
 @media(max-width:380px){body:not([data-book-id]) > header.hero h1{font-size:42px!important}}
@@ -139,13 +139,13 @@ body{background:linear-gradient(180deg,#07111d 0%,#081522 46%,#060e18 100%)!impo
 .topbar{min-height:64px!important;background:rgba(6,14,24,.78)!important;border-bottom:1px solid rgba(215,228,239,.075)!important;backdrop-filter:blur(18px) saturate(115%);-webkit-backdrop-filter:blur(18px) saturate(115%)}.topbar .brand img{width:40px!important}.navlinks a{font-size:13px!important;color:#c2ccd5!important}.navlinks .nav-follow{background:transparent!important;color:var(--hp-gold)!important;border:1px solid rgba(220,201,164,.35)}
 .hero-edition{display:flex;justify-content:space-between;gap:22px;width:min(520px,100%);padding-bottom:12px;margin-bottom:30px;border-bottom:1px solid rgba(220,230,240,.15);font-size:10px;letter-spacing:.22em}.hero .eyebrow{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;font-size:11px!important;letter-spacing:.2em!important}.hero h1{font-weight:500!important;text-wrap:balance}.hero .hero-lede{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;letter-spacing:.025em}.hero-actions .cta{border-radius:0!important;padding:13px 19px!important}.hero-actions .cta.secondary{border-color:rgba(220,201,164,.25)!important}.hero-actions .hero-primary{padding:12px 18px!important;background:#dfcfb0!important;color:#09131e!important;border:1px solid #dfcfb0!important;letter-spacing:.06em!important}.hero-text-link{color:#9babb9!important;font-size:13px;text-decoration:none;border-bottom:1px solid rgba(155,171,185,.35);padding:8px 0}.hero-index{width:min(560px,100%);padding-top:13px!important}.hero-index b{font-weight:500;color:#c6b896;margin-right:4px}
 body:not([data-book-id]) > header.hero h1 > span{display:block!important;white-space:nowrap!important}
-@media(min-width:851px){body:not([data-book-id]) > header.hero .moonlight-emblem{filter:drop-shadow(0 0 24px rgba(229,237,244,.12)) drop-shadow(0 0 72px rgba(184,207,228,.065))!important}body:not([data-book-id]) > header.hero .hero-copy h1{text-shadow:0 10px 38px rgba(0,0,0,.20)}}
+@media(min-width:851px){body:not([data-book-id]) > header.hero .moonlight-emblem{filter:drop-shadow(0 0 24px rgba(255,225,164,.30)) drop-shadow(0 0 62px rgba(238,184,104,.15))!important}body:not([data-book-id]) > header.hero .hero-copy h1{text-shadow:0 10px 38px rgba(0,0,0,.20)}}
 @media(max-width:700px){.hero-text-link{border-bottom:0}}
 
 /* Critical moonlight identity — extracted 2026-10-02 */
 :root{--moon-line:rgba(213,227,242,.18);--moon-soft:rgba(192,215,238,.075);--moon-edge:rgba(205,225,243,.15);--moon-focus:#e6d4b2}
 body{position:relative}body::after,main::before{content:none}:is(.hero,.page-hero,.gallery-hero,.book-hero,.post-hero){isolation:isolate}:is(h1,h2,h3,.section-title){text-shadow:0 0 25px rgba(199,218,237,.075)}:is(a,button):focus-visible{outline:2px solid #e6d4b2;outline-offset:3px}
-body:not([data-book-id]) > header.hero .moonlight-emblem{display:block}body:not([data-book-id]) > header.hero .moonlight-emblem svg{filter:brightness(.87) saturate(.80)}:is(.topbar,.top) .brand::after,.topbar .brand::after,.top .brand::after{content:none!important;display:none!important}:is(.topbar,.top,header nav,.navlinks){box-shadow:inset 0 -1px 0 rgba(205,225,243,.045)}:is(.topbar,.top) a:hover,:is(.topbar,.top) a:focus-visible{background-color:rgba(196,217,238,.075)}
+body:not([data-book-id]) > header.hero .moonlight-emblem{display:block}body:not([data-book-id]) > header.hero .moonlight-emblem svg{filter:brightness(1.04) saturate(.85)}:is(.topbar,.top) .brand::after,.topbar .brand::after,.top .brand::after{content:none!important;display:none!important}:is(.topbar,.top,header nav,.navlinks){box-shadow:inset 0 -1px 0 rgba(205,225,243,.045)}:is(.topbar,.top) a:hover,:is(.topbar,.top) a:focus-visible{background-color:rgba(196,217,238,.075)}
 
 
 body:not([data-book-id]) > .topbar .navlinks a:hover{transform:translateY(-1px)}
@@ -251,59 +251,74 @@ body:not([data-book-id])>.hero .hero-index{display:flex!important;gap:12px!impor
 body:not([data-book-id])>header.hero .hero-starlight{
  position:absolute;inset:0;z-index:0;pointer-events:none;
  background-image:
-  radial-gradient(circle at 5% 20%, rgba(201,218,239,0.17) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 9% 50%, rgba(201,218,239,0.26) 0.85px, transparent 1.40px),
-  radial-gradient(circle at 11% 14%, rgba(201,218,239,0.2) 0.55px, transparent 1.10px),
-  radial-gradient(circle at 14% 35%, rgba(201,218,239,0.14) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 16% 68%, rgba(201,218,239,0.23) 0.72px, transparent 1.27px),
-  radial-gradient(circle at 20% 24%, rgba(201,218,239,0.13) 0.5px, transparent 1.05px),
-  radial-gradient(circle at 24% 46%, rgba(201,218,239,0.17) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 25% 13%, rgba(201,218,239,0.26) 0.85px, transparent 1.40px),
-  radial-gradient(circle at 28% 71%, rgba(201,218,239,0.2) 0.55px, transparent 1.10px),
-  radial-gradient(circle at 29% 28%, rgba(201,218,239,0.14) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 32% 52%, rgba(201,218,239,0.23) 0.72px, transparent 1.27px),
-  radial-gradient(circle at 35% 18%, rgba(201,218,239,0.13) 0.5px, transparent 1.05px),
-  radial-gradient(circle at 36% 59%, rgba(201,218,239,0.17) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 39% 25%, rgba(201,218,239,0.26) 0.85px, transparent 1.40px),
-  radial-gradient(circle at 43% 49%, rgba(201,218,239,0.2) 0.55px, transparent 1.10px),
-  radial-gradient(circle at 45% 10%, rgba(201,218,239,0.14) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 49% 66%, rgba(201,218,239,0.23) 0.72px, transparent 1.27px),
-  radial-gradient(circle at 50% 32%, rgba(201,218,239,0.13) 0.5px, transparent 1.05px),
-  radial-gradient(circle at 53% 52%, rgba(201,218,239,0.17) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 55% 20%, rgba(201,218,239,0.26) 0.85px, transparent 1.40px),
-  radial-gradient(circle at 56% 77%, rgba(201,218,239,0.2) 0.55px, transparent 1.10px),
-  radial-gradient(circle at 61% 40%, rgba(201,218,239,0.14) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 63% 13%, rgba(201,218,239,0.23) 0.72px, transparent 1.27px),
-  radial-gradient(circle at 66% 63%, rgba(201,218,239,0.13) 0.5px, transparent 1.05px),
-  radial-gradient(circle at 68% 26%, rgba(201,218,239,0.17) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 71% 46%, rgba(201,218,239,0.26) 0.85px, transparent 1.40px),
-  radial-gradient(circle at 73% 18%, rgba(201,218,239,0.2) 0.55px, transparent 1.10px),
-  radial-gradient(circle at 76% 60%, rgba(201,218,239,0.14) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 81% 11%, rgba(201,218,239,0.23) 0.72px, transparent 1.27px),
-  radial-gradient(circle at 83% 37%, rgba(201,218,239,0.13) 0.5px, transparent 1.05px),
-  radial-gradient(circle at 86% 67%, rgba(201,218,239,0.17) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 88% 23%, rgba(201,218,239,0.26) 0.85px, transparent 1.40px),
-  radial-gradient(circle at 90% 50%, rgba(201,218,239,0.2) 0.55px, transparent 1.10px),
-  radial-gradient(circle at 93% 16%, rgba(201,218,239,0.14) 0.6px, transparent 1.15px),
-  radial-gradient(circle at 95% 40%, rgba(201,218,239,0.23) 0.72px, transparent 1.27px),
-  radial-gradient(circle at 97% 64%, rgba(201,218,239,0.13) 0.5px, transparent 1.05px),
+  radial-gradient(circle at 5% 20%, rgba(212,226,248,0.35) 0.6px, transparent 1.15px),
+  radial-gradient(circle at 9% 50%, rgba(212,226,248,0.53) 0.85px, transparent 1.40px),
+  radial-gradient(circle at 11% 14%, rgba(212,226,248,0.41) 0.55px, transparent 1.10px),
+  radial-gradient(circle at 14% 35%, rgba(212,226,248,0.29) 0.6px, transparent 1.15px),
+  radial-gradient(circle at 16% 68%, rgba(212,226,248,0.47) 0.72px, transparent 1.27px),
+  radial-gradient(circle at 20% 24%, rgba(212,226,248,0.27) 0.5px, transparent 1.05px),
+  radial-gradient(circle at 24% 46%, rgba(212,226,248,0.35) 0.6px, transparent 1.15px),
+  radial-gradient(circle at 25% 13%, rgba(212,226,248,0.53) 0.85px, transparent 1.40px),
+  radial-gradient(circle at 28% 71%, rgba(212,226,248,0.41) 0.55px, transparent 1.10px),
+  radial-gradient(circle at 29% 28%, rgba(212,226,248,0.29) 0.6px, transparent 1.15px),
+  radial-gradient(circle at 32% 52%, rgba(212,226,248,0.47) 0.72px, transparent 1.27px),
+  radial-gradient(circle at 35% 18%, rgba(212,226,248,0.27) 0.5px, transparent 1.05px),
+  radial-gradient(circle at 36% 59%, rgba(212,226,248,0.35) 0.6px, transparent 1.15px),
+  radial-gradient(circle at 39% 25%, rgba(212,226,248,0.53) 0.85px, transparent 1.40px),
+  radial-gradient(circle at 43% 49%, rgba(212,226,248,0.41) 0.55px, transparent 1.10px),
+  radial-gradient(circle at 45% 10%, rgba(212,226,248,0.29) 0.6px, transparent 1.15px),
+  radial-gradient(circle at 49% 66%, rgba(212,226,248,0.47) 0.72px, transparent 1.27px),
+  radial-gradient(circle at 50% 32%, rgba(212,226,248,0.27) 0.5px, transparent 1.05px),
+  radial-gradient(circle at 53% 52%, rgba(212,226,248,0.35) 0.6px, transparent 1.15px),
+  radial-gradient(circle at 55% 20%, rgba(212,226,248,0.53) 0.85px, transparent 1.40px),
+  radial-gradient(circle at 56% 77%, rgba(212,226,248,0.41) 0.55px, transparent 1.10px),
+  radial-gradient(circle at 61% 40%, rgba(212,226,248,0.29) 0.6px, transparent 1.15px),
+  radial-gradient(circle at 63% 13%, rgba(212,226,248,0.47) 0.72px, transparent 1.27px),
+  radial-gradient(circle at 66% 63%, rgba(212,226,248,0.27) 0.5px, transparent 1.05px),
+  radial-gradient(circle at 68% 26%, rgba(212,226,248,0.35) 0.6px, transparent 1.15px),
+  radial-gradient(circle at 71% 46%, rgba(212,226,248,0.53) 0.85px, transparent 1.40px),
+  radial-gradient(circle at 73% 18%, rgba(212,226,248,0.41) 0.55px, transparent 1.10px),
+  radial-gradient(circle at 76% 60%, rgba(212,226,248,0.29) 0.6px, transparent 1.15px),
+  radial-gradient(circle at 81% 11%, rgba(212,226,248,0.47) 0.72px, transparent 1.27px),
+  radial-gradient(circle at 83% 37%, rgba(212,226,248,0.27) 0.5px, transparent 1.05px),
+  radial-gradient(circle at 86% 67%, rgba(212,226,248,0.35) 0.6px, transparent 1.15px),
+  radial-gradient(circle at 88% 23%, rgba(212,226,248,0.53) 0.85px, transparent 1.40px),
+  radial-gradient(circle at 90% 50%, rgba(212,226,248,0.41) 0.55px, transparent 1.10px),
+  radial-gradient(circle at 93% 16%, rgba(212,226,248,0.29) 0.6px, transparent 1.15px),
+  radial-gradient(circle at 95% 40%, rgba(212,226,248,0.47) 0.72px, transparent 1.27px),
+  radial-gradient(circle at 97% 64%, rgba(212,226,248,0.27) 0.5px, transparent 1.05px),
   radial-gradient(ellipse 66% 27% at 48% 26%, rgba(89,127,171,.085), transparent 77%);
- mask-image:linear-gradient(to bottom,#000 0%,#000 40%,transparent 89%);
+ mask-image:linear-gradient(to bottom,#000 0%,#000 52%,transparent 96%);
 }
 @media(max-width:700px){
  body:not([data-book-id])>header.hero .hero-starlight{
-  mask-image:linear-gradient(to bottom,#000 0%,#000 30%,transparent 70%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 43%,transparent 84%);
  }
 }
 
-/* Soft galactic dust adds depth without taking focus from the title or moon. */
+/* A curved, cool silver-blue Milky Way with a darker dust lane.
+   Local gradients keep the sky static and add no image or script request. */
 body:not([data-book-id])>header.hero .hero-starlight::before{
- content:"";position:absolute;inset:-25% -12%;
- transform:rotate(-21deg);
+ content:"";position:absolute;inset:-21% -13%;transform:rotate(-23deg);
  background:
-  radial-gradient(ellipse 48% 6% at 46% 41%,rgba(128,147,196,.10),transparent 92%),
-  radial-gradient(ellipse 54% 12% at 49% 41%,rgba(103,144,185,.075),transparent 89%),
-  radial-gradient(ellipse 29% 10% at 66% 42%,rgba(142,130,178,.055),transparent 90%);
+  radial-gradient(ellipse 27% 2% at 58% 43%,rgba(14,21,37,.83),transparent 96%),
+  radial-gradient(ellipse 19% 3% at 28% 45%,rgba(17,24,44,.61),transparent 95%),
+  radial-gradient(ellipse 36% 4% at 66% 40%,rgba(179,193,225,.34),transparent 94%),
+  radial-gradient(ellipse 25% 5% at 46% 48%,rgba(143,176,217,.29),transparent 96%),
+  radial-gradient(ellipse 32% 8% at 35% 42%,rgba(118,132,189,.31),transparent 97%),
+  radial-gradient(ellipse 52% 13% at 55% 44%,rgba(98,135,185,.32),transparent 93%),
+  radial-gradient(ellipse 35% 13% at 77% 43%,rgba(115,97,159,.23),transparent 94%),
+  radial-gradient(ellipse 57% 21% at 52% 44%,rgba(74,108,160,.17),transparent 91%);
+}
+body:not([data-book-id])>header.hero .hero-starlight::after{
+ content:"";position:absolute;inset:-21% -13%;transform:rotate(-23deg);
+ background-image:radial-gradient(circle,#e3edff 0 .55px,transparent 1.2px),
+  radial-gradient(circle,#c8d3f5 0 .65px,transparent 1.2px),
+  radial-gradient(circle,#d1bcf2 0 .5px,transparent 1px);
+ background-size:29px 41px,47px 31px,59px 37px;
+ background-position:7px 13px,22px 7px,34px 26px;
+ mask-image:radial-gradient(ellipse 55% 11% at 53% 44%,#000 24%,transparent 97%);
+ opacity:.51;
 }
 @media(min-width:981px){
  body:not([data-book-id])>header.hero .hero-copy{padding-block-start:clamp(34px,4vw,58px)!important}
@@ -311,7 +326,23 @@ body:not([data-book-id])>header.hero .hero-starlight::before{
 }
 @media(max-width:700px){
  body:not([data-book-id])>header.hero .moonlight-emblem{
-  width:202px!important;height:202px!important;right:-51px!important;top:-9px!important;
+  width:202px!important;height:202px!important;right:-51px!important;top:-30px!important;
  }
- body:not([data-book-id])>header.hero .hero-starlight::before{inset:-15% -25%;opacity:.72}
+ body:not([data-book-id])>header.hero .hero-starlight::before,
+ body:not([data-book-id])>header.hero .hero-starlight::after{inset:-15% -25%}
+}
+
+/* Editorial hierarchy: one warm lead action; quiet, aligned collection entries. */
+body:not([data-book-id])>header.hero .hero-lede{line-height:1.8}
+body:not([data-book-id])>header.hero .hero-primary{border-color:#e6cf9c}
+body:not([data-book-id])>header.hero .homepage-shortcuts a{
+ border-color:#b8a67d50;background:linear-gradient(155deg,#132b3ce8,#101d2bea);
+ gap:5px;
+}
+body:not([data-book-id])>header.hero .homepage-shortcuts a:is(:hover,:focus-visible){
+ border-color:#dbbd84;background:#192e40;
+}
+body:not([data-book-id])>header.hero .homepage-shortcuts span{color:#cad4df}
+@media(max-width:420px){
+ body:not([data-book-id])>header.hero .homepage-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

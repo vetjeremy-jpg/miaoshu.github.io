@@ -17,3 +17,28 @@ for(const standalone of [false,true]) test(`native clicks and BFCache restoratio
  assert.equal(document.documentElement.dataset.displayMode,standalone?'standalone':'browser');
  assert.equal(classes.has('moonlit-ready'),true);
 });
+
+test('fast touch navigation does not start a competing prefetch, but deliberate hover does',()=>{
+ const nav=source.slice(source.indexOf('/* Native links respond immediately'));
+ const handlers={},scheduled=new Map(),sent=[];let count=0;
+ const origin='https://example.test',url=origin+'/miaoshu.github.io/books/';
+ const a={href:url,hasAttribute:()=>false,matches:()=>false,contains:()=>false};
+ const target={closest:()=>a};
+ vm.runInNewContext(nav,{
+  URL,location:{origin,href:origin+'/miaoshu.github.io/',pathname:'/miaoshu.github.io/'},
+  document:{addEventListener:(type,fn)=>{handlers[type]=fn}},addEventListener:()=>{},
+  navigator:{serviceWorker:{controller:{postMessage:message=>sent.push(message.url)}}},
+  setTimeout:fn=>{scheduled.set(++count,fn);return count},clearTimeout:id=>scheduled.delete(id)
+ });
+ handlers.pointerover({pointerType:'touch',target});
+ handlers.focusin({target});
+ handlers.pointerdown({target});
+ assert.equal(scheduled.size,0);
+ handlers.pointerover({pointerType:'mouse',target});
+ handlers.pointerdown({target});
+ assert.equal(scheduled.size,0);
+ handlers.pointerover({pointerType:'mouse',target});
+ assert.equal(scheduled.size,1);
+ for(const run of scheduled.values())run();
+ assert.deepEqual(sent,[url]);
+});
