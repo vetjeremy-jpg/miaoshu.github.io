@@ -48,8 +48,14 @@ rewind.title='快捷鍵 ←';
 forward.setAttribute('aria-keyshortcuts','ArrowRight');
 forward.title='快捷鍵 →';
 const previous=controlButton('上一部'),next=controlButton('下一部');
+previous.setAttribute('aria-keyshortcuts','PageUp');
+previous.title='快捷鍵 Page Up';
+next.setAttribute('aria-keyshortcuts','PageDown');
+next.title='快捷鍵 Page Down';
 const fullscreen=controlButton('全螢幕播放'),quality=controlButton('開啟畫質選擇');
 fullscreen.setAttribute('aria-label','全螢幕模式');
+quality.setAttribute('aria-keyshortcuts','Q');
+quality.title='快捷鍵 Q';
 const stop=controlButton('■ 停止播放'),retry=controlButton('重新載入影片');
 const exitFullscreen=controlButton('退出全螢幕');
 exitFullscreen.classList.add('video-fullscreen-exit');
@@ -336,7 +342,7 @@ function setPaused(paused,label){
   if(keyboardControl){
     screen.setAttribute('role',paused?'button':'group');
     screen.setAttribute('aria-label',label);
-    screen.setAttribute('aria-keyshortcuts','Enter Space ArrowLeft ArrowRight F M');
+    screen.setAttribute('aria-keyshortcuts','Enter Space ArrowLeft ArrowRight ArrowUp ArrowDown F M Q PageUp PageDown');
     if(paused&&focusControls) screen.focus({preventScroll:true});
   } else {
     screen.removeAttribute('role');
@@ -395,6 +401,18 @@ function handlePlayerShortcut(event){
   if(key==='arrowup'||key==='arrowdown'){
     event.preventDefault();
     adjustVolume(key==='arrowup'?10:-10);
+    return;
+  }
+  if(key==='q'){
+    event.preventDefault();
+    if(!event.repeat){quality.focus({preventScroll:true});quality.click();}
+    return;
+  }
+  if(event.key==='PageUp'||event.key==='PageDown'){
+    event.preventDefault();
+    if(event.repeat) return;
+    if(event.key==='PageUp') previous.click();
+    else next.click();
     return;
   }
   if((event.key==='Enter'||event.key===' ')&&fromScreen){
