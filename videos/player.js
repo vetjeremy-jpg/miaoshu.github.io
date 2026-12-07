@@ -29,6 +29,19 @@ volumeDown.setAttribute('aria-keyshortcuts','ArrowDown');
 volumeUp.setAttribute('aria-keyshortcuts','ArrowUp');
 volumeDown.title='快捷鍵 ↓';
 volumeUp.title='快捷鍵 ↑';
+const volumeSlider=document.createElement('input');
+volumeSlider.type='range';
+volumeSlider.min='0';
+volumeSlider.max='100';
+volumeSlider.step='1';
+volumeSlider.value='100';
+volumeSlider.disabled=true;
+volumeSlider.setAttribute('aria-label','播放器音量');
+const volumePercent=document.createElement('output');
+volumePercent.textContent='100%';
+const volumeSliderLabel=document.createElement('label');
+volumeSliderLabel.className='video-volume-control';
+volumeSliderLabel.append('音量',volumeSlider,volumePercent);
 const rewind=controlButton('倒轉 5 秒'),forward=controlButton('快轉 5 秒');
 rewind.setAttribute('aria-keyshortcuts','ArrowLeft');
 rewind.title='快捷鍵 ←';
@@ -52,7 +65,8 @@ for(const button of [audio,fullscreenAudio]) {
 fullscreenAudio.classList.add('video-fullscreen-audio');
 pause.classList.add('video-action-primary');
 for(const [label,...actions] of [
-  ['播放與聲音',pause,audio,volumeDown,volumeUp],
+  ['播放與聲音',pause,audio],
+  ['音量調整',volumeDown,volumeUp,volumeSliderLabel],
   ['播放進度',rewind,forward],
   ['影片切換',previous,next],
   ['觀看設定',fullscreen,quality],
@@ -79,6 +93,25 @@ try {
   const parsedVolume=Number(savedVolume);
   if(savedVolume!==null&&Number.isFinite(parsedVolume)&&parsedVolume>=0&&parsedVolume<=100) preferredVolume=parsedVolume;
 } catch {}
+function updateVolumeDisplay(value){
+  const volume=Math.max(0,Math.min(100,Math.round(value)));
+  volumeSlider.value=String(volume);
+  volumePercent.textContent=volume+'%';
+  volumeSlider.setAttribute('aria-valuetext',volume+'%');
+}
+updateVolumeDisplay(preferredVolume);
+volumeSlider.addEventListener('input',()=>{
+  if(pause.disabled) return;
+  const muted=player.isMuted();
+  preferredVolume=Number(volumeSlider.value);
+  player.setVolume(preferredVolume);
+  if(muted) player.mute();
+  updateVolumeDisplay(preferredVolume);
+});
+volumeSlider.addEventListener('change',()=>{
+  try { localStorage.setItem(playbackVolumeKey,String(preferredVolume)); } catch {}
+  status.textContent=player?.isMuted()?'音量已調為 '+preferredVolume+'%，目前維持靜音。':'音量已調為 '+preferredVolume+'%。';
+});
 let preferredRate=1;
 try {
   const savedRate=Number(localStorage.getItem(playbackRateKey));
@@ -255,6 +288,7 @@ function adjustVolume(delta){
   preferredVolume=Math.max(0,Math.min(100,(Number.isFinite(current)?current:preferredVolume)+delta));
   player.setVolume(preferredVolume);
   if(muted) player.mute();
+  updateVolumeDisplay(preferredVolume);
   try { localStorage.setItem(playbackVolumeKey,String(preferredVolume)); } catch {}
   status.textContent=muted?'音量已調為 '+preferredVolume+'%，目前維持靜音。':'音量已調為 '+preferredVolume+'%。';
 }
@@ -287,6 +321,7 @@ function resetPause(){
   player=undefined;
   rewind.disabled=forward.disabled=pause.disabled=true;
   volumeDown.disabled=volumeUp.disabled=true;
+  volumeSlider.disabled=true;
   audio.disabled=true;
   fullscreenAudio.disabled=true;
   updateAudio(startMuted);
@@ -409,7 +444,9 @@ async function connectPause(frame,request,position){
           }
           rewind.disabled=forward.disabled=pause.disabled=false;
           volumeDown.disabled=volumeUp.disabled=false;
+          volumeSlider.disabled=false;
           target.setVolume(preferredVolume);
+          updateVolumeDisplay(preferredVolume);
           audio.disabled=false;
           fullscreenAudio.disabled=false;
           updateAudio(isMuted());
@@ -450,6 +487,7 @@ async function connectPause(frame,request,position){
           finishLoading();
           rewind.disabled=forward.disabled=pause.disabled=true;
           volumeDown.disabled=volumeUp.disabled=true;
+          volumeSlider.disabled=true;
           audio.disabled=true;
           fullscreenAudio.disabled=true;
           setPaused(false);
