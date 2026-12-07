@@ -95,7 +95,7 @@ body:not([data-book-id]) > header.hero .hero-actions{margin-top:25px!important;g
 body:not([data-book-id]) > header.hero .hero-index{margin-top:28px!important}
 /* The moon is decoration, never a flex item. Keep its positioning critical so
    delayed or cached enhancement styles cannot squeeze the text column. */
-body:not([data-book-id]) > header.hero .moonlight-emblem{display:block;position:absolute;z-index:0;pointer-events:none;left:27%!important;right:auto!important;top:82px!important;width:330px!important;height:330px!important;opacity:.97!important;filter:drop-shadow(0 0 18px rgba(255,214,135,.31))}
+body:not([data-book-id]) > header.hero .moonlight-emblem{display:block;position:absolute;z-index:1;pointer-events:none;left:27%!important;right:auto!important;top:82px!important;width:330px!important;height:330px!important;opacity:.97!important;filter:drop-shadow(0 0 18px rgba(255,214,135,.31))}
 body:not([data-book-id]) > header.hero .moonlight-emblem svg{display:block;width:100%;height:100%;filter:brightness(1.04) saturate(.85)}
 body:not([data-book-id]) > header.hero .hero-side-caption{left:8%!important;top:61%!important}
 @media(max-width:980px){
@@ -213,7 +213,7 @@ body:not([data-book-id])>header.hero .hero-starlight{
   linear-gradient(160deg,#040b16,#071320 62%,#071420);
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band{
- position:absolute;left:-12%;top:calc(19% - 28px);width:112%;height:56%;transform:rotate(-24deg);
+ position:absolute;left:-18%;top:calc(19% - 67px);width:135%;height:56%;transform:rotate(-24deg);
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band::before,
 body:not([data-book-id])>header.hero .hero-galaxy-band::after{
@@ -224,9 +224,7 @@ body:not([data-book-id])>header.hero .hero-galaxy-band::before{
   linear-gradient(90deg,#040c16a6 0%,#0818291a 29%,#09172915 68%,#050c1a84 100%),
   url("optimized/milky-way-bardon-desktop.webp") center 69% / cover no-repeat;
  mask-image:
-  radial-gradient(ellipse 50% 21% at 49% 51%,#000 32%,transparent 99%),
-  radial-gradient(ellipse 29% 12% at 55% 45%,#0009 24%,transparent 100%),
-  radial-gradient(ellipse 22% 11% at 38% 57%,#0009 22%,transparent 100%);
+  linear-gradient(to bottom,transparent 27%,#000a 43%,#000 50% 53%,#000a 62%,transparent 75%);
  opacity:.83;
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band::after{
@@ -258,15 +256,14 @@ body:not([data-book-id])>header.hero .hero-sky-credit{
 body:not([data-book-id])>header.hero .hero-sky-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:700px){
  body:not([data-book-id])>header.hero .hero-galaxy-band{
-  left:-23%;top:calc(17% - 74px);width:145%;height:365px;transform:rotate(-34deg);
+  left:-31%;top:calc(17% - 121px);width:169%;height:365px;transform:rotate(-34deg);
  }
  body:not([data-book-id])>header.hero .hero-galaxy-band::before{
   background:
    linear-gradient(90deg,#040c1688,#08182922 47%,#040c1666),
    url("optimized/milky-way-bardon-mobile.webp") center 61% / cover no-repeat;
   mask-image:
-   radial-gradient(ellipse 49% 22% at 52% 51%,#000 34%,transparent 100%),
-   radial-gradient(ellipse 30% 12% at 52% 46%,#000a 23%,transparent 100%);
+   linear-gradient(to bottom,transparent 27%,#000a 43%,#000 50% 53%,#000a 62%,transparent 75%);
  }
  html{scroll-behavior:auto!important}
  body:not([data-book-id])>header.hero .hero-sky-credit{inset:auto 12px 9px 18px;width:max-content;max-width:calc(100% - 30px);padding:3px 0;background:transparent;font-size:11px}
