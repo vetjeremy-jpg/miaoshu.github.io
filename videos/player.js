@@ -418,7 +418,7 @@ function selectVideo(index){
   embed();
 }
 function selectFromDirectory(index){
-  selectVideo(index);
+  if(index!==selected || controls.hidden || (pause.disabled&&!screen.hasAttribute('aria-busy'))) selectVideo(index);
   screen.closest('#player').scrollIntoView({behavior:'instant',block:'start'});
   screen.focus({preventScroll:true});
 }
