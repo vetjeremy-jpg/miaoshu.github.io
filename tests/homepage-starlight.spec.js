@@ -9,7 +9,7 @@ for(const width of [390,1280]){
   await expect(sky).toHaveAttribute('aria-hidden','true');
   await expect(sky).toHaveCSS('pointer-events','none');
   const variant=width<701?'mobile':'desktop';
-  expect(await sky.evaluate(el=>getComputedStyle(el).backgroundImage)).toContain('milky-way-bardon-'+variant+'.webp');
+  expect(await sky.locator('.hero-galaxy-band').evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('milky-way-bardon-'+variant+'.webp');
   await expect(page.getByRole('link',{name:'Zdeněk Bardon (bardon.cz)/ESO'})).toBeVisible();
   if(width<701){
    const credit=await page.locator('.hero-sky-credit').boundingBox();
@@ -17,6 +17,7 @@ for(const width of [390,1280]){
    expect(credit.y).toBeGreaterThanOrEqual(shortcuts.y+shortcuts.height);
   }
   await expect(page.locator('.moonlight-emblem')).toBeVisible();
+  if(width<701)await expect(page.locator('.moonlight-emblem')).toHaveCSS('width','202px');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   await page.locator('.hero-primary').click();
   await expect(page).toHaveURL(/#tonight$/);
@@ -32,5 +33,18 @@ for(const [path,label] of [['gallery/','攝影館'],['posts/','札記'],['videos
   await expect(current).toHaveText(label);
   expect(await current.evaluate(el=>getComputedStyle(el,'::after').height)).toBe('2px');
   await expect(page.locator('header nav').getByRole('link',{name:/首頁/})).toBeVisible();
+ });
+}
+
+for(const width of [390,1280]){
+ test(`the About crescent stays smaller than the homepage crescent at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:820});
+  await page.route('https://**/*',route=>route.abort());
+  await page.goto('about/',{waitUntil:'domcontentloaded'});
+  await expect(page.getByRole('heading',{name:'關於喵叔'})).toBeVisible();
+  await expect(page.locator('.hero>.moon')).toHaveCSS('width',width<701?'170px':'240px');
+  await expect(page.locator('.about-stardust')).toHaveCSS('pointer-events','none');
+  await expect(page.getByRole('link',{name:'Zdeněk Bardon (bardon.cz)/ESO'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
  });
 }
