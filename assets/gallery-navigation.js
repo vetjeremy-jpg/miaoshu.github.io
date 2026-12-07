@@ -38,6 +38,7 @@
     play.textContent = '播放';
     play.setAttribute('aria-label', '播放照片');
     play.setAttribute('aria-pressed', 'false');
+    play.setAttribute('aria-keyshortcuts', 'Space');
     const speed = document.createElement('select');
     speed.className = 'photo-viewer-speed';
     speed.setAttribute('aria-label', '照片播放速度');
@@ -50,6 +51,7 @@
     fullscreenButton.type = 'button';
     fullscreenButton.textContent = '全螢幕';
     fullscreenButton.setAttribute('aria-keyshortcuts', 'F');
+    fullscreenButton.setAttribute('aria-pressed', 'false');
     fullscreenButton.setAttribute('aria-description', '電腦按 F 或 Esc，手機向下滑動或輕點畫面上緣，可返回控制列');
     fullscreenButton.className = 'photo-viewer-fullscreen';
     bar.insertBefore(fullscreenButton, bar.querySelector('.photo-viewer-close'));
@@ -92,7 +94,9 @@
     controls.setAttribute('role', 'group');
     controls.setAttribute('aria-label', '照片播放控制');
     arrows[0].textContent = '上一張';
+    arrows[0].setAttribute('aria-keyshortcuts', 'ArrowLeft');
     arrows[1].textContent = '下一張';
+    arrows[1].setAttribute('aria-keyshortcuts', 'ArrowRight');
     const jump = document.createElement('select');
     jump.className = 'photo-viewer-jump';
     jump.setAttribute('aria-label', '跳到指定照片');
