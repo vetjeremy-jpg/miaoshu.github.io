@@ -18,7 +18,7 @@
 <p class="hint">向左滑看下一回，向右滑看上一回；點擊漫畫可放大細讀。也可用方向鍵翻頁；全螢幕時可用章節選單跳轉。</p>
 <div id="book" class="book" aria-label="漫畫閱讀區" aria-busy="true"><p class="loading">正在展開漫畫書…</p></div>
 <p id="status" class="status" role="status" aria-live="polite">正在載入章節目錄…</p>
-<div class="controls" aria-label="翻頁操作"><button id="prev" type="button" disabled>← 上一頁</button><span id="counter">— / 16</span><button id="next" type="button" disabled>下一頁 →</button></div>
+<div class="controls" aria-label="翻頁操作"><button id="prev" type="button" disabled>← 上一頁</button><span id="counter">— / 16</span><input id="page-seek" type="range" min="0" max="15" value="0" step="1" disabled aria-label="跳轉漫畫頁面" aria-valuetext="漫畫頁面載入中"><button id="next" type="button" disabled>下一頁 →</button></div>
 <div class="progress"><div id="progress"></div></div>
 <p id="finish" class="finish" hidden>全書完・謝謝你讀到這裡。<a href="../">回到小說，重讀俠客行 →</a></p>
 <noscript><p>翻頁功能需要 JavaScript。請啟用 JavaScript 後重新整理頁面。</p></noscript>
