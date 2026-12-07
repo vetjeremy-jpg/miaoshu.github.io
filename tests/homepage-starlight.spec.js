@@ -44,6 +44,9 @@ for(const width of [390,1280]){
   await expect(page.getByRole('heading',{name:'關於喵叔'})).toBeVisible();
   await expect(page.locator('.hero>.moon')).toHaveCSS('width',width<701?'170px':'240px');
   await expect(page.locator('.about-stardust')).toHaveCSS('pointer-events','none');
+  await expect(page.locator('.hero>.moon')).toHaveCSS('opacity','0.97');
+  await expect(page.locator('#about-crescent-gold stop').first()).toHaveAttribute('stop-color','#e4edfa');
+  expect(await page.locator('.about-galaxy').evaluate(e=>getComputedStyle(e,'::before').backgroundImage)).toContain('milky-way-bardon-mobile.webp');
   await expect(page.getByRole('link',{name:'Zdeněk Bardon (bardon.cz)/ESO'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
  });
