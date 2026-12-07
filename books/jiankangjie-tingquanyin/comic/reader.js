@@ -252,6 +252,7 @@ document.addEventListener('keydown',event=>{
  if(!pages.length||zoom.open||event.defaultPrevented||event.altKey||event.ctrlKey||
     event.metaKey||event.shiftKey||event.target.closest?.('select,input,textarea,[contenteditable]')||
     (event.target.closest?.('button')&&!event.target.closest('.page-button,#prev,#next')))return;
+ const focusedPage=event.target.closest?.('.page-button');
  if(event.key==='Home'||event.key==='End'){
   event.preventDefault();
   go(event.key==='Home'?0:pages.length-1);
@@ -259,6 +260,7 @@ document.addEventListener('keydown',event=>{
   event.preventDefault();
   turn(event.key==='ArrowLeft'?-1:1);
  }
+ if(focusedPage&&!focusedPage.isConnected)book.querySelector('.page-button')?.focus({preventScroll:true});
 });
 let loadingCatalog=false;
 function loadCatalog(){

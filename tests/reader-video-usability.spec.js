@@ -323,6 +323,7 @@ test('mobile comic controls never cover the image when the toolbar wraps',async(
 
 test('comic Home and End jump to reading boundaries without hijacking chapter selection',async({page})=>{
  await page.setViewportSize({width:1000,height:800});
+ await page.route('https://lh3.googleusercontent.com/**',route=>route.fulfill({contentType:'image/gif',body:Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')}));
  await page.goto('books/jiankangjie-tingquanyin/comic/#page-4');
  const chapters=page.locator('#chapters');
  await expect(chapters).toHaveValue('3');
@@ -332,6 +333,13 @@ test('comic Home and End jump to reading boundaries without hijacking chapter se
  await page.keyboard.press('Home');
  await expect(page).toHaveURL(/#page-1$/);
  await expect(page.locator('#prev')).toBeDisabled();
+ const image=page.locator('.page-button').first();
+ await image.press('ArrowRight');
+ await expect(page).toHaveURL(/#page-3$/);
+ await expect(image).toBeFocused();
+ await page.keyboard.press('Enter');
+ await expect(page.locator('#zoom')).toBeVisible();
+ await page.keyboard.press('Escape');
  await chapters.selectOption('4');
  const keyConsumed=await chapters.evaluate(select=>!select.dispatchEvent(
    new KeyboardEvent('keydown',{key:'End',bubbles:true,cancelable:true})
