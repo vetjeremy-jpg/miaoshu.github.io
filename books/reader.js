@@ -148,6 +148,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
     if(current)rememberChapter(current.id);
    });
   }
+  addEventListener('scroll',onScroll,{passive:true});
  if(location.hash.startsWith('#chapter-'))show(location.hash.slice(1));
  const root=document.documentElement;
  let size=Math.max(16,Math.min(24,Number(get('font-size'))||18));
