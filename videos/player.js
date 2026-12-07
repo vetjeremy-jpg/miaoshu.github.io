@@ -251,7 +251,7 @@ function currentPosition(){
 function adjustVolume(delta){
   if(pause.disabled) return;
   const muted=player.isMuted();
-  const current=Number(player.getVolume());
+  const current=showQuality?Number(player.getVolume()):preferredVolume;
   preferredVolume=Math.max(0,Math.min(100,(Number.isFinite(current)?current:preferredVolume)+delta));
   player.setVolume(preferredVolume);
   if(muted) player.mute();

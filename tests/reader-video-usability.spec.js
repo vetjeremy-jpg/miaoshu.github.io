@@ -35,6 +35,8 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
      getCurrentTime(){return Number(this.frame.dataset.seekPosition??42);}
      getDuration(){return 120;}
      isMuted(){return this.muted;}
+     getVolume(){return 100;}
+     setVolume(value){this.frame.dataset.volume=String(value);}
      mute(){this.muted=true;}
      unMute(){this.muted=false;}
      seekTo(position){this.frame.dataset.seekPosition=String(position);}
@@ -70,7 +72,7 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
    window.videoTestPlayer.events.onAutoplayBlocked();
  });
  await expect(page.locator('#player > [role=status]')).toContainText('已阻擋自動播放');
- await page.getByRole('button',{name:'播放影片',exact:true}).click();
+ await controls.getByRole('button',{name:'影片播放／暫停',exact:true}).filter({hasText:/^播放影片$/}).click();
  await expect(page.locator('#player > [role=status]')).toBeEmpty();
  await page.evaluate(()=>window.videoTestPlayer.events.onError());
  await expect(page.locator('#player > [role=status]')).toContainText('暫時無法播放');
@@ -92,13 +94,18 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  const speed=page.getByRole('combobox',{name:'播放速度'});
  await speed.selectOption('1.5');
  await expect(frame).toHaveAttribute('data-playback-rate','1.5');
- const enableSound=page.getByRole('button',{name:'開啟聲音',exact:true});
- const mute=page.getByRole('button',{name:'靜音',exact:true});
+ const volumeDown=page.getByRole('button',{name:'降低音量 10%'});
+ await volumeDown.click();
+ await volumeDown.click();
+ await expect(frame).toHaveAttribute('data-volume','80');
+ await expect(controls.getByRole('button',{name:'影片聲音',exact:true}).filter({hasText:/^開啟聲音$/})).toBeEnabled();
+ const enableSound=controls.getByRole('button',{name:'影片聲音',exact:true}).filter({hasText:/^開啟聲音$/});
+ const mute=controls.getByRole('button',{name:'影片聲音',exact:true}).filter({hasText:/^靜音$/});
  await page.locator('#screen').press('m');
  await expect(mute).toBeEnabled();
  await page.locator('#screen').press('m');
  await expect(enableSound).toBeEnabled();
- const pause=page.getByRole('button',{name:'暫停影片',exact:true});
+ const pause=controls.getByRole('button',{name:'影片播放／暫停',exact:true}).filter({hasText:/^暫停影片$/});
  await pause.click();
  await expect(frame).toHaveCount(1);
  await expect(page.locator('.video-controls')).toBeHidden();
@@ -113,13 +120,13 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(frame).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+firstId+'?autoplay=1&playsinline=1&controls=1&loop=1&playlist='+firstId+'&mute=1'+apiParams);
  await expect(frame).toHaveCSS('pointer-events','auto');
  await expect(frame).toHaveAttribute('data-seek-position','42');
- await expect(page.getByRole('button',{name:'全螢幕播放'})).toBeHidden();
+ await expect(controls.getByRole('button',{name:'全螢幕模式',exact:true})).toBeHidden();
  await page.getByRole('button',{name:'隱藏畫質選擇'}).click();
  await expect(frame).toHaveAttribute('src',/controls=0/);
  await expect(frame).toHaveAttribute('data-seek-position','42');
  await expect(frame).toHaveCSS('pointer-events','none');
  const screen=page.locator('#screen');
- const fullscreen=page.getByRole('button',{name:'全螢幕播放'});
+ const fullscreen=controls.getByRole('button',{name:'全螢幕模式',exact:true});
  await screen.press('f');
  await expect(page.locator('#screen:fullscreen')).toHaveCount(1);
  const fullscreenProgress=screen.locator('.video-progress');
