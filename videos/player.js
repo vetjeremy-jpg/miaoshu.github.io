@@ -130,6 +130,13 @@ function syncProgress(){
   progress.disabled=false;
   showProgressTime();
 }
+function updateProgressPolling(){
+  clearInterval(progressTimer);
+  if(document.hidden||pause.disabled) return;
+  syncProgress();
+  progressTimer=setInterval(syncProgress,500);
+}
+document.addEventListener('visibilitychange',updateProgressPolling);
 progress.addEventListener('input',showProgressTime);
 progress.addEventListener('change',()=>{
   if(!pause.disabled&&pendingPaused===null) player.seekTo(Number(progress.value),true);
@@ -356,8 +363,7 @@ async function connectPause(frame,request,position){
           updateAudio(isMuted());
           updatePause(target.getPlayerState());
           refreshSpeed(target);
-          syncProgress();
-          progressTimer=setInterval(syncProgress,500);
+          updateProgressPolling();
         },
         onPlaybackRateChange({data}){
           if(request===serial&&!playbackFailed) speed.value=String(data);
