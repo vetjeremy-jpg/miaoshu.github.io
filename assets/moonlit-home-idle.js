@@ -4,9 +4,14 @@ if(window.__moonlitHomeIdleLoaded)return;window.__moonlitHomeIdleLoaded=true;
 const requestLikes=async(url,options={})=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),4000);try{const response=await fetch(url,{...options,signal:controller.signal});const data=await response.json();if(!response.ok)throw Error(data.message||'按讚暫時無法使用。');return data}catch(error){if(error.name==='AbortError')throw Error('連線逾時，請稍後再試。');throw error}finally{clearTimeout(timer)}};
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const feedback=(id,text)=>{const el=document.getElementById(id);if(el)el.textContent=text};
-const progress=document.getElementById('progress');if(progress){progress.style.width='100%';progress.style.transformOrigin='left center';progress.style.transform='scaleX(0)'}let frame=0;
-const update=()=>{frame=0;const d=document.documentElement,h=d.scrollHeight-d.clientHeight;if(progress)progress.style.transform='scaleX('+(h?Math.max(0,Math.min(1,scrollY/h)):0)+')};
-addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(update)},{passive:true});update();
+const progress=document.getElementById('progress');if(progress){progress.style.width='100%';progress.style.transformOrigin='left center';progress.style.transform='scaleX(0)'}
+let frame=0,scrollRange=0,rangeObserver=null;
+const measureScrollRange=()=>{const d=document.documentElement;scrollRange=Math.max(0,d.scrollHeight-d.clientHeight)};
+const update=()=>{frame=0;if(!rangeObserver)measureScrollRange();const ratio=scrollRange?Math.max(0,Math.min(1,scrollY/scrollRange)):0;if(progress)progress.style.transform='scaleX('+ratio+')'};
+const scheduleUpdate=()=>{if(!frame)frame=requestAnimationFrame(update)};
+if('ResizeObserver'in window){rangeObserver=new ResizeObserver(()=>{measureScrollRange();scheduleUpdate()});rangeObserver.observe(document.documentElement);rangeObserver.observe(document.body)}
+addEventListener('resize',()=>{measureScrollRange();scheduleUpdate()},{passive:true});
+addEventListener('scroll',scheduleUpdate,{passive:true});measureScrollRange();update();
 document.getElementById('share-site')?.addEventListener('click',async()=>{
  feedback('share-feedback','正在開啟分享…');const url=location.origin+location.pathname;
  try{if(navigator.share){await navigator.share({title:'喵叔 Moonlit Stories',url});feedback('share-feedback','分享視窗已關閉。')}else if(navigator.clipboard){await navigator.clipboard.writeText(url);feedback('share-feedback','網站連結已複製。')}else feedback('share-feedback','請從網址列複製連結。')}
