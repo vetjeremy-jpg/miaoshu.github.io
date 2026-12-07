@@ -1,0 +1,22 @@
+/* Journal-only navigation, shared by the timeline and all notes. */
+.journal-actions a,.journey-detail-actions :is(a,button),.moonlit-timeline a,
+.journal-return a,.topnav a{
+ display:inline-flex;align-items:center;min-block-size:44px;box-sizing:border-box;
+ touch-action:manipulation;
+}
+.moonlit-timeline a,.topnav a{padding-inline:8px}
+.moonlit-timeline a:focus-visible,.journey-filter button:focus-visible,
+.journey-detail-actions :is(a,button):focus-visible,.journey-node:focus-visible,
+.journal-return a:focus-visible,.topnav a:focus-visible{
+ outline:2px solid #e4d2af;outline-offset:3px;
+}
+#journey-map-title,#journal-title,#note-start{scroll-margin-block-start:6rem}
+.journal-return{
+ display:flex;flex-wrap:wrap;gap:10px;margin-block:2rem 0;padding-block-start:1rem;
+ border-block-start:1px solid rgba(228,210,175,.24);
+}
+.journal-return a{padding-inline:14px;border-radius:999px;border:1px solid rgba(228,210,175,.4);color:#e4d2af;text-decoration:none}
+.journal-return a:hover{background:rgba(228,210,175,.1)}
+@media(max-width:650px){
+ .journey-filter{overflow:visible;flex-wrap:wrap;margin-inline:0;padding-inline:0}
+}
