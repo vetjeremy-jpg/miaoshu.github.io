@@ -25,6 +25,7 @@ const fullscreen=controlButton('全螢幕播放'),quality=controlButton('開啟�
 const stop=controlButton('■ 停止播放'),retry=controlButton('重新載入影片');
 const exitFullscreen=controlButton('退出全螢幕');
 exitFullscreen.classList.add('video-fullscreen-exit');
+fullscreen.setAttribute('aria-pressed','false');
 for(const button of [fullscreen,exitFullscreen]) {
   button.setAttribute('aria-keyshortcuts','F');
   button.title='快捷鍵 F';
@@ -146,6 +147,11 @@ function showExitButton(){
 }
 screen.addEventListener('pointermove',showExitButton);
 screen.addEventListener('pointerdown',showExitButton);
+function syncFullscreenState(){
+  const active=document.fullscreenElement===screen||screen.classList.contains('video-fullscreen-fallback');
+  fullscreen.setAttribute('aria-pressed',String(active));
+  fullscreen.title=(active?'已進入全螢幕':'全螢幕播放')+'（快捷鍵 F）';
+}
 function syncFullscreenProgress(){
   const fullscreenActive=document.fullscreenElement===screen||screen.classList.contains('video-fullscreen-fallback');
   const parent=fullscreenActive?screen:controls;
@@ -156,6 +162,7 @@ function syncFullscreenProgress(){
 }
 document.addEventListener('fullscreenchange',()=>{
   hideExitButton();
+  syncFullscreenState();
   syncFullscreenProgress();
 });
 fullscreen.onclick=async()=>{
@@ -167,12 +174,14 @@ fullscreen.onclick=async()=>{
     } catch {}
   }
   screen.classList.add('video-fullscreen-fallback');
+  syncFullscreenState();
   syncFullscreenProgress();
   screen.focus({preventScroll:true});
 };
 exitFullscreen.onclick=async()=>{
   if(document.fullscreenElement===screen) await document.exitFullscreen();
   screen.classList.remove('video-fullscreen-fallback');
+  syncFullscreenState();
   syncFullscreenProgress();
   hideExitButton();
   fullscreen.focus();
@@ -210,6 +219,8 @@ function currentPosition(){
 function updateAudio(muted){
   audio.textContent=muted?'開啟聲音':'靜音';
   fullscreenAudio.textContent=audio.textContent;
+  audio.setAttribute('aria-pressed',String(muted));
+  fullscreenAudio.setAttribute('aria-pressed',String(muted));
 }
 audio.onclick=fullscreenAudio.onclick=()=>{
   if(audio.disabled) return;
@@ -255,6 +266,7 @@ function setPaused(paused,label){
 function updatePause(state){
   const label=state===1||state===3?'暫停影片':state===2?'繼續播放影片':'播放影片';
   pause.textContent=state===2?'繼續播放':label;
+  pause.setAttribute('aria-pressed',String(state===2));
   setPaused(state===2,pause.disabled?undefined:state===2?label:label+'（影片畫面）');
   if(state===2) hideExitButton();
 }
