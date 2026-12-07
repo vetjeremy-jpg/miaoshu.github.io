@@ -200,6 +200,10 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(frame).toHaveAttribute('data-seek-position','43');
  await page.getByRole('button',{name:'重新載入影片',exact:true}).click();
  await expect(frame).toHaveAttribute('data-seek-position','43');
+ const currentFrame=await frame.elementHandle();
+ await pick.click();
+ expect(await currentFrame.evaluate(element=>element===document.querySelector('#screen iframe'))).toBe(true);
+ await expect(frame).toHaveAttribute('data-seek-position','43');
  await expect(mute).toBeEnabled();await page.getByRole('button',{name:'■ 停止播放',exact:true}).click();await expect(page.locator('#screen iframe')).toHaveCount(0);
  await page.reload();await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',id);await expect(page.locator('#screen iframe')).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&controls=0&loop=1&playlist='+id+'&mute=1'+apiParams);await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));await expect(page.locator('#screen iframe')).toHaveCount(0);
  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));await expect(page.locator('#screen iframe')).toHaveAttribute('src',new RegExp(id));
