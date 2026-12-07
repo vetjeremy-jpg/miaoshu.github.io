@@ -10,12 +10,12 @@
 <link rel="stylesheet" href="../../jiankangjie-tingquanyin/comic/reader.css?v=20261205-playback1"><script src="../../jiankangjie-tingquanyin/comic/reader.js?v=20261205-comic-input" defer></script>
 </head>
 <body class="landscape-comic" data-comic-key="moonlit-xia-ke-xing-comic-v1" data-comic-pages="16">
-<header class="top reader-exits" aria-label="離開漫畫閱讀"><a href="../../../">← 回首頁</a><a href="../../../comics/index.html">回漫畫書架 →</a></header>
-<div id="immersive-bar" class="immersive-bar" hidden><span id="immersive-title" aria-live="polite">俠客行</span><button id="immersive-zoom" type="button">放大</button><button id="collapse" type="button">退出全螢幕 ✕</button></div>
+<header class="top reader-exits" aria-label="離開漫畫閱讀"><a href="../../../">← 回首頁</a><button id="copy-page" type="button" disabled aria-live="polite">複製本頁連結</button><a href="../../../comics/index.html">回漫畫書架 →</a></header>
+<div id="immersive-bar" class="immersive-bar" hidden><select id="immersive-chapters" aria-label="全螢幕章節目錄" disabled><option>載入目錄中…</option></select><button id="immersive-zoom" type="button">放大</button><button id="collapse" type="button">退出全螢幕 ✕</button></div>
 <main>
 <div class="intro"><p class="eyebrow">MOONLIT COMIC COLLECTION · 橫幅漫畫</p><h1>俠客行</h1><p>作者：喵叔 · 原著　／　第一回至第十六回</p></div>
 <div class="reading-tools"><label for="chapters">章節目錄</label><select id="chapters" disabled><option>載入目錄中…</option></select><button id="expand" type="button" disabled aria-pressed="false">全螢幕閱讀 ⛶</button><button id="first" type="button">從第一回開始</button></div>
-<p class="hint">向左滑看下一頁，向右滑看上一頁；點擊漫畫可放大細讀，手機也可橫拿滿版閱讀。</p>
+<p class="hint">向左滑看下一回，向右滑看上一回；點擊漫畫可放大細讀。也可用方向鍵翻頁；全螢幕時可用章節選單跳轉。</p>
 <div id="book" class="book" aria-label="漫畫閱讀區" aria-busy="true"><p class="loading">正在展開漫畫書…</p></div>
 <p id="status" class="status" role="status" aria-live="polite">正在載入章節目錄…</p>
 <div class="controls" aria-label="翻頁操作"><button id="prev" type="button" disabled>← 上一頁</button><span id="counter">— / 16</span><button id="next" type="button" disabled>下一頁 →</button></div>
