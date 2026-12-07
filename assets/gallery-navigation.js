@@ -24,10 +24,13 @@
     const captionId = viewer.classList.contains('gallery-photo-viewer') ? 'cloud-photo-story' : 'gallery-photo-story';
     story.id ||= captionId;
     hint.id = captionId + '-hint';
-    captionToggle.setAttribute('aria-controls', story.id + ' ' + hint.id);
+    captionToggle.setAttribute('aria-controls', story.id);
     const applyCaption = (expanded, length) => {
       story.hidden = !expanded;
-      hint.hidden = !expanded || length < 2;
+      hint.textContent = length < 2
+        ? '按 F 進入全螢幕；按 Esc 或輕點畫面上緣返回，手機也可向下滑動。'
+        : '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · Home／End 跳到首張或末張 · 全螢幕按 Esc 返回，手機可向下滑或輕點上緣';
+      hint.hidden = false;
       captionToggle.setAttribute('aria-expanded', String(expanded));
       captionToggle.textContent = expanded ? '隱藏說明' : '顯示說明';
     };
