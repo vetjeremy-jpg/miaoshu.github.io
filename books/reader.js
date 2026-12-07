@@ -153,6 +153,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
     if(current)rememberChapter(current.id);
    });
   }
+ addEventListener('scroll',onScroll,{passive:true});
  if(location.hash.startsWith('#chapter-'))show(location.hash.slice(1));
  const root=document.documentElement;
  let size=Math.max(16,Math.min(24,Number(get('font-size'))||18));
@@ -335,8 +336,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
   if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.isComposing||event.keyCode===229||target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target?.tagName||'')||target?.closest?.('a,[role="button"],[contenteditable="true"]'))return;
   const key=event.key.toLowerCase();
   if(key==='p'||key==='n'){
-   let current=chapterView?visibleChapter:null;
-   if(!current)for(const chapter of chapters){if(chapter.hidden)continue;if(chapter.getBoundingClientRect().top<innerHeight*.55)current=chapter;else break}
+   const current=chapterAtReadingLine();
    const link=[...(current?.querySelectorAll('.chapter-nav a[href^="#chapter-"]')||[])].find(anchor=>key==='p'?anchor.textContent.includes('上一章'):anchor.textContent.includes('下一章'));
    if(link){event.preventDefault();link.click()}
    return;

@@ -37,6 +37,12 @@ const readerScrollOwners=(readerRuntime.match(/addEventListener\(["']scroll["']/
 if(readerScrollOwners!==1)errors.push(`books/reader.js must keep one canonical scroll listener; found ${readerScrollOwners}`);
 if(readerRuntime.includes('moonlit-v2.css'))errors.push('books/reader.js must not dynamically reload retired moonlit-v2.css');
 try{await access(join(root,'assets','moonlit-refinement.js'));errors.push('retired assets/moonlit-refinement.js 不應回到 runtime；首頁與 Reader 已有各自 owner')}catch{}
+// Allow legacy document versions only while the service worker explicitly
+// redirects their cache keys to the exact runtime published by the homepage.
+const aliasList=serviceWorker.match(/const sharedRuntimeAliases=\[([^\]]*)\]/)?.[1]||'';
+const aliases=serviceWorker.includes("sharedRuntimeAliases.includes(url.searchParams.get('v'))")
+ && serviceWorker.includes(`current.searchParams.set('v','${expected}')`)
+ ? [...aliasList.matchAll(/'([^']+)'/g)].map(match=>match[1]) : [];
 async function walk(dir){
  for(const entry of await readdir(dir,{withFileTypes:true})){
   if(entry.name.startsWith('.git'))continue;
@@ -46,8 +52,8 @@ async function walk(dir){
    const html=await readFile(full,'utf8');
    const refs=[...html.matchAll(/moonlit-v2\.js\?v=([^"'\s<]+)/g)].map(m=>m[1]);
    const rel=relative(root,full).replaceAll('\\','/');
-   const allowed=new Set([expected,...(rel==='gallery/index.html'?['20261106-album-focus']:[])]);
-   for(const ref of refs)if(!allowed.has(ref))errors.push(`${rel} 使用 ${ref}，應為 ${expected}${rel==='gallery/index.html'?' 或攝影館專用 20261106-album-focus':''}`);
+   const allowed=new Set([expected,...aliases]);
+   for(const ref of refs)if(!allowed.has(ref))errors.push(`${rel} 使用 ${ref}，應為 ${expected}${aliases.length?' 或受支援的相容版本':''}`);
   }
  }
 }
