@@ -167,6 +167,11 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await exitFullscreen.click();
  await expect(page.locator('#screen:fullscreen')).toHaveCount(0);
  await expect(controls.locator('.video-progress')).toBeVisible();
+ await expect(fullscreen).toBeFocused();
+ await fullscreen.click();
+ await expect(page.locator('#screen:fullscreen')).toHaveCount(1);
+ await page.evaluate(()=>document.exitFullscreen());
+ await expect(fullscreen).toBeFocused();
  await page.evaluate(()=>Object.defineProperty(document,'fullscreenEnabled',{value:false}));
  await fullscreen.click();
  await expect(screen).toHaveClass(/video-fullscreen-fallback/);

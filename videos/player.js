@@ -160,10 +160,18 @@ function syncFullscreenProgress(){
     else controls.prepend(progressRow);
   }
 }
+let nativeVideoFullscreen=false;
 document.addEventListener('fullscreenchange',()=>{
+  const wasNative=nativeVideoFullscreen;
+  nativeVideoFullscreen=document.fullscreenElement===screen;
+  const focused=document.activeElement;
   hideExitButton();
   syncFullscreenState();
   syncFullscreenProgress();
+  if(wasNative&&!nativeVideoFullscreen&&(focused===document.body||screen.contains(focused))){
+    const target=screen.classList.contains('video-paused')?screen:fullscreen;
+    target.focus({preventScroll:true});
+  }
 });
 fullscreen.onclick=async()=>{
   if(document.fullscreenEnabled && screen.requestFullscreen){
@@ -179,12 +187,15 @@ fullscreen.onclick=async()=>{
   screen.focus({preventScroll:true});
 };
 exitFullscreen.onclick=async()=>{
-  if(document.fullscreenElement===screen) await document.exitFullscreen();
+  if(document.fullscreenElement===screen){
+    await document.exitFullscreen();
+    return;
+  }
   screen.classList.remove('video-fullscreen-fallback');
   syncFullscreenState();
   syncFullscreenProgress();
   hideExitButton();
-  fullscreen.focus();
+  (screen.classList.contains('video-paused')?screen:fullscreen).focus({preventScroll:true});
 };
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape' && screen.classList.contains('video-fullscreen-fallback')) exitFullscreen.click();
