@@ -117,6 +117,7 @@
     let playing = false;
     let timer;
     let touch;
+    let touchGestureActive = false;
     const retry = viewer.querySelector('.photo-viewer-retry, .photo-viewer-reload');
     const clearPlaybackTimer = () => {
       clearTimeout(timer);
@@ -217,21 +218,61 @@
       stop();
       if (isImmersive()) leaveImmersive();
       touch = null;
+      touchGestureActive = false;
     });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) clearPlaybackTimer();
       else schedule();
     });
     stage.addEventListener('touchstart', event => {
-      touch = event.touches.length === 1 && !event.target.closest('button')
-        ? event.touches[0] : null;
+      if (event.touches.length !== 1) {
+        touch = null;
+        touchGestureActive = true;
+        clearPlaybackTimer();
+        return;
+      }
+      if (event.target.closest('button')) {
+        touch = null;
+        return;
+      }
+      touch = event.touches[0];
+      touchGestureActive = true;
+      clearPlaybackTimer();
     }, {passive: true});
-    stage.addEventListener('touchcancel', () => { touch = null; }, {passive: true});
-    stage.addEventListener('touchend', event => {
-      const start = touch;
+    stage.addEventListener('touchmove', event => {
+      if (event.touches.length !== 1) {
+        touch = null;
+        touchGestureActive = true;
+        clearPlaybackTimer();
+      }
+    }, {passive: true});
+    viewer.addEventListener('touchcancel', event => {
       touch = null;
-      if (!start || event.touches.length) return;
-      const point = event.changedTouches[0];
+      if (event.touches.length) {
+        touchGestureActive = true;
+        clearPlaybackTimer();
+        return;
+      }
+      if (touchGestureActive) {
+        touchGestureActive = false;
+        schedule();
+      }
+    }, {passive: true});
+    viewer.addEventListener('touchend', event => {
+      if (event.touches.length) return;
+      const start = touch;
+      const resumeAfterGesture = touchGestureActive;
+      touch = null;
+      touchGestureActive = false;
+      if (!start) {
+        if (resumeAfterGesture) schedule();
+        return;
+      }
+      const point = Array.from(event.changedTouches).find(item => item.identifier === start.identifier);
+      if (!point) {
+        if (resumeAfterGesture) schedule();
+        return;
+      }
       const dx = point.clientX - start.clientX;
       const dy = point.clientY - start.clientY;
       const tapsTopEdge = start.clientY - stage.getBoundingClientRect().top <= 48 &&
@@ -240,9 +281,13 @@
       if (isImmersive() && (tapsTopEdge || swipesDown)) {
         if (event.cancelable) event.preventDefault();
         leaveImmersive();
+        if (resumeAfterGesture) schedule();
         return;
       }
-      if (play.hidden || Math.abs(dx) < 45 || Math.abs(dx) <= 1.5 * Math.abs(dy)) return;
+      if (play.hidden || Math.abs(dx) < 45 || Math.abs(dx) <= 1.5 * Math.abs(dy)) {
+        if (resumeAfterGesture) schedule();
+        return;
+      }
       if (event.cancelable) event.preventDefault();
       step(dx < 0 ? 1 : -1);
     }, {passive: false});

@@ -20,6 +20,9 @@ for (const {hash, first, second, third, last} of [
     await expect(count).toHaveText(first);
     await expect(play).toBeFocused();
     await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect(play).toHaveText('暫停');
+    await page.keyboard.press('Space');
+    await expect(play).toHaveText('播放');
     await page.keyboard.press('Space');
     await expect(play).toHaveText('暫停');
     const captionToggle = viewer.locator('.photo-viewer-caption-toggle');
@@ -123,9 +126,10 @@ test('full-screen photo view hides controls and restores them without closing th
   await expect(image).toBeVisible();
   await image.click({position: {x: 100, y: 20}});
   await expect(fullscreen).toBeHidden();
+  await expect(viewer.locator('.photo-viewer-play')).toHaveText('播放');
+  await image.click({position: {x: 100, y: 20}});
   await expect(viewer.locator('.photo-viewer-play')).toHaveText('暫停');
   await image.click({position: {x: 100, y: 20}});
-  await expect(viewer.locator('.photo-viewer-play')).toHaveText('播放');
   await page.keyboard.press('End');
   await expect(viewer.locator('.photo-viewer-count')).toHaveText('3 ／ 3');
   await page.keyboard.press('Home');
@@ -206,6 +210,7 @@ test('a slow built-in photo offers retry while preserving its preview and positi
   const retry = viewer.getByRole('button', {name: '重試照片'});
   await expect(image).toBeVisible();
   await expect.poll(() => typeof finish).toBe('function');
+  await viewer.getByRole('button', {name: '暫停照片播放'}).click();
   await page.clock.fastForward(8100);
   await expect(retry).toBeVisible();
   await expect(image).toBeVisible();
@@ -215,4 +220,28 @@ test('a slow built-in photo offers retry while preserving its preview and positi
   await expect(image).toHaveAttribute('src', /04_36_27\.png$/);
   await expect(retry).toBeHidden();
   await expect(image).toBeVisible();
+});
+
+test('gallery ignores a swipe that becomes a multi-touch gesture', async ({page}) => {
+  await page.goto('gallery/#earlier-work', {waitUntil: 'domcontentloaded'});
+  await page.getByRole('button', {name: '從第一張開始'}).click();
+  const viewer = page.locator('dialog[open]');
+  await viewer.getByRole('button', {name: '暫停照片播放'}).click();
+  const stage = viewer.locator('.photo-viewer-stage');
+  const count = viewer.locator('.photo-viewer-count');
+  await stage.evaluate(element => {
+    const finger = (identifier, clientX) => new Touch({identifier, clientX, clientY: 100, target: element});
+    const send = (type, touches, changedTouches = []) =>
+      element.dispatchEvent(new TouchEvent(type, {touches, changedTouches, bubbles: true}));
+    send('touchstart', [finger(1, 200)]);
+    send('touchmove', [finger(1, 190), finger(2, 185)]);
+    send('touchend', [], [finger(1, 90)]);
+  });
+  await expect(count).toHaveText('1 ／ 3');
+  await stage.evaluate(element => {
+    const finger = clientX => new Touch({identifier: 1, clientX, clientY: 100, target: element});
+    element.dispatchEvent(new TouchEvent('touchstart', {touches: [finger(200)], bubbles: true}));
+    element.dispatchEvent(new TouchEvent('touchend', {changedTouches: [finger(90)], bubbles: true}));
+  });
+  await expect(count).toHaveText('2 ／ 3');
 });
