@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v83';
+const CACHE='moonlit-shell-v84';
 const PAGES='moonlit-pages-v4';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
@@ -103,9 +103,9 @@ self.addEventListener('fetch',event=>{
  }
 
  // Upgrade older novel documents without discarding their offline fallback.
- if(url.pathname===SCOPE+'books/reader.js'&&['20261018-response2','20260930-reading-mode','20261101-responsive1','20261101-sharing1','20261101-search2','20261106-bookshelf','20261205-controls-a11y2'].includes(url.searchParams.get('v'))){
+ if(url.pathname===SCOPE+'books/reader.js'&&['20261018-response2','20260930-reading-mode','20261101-responsive1','20261101-sharing1','20261101-search2','20261106-bookshelf','20261205-controls-a11y2','20261207-reader-scroll-response1'].includes(url.searchParams.get('v'))){
   const previous=new URL(url.href);previous.searchParams.set('v','20261106-chapter-jump');
-  const current=new URL(url.href);current.searchParams.set('v','20261207-reader-scroll-response1');
+  const current=new URL(url.href);current.searchParams.set('v','20261207-reader-startup-fix1');
   event.respondWith(caches.open(RUNTIME).then(async cache=>{
    const hit=await cache.match(current.href);if(hit)return hit;
    try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('reader unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await cache.match(previous.href)||await cache.match(req)||Response.error()}

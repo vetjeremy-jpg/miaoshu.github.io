@@ -111,9 +111,6 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
    percent.setAttribute('role','progressbar');percent.setAttribute('aria-label','閱讀進度');percent.setAttribute('aria-valuemin','0');percent.setAttribute('aria-valuemax','100');percent.setAttribute('aria-valuenow',String(value));percent.setAttribute('aria-valuetext','閱讀進度 '+value+'%');
   }
   function syncQuickReaderControls(){syncQuickFocus();syncFontControls();syncAccessibleProgress();}
-  const quickDockObserver=new MutationObserver(()=>{if(!document.querySelector('.moonlit-reader-dock'))return;syncQuickReaderControls();quickDockObserver.disconnect()});
-  quickDockObserver.observe(document.body,{childList:true,subtree:true});
-  syncQuickReaderControls();
   let queued=false,last='',lastConsumerAt=0,consumerTimer=0,pendingRatio=0;
   function rememberChapter(id){
    if(id===last)return;
@@ -170,6 +167,16 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  function applySize(){root.style.setProperty('--reader-size',size+'px');set('font-size',String(size));syncFontControls()}
  applySize();
  new MutationObserver(syncFontControls).observe(root,{attributes:true,attributeFilter:['style']});
+ // Synchronize the dock only after the font state and reading progress are ready.
+ if(document.querySelector('.moonlit-reader-dock'))syncQuickReaderControls();
+ else{
+  const quickDockObserver=new MutationObserver(()=>{
+   if(!document.querySelector('.moonlit-reader-dock'))return;
+   quickDockObserver.disconnect();
+   syncQuickReaderControls();
+  });
+  quickDockObserver.observe(document.body,{childList:true,subtree:true});
+ }
  document.getElementById('font-smaller')?.addEventListener('click',()=>{syncSize();size=Math.max(16,size-1);applySize()});
  document.getElementById('font-larger')?.addEventListener('click',()=>{syncSize();size=Math.min(24,size+1);applySize()});
  document.getElementById('font-reset')?.addEventListener('click',()=>{size=18;applySize()});

@@ -51,3 +51,19 @@ test('chapter search supports Enter and Escape without interrupting IME composit
  await expect(page).toHaveURL(/#chapter-13$/);
  await expect(page.locator('#chapter-13 h2')).toBeFocused();
 });
+
+for(const width of [390,1280]){
+ test(`novel reader starts without errors and opens a chapter at ${width}px`,async({page})=>{
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.setViewportSize({width,height:844});
+  await page.route('https://**/*',route=>new URL(route.request().url()).origin===new URL(test.info().project.use.baseURL).origin?route.continue():route.abort());
+  await page.goto('books/',{waitUntil:'domcontentloaded'});
+  await page.locator('a[href*="meiyue-shiwu"]').first().click();
+  await page.locator('#toc .toc a[href="#chapter-2"]').click();
+  await expect(page).toHaveURL(/#chapter-2$/);
+  await expect(page.locator('#chapter-2 h2')).toBeFocused();
+  await expect(page.locator('.moonlit-reader-dock .reading-percent')).toHaveAttribute('role','progressbar');
+  expect(errors).toEqual([]);
+ });
+}
