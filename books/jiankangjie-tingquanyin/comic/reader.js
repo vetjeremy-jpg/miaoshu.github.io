@@ -248,7 +248,8 @@ bindTouchTurn($('zoom-scroll'),direction=>showZoomPage(zoomIndex+direction),
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&immersive&&!zoom.open){collapse();return}
  if(!pages.length||zoom.open||event.defaultPrevented||event.altKey||event.ctrlKey||
-    event.metaKey||event.shiftKey||event.target.closest?.('select,input,textarea,button,[contenteditable]'))return;
+    event.metaKey||event.shiftKey||event.target.closest?.('select,input,textarea,[contenteditable]')||
+    (event.target.closest?.('button')&&!event.target.closest('.page-button,#prev,#next')))return;
  if(event.key==='Home'||event.key==='End'){
   event.preventDefault();
   go(event.key==='Home'?0:pages.length-1);
