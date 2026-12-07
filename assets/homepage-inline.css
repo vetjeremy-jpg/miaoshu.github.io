@@ -210,7 +210,7 @@ body:not([data-book-id])>header.hero .hero-starlight{
   radial-gradient(circle at 71% 8%,#95abd225 .31px,transparent 1.15px),
   radial-gradient(circle at 90% 63%,#9db9d628 .34px,transparent 1.15px),
   radial-gradient(circle at 94% 79%,#acbdd835 .36px,transparent 1.2px),
-  linear-gradient(160deg,#040b16,#071320 62%,#071420);
+  linear-gradient(160deg,#070911,#0a1019 62%,#0c1521);
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band{
  position:absolute;left:-18%;top:calc(19% - 67px);width:135%;height:56%;transform:rotate(-24deg);
@@ -221,10 +221,10 @@ body:not([data-book-id])>header.hero .hero-galaxy-band::after{
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band::before{
  background:
-  linear-gradient(90deg,#040c16a6 0%,#0818291a 29%,#09172915 68%,#050c1a84 100%),
-  url("optimized/milky-way-bardon-desktop.webp") center 69% / cover no-repeat;
+  linear-gradient(90deg,#090c1491 0%,#0b0f1712 29%,#0b0f1706 68%,#080b1484 100%),
+  url("optimized/milky-way-eso-panorama-desktop.webp") center 50% / cover no-repeat;
  mask-image:
-  linear-gradient(to bottom,transparent 27%,#000a 43%,#000 50% 53%,#000a 62%,transparent 75%);
+  linear-gradient(to bottom,transparent 24%,#0008 39%,#000 47% 55%,#000a 64%,transparent 77%);
  opacity:.83;
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band::after{
@@ -260,10 +260,10 @@ body:not([data-book-id])>header.hero .hero-sky-credit a{color:inherit;text-decor
  }
  body:not([data-book-id])>header.hero .hero-galaxy-band::before{
   background:
-   linear-gradient(90deg,#040c1688,#08182922 47%,#040c1666),
-   url("optimized/milky-way-bardon-mobile.webp") center 61% / cover no-repeat;
+   linear-gradient(90deg,#090b1460,#090d1710 50%,#090b1444),
+   url("optimized/milky-way-eso-panorama-mobile.webp") center 50% / cover no-repeat;
   mask-image:
-   linear-gradient(to bottom,transparent 27%,#000a 43%,#000 50% 53%,#000a 62%,transparent 75%);
+   linear-gradient(to bottom,transparent 24%,#0008 39%,#000 47% 55%,#000a 64%,transparent 77%);
  }
  html{scroll-behavior:auto!important}
  body:not([data-book-id])>header.hero .hero-sky-credit{inset:auto 12px 9px 18px;width:max-content;max-width:calc(100% - 30px);padding:3px 0;background:transparent;font-size:11px}
