@@ -133,14 +133,19 @@
       play.setAttribute('aria-pressed', 'false');
       count.setAttribute('aria-live', 'polite');
     };
-    const toggle = () => {
+    const toggle = (remember = true) => {
       if (play.hidden) return;
-      if (playing) { stop(); return; }
+      if (playing) {
+        stop();
+        if (remember) savePreference('playing', false);
+        return;
+      }
       playing = true;
       play.textContent = '暫停';
       play.setAttribute('aria-label', '暫停照片播放');
       play.setAttribute('aria-pressed', 'true');
       count.setAttribute('aria-live', 'off');
+      if (remember) savePreference('playing', true);
       schedule();
     };
     const step = offset => {
@@ -257,7 +262,7 @@
       speed.value = ['3','5','8'].includes(preferences.speed) ? preferences.speed : '5';
       for (const arrow of arrows) arrow.hidden = length < 2;
       (play.hidden ? viewer.querySelector('.photo-viewer-close') : play).focus({preventScroll: true});
-      if (!play.hidden) toggle();
+      if (!play.hidden && preferences.playing !== false) toggle(false);
     };
     return {reset, setIndex};
   };
