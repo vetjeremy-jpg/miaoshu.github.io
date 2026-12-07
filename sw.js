@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v85';
+const CACHE='moonlit-shell-v86';
 const PAGES='moonlit-pages-v4';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
@@ -26,7 +26,7 @@ const LAZY_ASSETS=[
  SCOPE+'assets/moonlit-gallery-content.js?v=20261002-split1',
  SCOPE+'assets/moonlit-footer.js?v=20261002-split1',
  SCOPE+'assets/moonlit-refinement-home.js?v=20261101-current1',
- SCOPE+'assets/moonlit-refinement-reader.js?v=20261205-reader-controls1',
+ SCOPE+'assets/moonlit-refinement-reader.js?v=20261207-lazy-paragraphs2',
  SCOPE+'assets/moonlit-refinement.css?v=20261004-comfort2',
  SCOPE+'assets/moonlit-refinement-reader.css?v=20261003-paper1'
 ];
@@ -113,7 +113,7 @@ self.addEventListener('fetch',event=>{
  // Upgrade older novel documents without discarding their offline fallback.
  if(url.pathname===SCOPE+'books/reader.js'&&['20261018-response2','20260930-reading-mode','20261101-responsive1','20261101-sharing1','20261101-search2','20261106-bookshelf','20261205-controls-a11y2','20261207-reader-scroll-response1'].includes(url.searchParams.get('v'))){
   const previous=new URL(url.href);previous.searchParams.set('v','20261106-chapter-jump');
-  const current=new URL(url.href);current.searchParams.set('v','20261207-reader-startup-fix1');
+  const current=new URL(url.href);current.searchParams.set('v','20261207-reader-startup-fix1','20261207-reader-scroll-resilience2');
   event.respondWith(caches.open(RUNTIME).then(async cache=>{
    const hit=await cache.match(current.href);if(hit)return hit;
    try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('reader unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await cache.match(previous.href)||await cache.match(req)||Response.error()}
