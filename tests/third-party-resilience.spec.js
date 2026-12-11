@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const ROUTES=['./','./gallery/','./videos/'];
-const THIRD_PARTY=/instagram\.com|cdninstagram\.com|fbcdn\.net|facebook\.com|youtube\.com|youtu\.be|ytimg\.com|googlevideo\.com/i;
+const THIRD_PARTY=/instagram\.com|cdninstagram\.com|fbcdn\.net|facebook\.com|youtube(?:-nocookie)?\.com|youtu\.be|ytimg\.com|googlevideo\.com|googleusercontent\.com/i;
 
 for(const route of ROUTES){
  test('third-party outage does not break '+route,async({page,baseURL})=>{
@@ -10,7 +10,7 @@ for(const route of ROUTES){
   page.on('console',msg=>{
    if(msg.type()!=='error') return;
    const value=msg.text();
-   if(THIRD_PARTY.test(value)) return;
+   if(THIRD_PARTY.test(value)||THIRD_PARTY.test(msg.location().url)) return;
    localErrors.push('console.error: '+value);
   });
   page.on('requestfailed',req=>{
