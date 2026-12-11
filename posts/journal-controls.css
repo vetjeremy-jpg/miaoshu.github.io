@@ -20,3 +20,21 @@
 @media(max-width:650px){
  .journey-filter{overflow:visible;flex-wrap:wrap;margin-inline:0;padding-inline:0}
 }
+
+.journal-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin-block:18px 0}
+.journal-shortcuts a{
+ display:inline-flex;align-items:center;min-block-size:44px;padding-inline:12px;
+ border:1px solid #e4d2af70;border-radius:5px;color:#e4d2af;
+ text-decoration:none;touch-action:manipulation
+}
+.journal-shortcuts a:first-child{background:#e4d2af;color:#101719;font-weight:650}
+.journal-page :is(.journal-shortcuts a,.moonlit-timeline a,.journey-filter button,.journey-detail-actions a,.journey-detail-actions button):active,
+.journal-page a[data-navigation-pending]{background:#f5dfb6;color:#101719}
+#timeline-title{scroll-margin-block-start:6rem}
+@media (max-width:650px){
+ .journal-page .journal-timeline{padding-inline:16px}
+ .journal-page .moonlit-timeline li{grid-template-columns:minmax(0,1fr);gap:6px}
+ .journal-page .moonlit-timeline time span{display:inline;margin-inline-end:8px}
+ .journal-page .moonlit-timeline li>div{padding-inline-start:12px}
+ .journal-page .moonlit-timeline h3{line-height:1.4}
+}

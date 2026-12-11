@@ -292,3 +292,18 @@ body:not([data-book-id])>header.hero .homepage-shortcuts span{color:#cad4df}
 @media(max-width:420px){
  body:not([data-book-id])>header.hero .homepage-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+@media (max-width:700px){
+ body:not([data-book-id])>header.hero .hero-lede{
+  color:#e1e6ec;
+  text-shadow:0 1px 8px #050a12,0 1px 3px #050a12;
+ }
+ body:not([data-book-id])>header.hero .hero-text-link{color:#cbd5df}
+ .navlinks a:is([href="#book"],[href="posts/"]){color:#f2dcb0}
+ .navlinks a:active,.navlinks a[data-navigation-pending],
+ #book :is(.library-all a,.library-all button):active{
+  background-color:#f1d9ac;color:#0c1724;
+ }
+}
+#book .library-all:has(>a.cta){text-align:start;margin:16px 0 20px}
+#book .library-all a.cta{min-height:44px;touch-action:manipulation}
