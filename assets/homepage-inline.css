@@ -340,3 +340,6 @@ body:not([data-book-id]) > header.hero .homepage-shortcuts a:active {
  body:not([data-book-id]) > header.hero .hero-actions .cta {min-height:48px}
  body:not([data-book-id]) > header.hero .homepage-shortcuts a {min-height:48px}
 }
+
+/* The hero jump to Tonight is immediate; keep other anchor motion unchanged. */
+html:has(#tonight:target){scroll-behavior:auto}
