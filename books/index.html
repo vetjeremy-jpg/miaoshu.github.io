@@ -34,9 +34,9 @@ main{max-width:1160px;margin:auto;padding:64px 24px 90px}.eyebrow{color:#e6ca95;
 html{scroll-behavior:auto}
 @media(min-width:930px){
   main{padding-top:44px}.lead{margin-bottom:22px}
-  .library-layout{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(245px,1fr);gap:24px;align-items:start}
-  .library-layout .guide{margin:0}
+  .library-layout{max-width:960px;margin-inline:auto}
   .library-layout .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .library-layout .book:last-child:nth-child(odd){grid-column:1 / -1;justify-self:center;width:calc((100% - 20px) / 2)}
 }
 @media(max-width:600px){
   main{padding-top:26px}
