@@ -58,6 +58,26 @@
 <link rel="stylesheet" href="assets/homepage-mobile-below-fold.css?v=20261004-legacy-clean3" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="assets/homepage-mobile-below-fold.css?v=20261004-legacy-clean3"></noscript>
 <!-- Final cross-page mobile compatibility layer: keep last -->
 <link rel="stylesheet" href="assets/homepage-editorial.css?v=20261211-metrics-split1" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="assets/homepage-editorial.css?v=20261211-metrics-split1"></noscript>
+<style id="desktop-centered-novel-shelf">
+@media (min-width: 901px) {
+  #book > :is(.section-title, .notice) { text-align: center; margin-inline: auto; }
+  #book #novel-shelf-grid {
+    --shelf-gap: clamp(22px, 3vw, 42px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 48px var(--shelf-gap);
+    max-width: 900px;
+    margin-inline: auto;
+  }
+  #book #novel-shelf-grid > .novel-card {
+    flex: 0 0 calc((100% - 2 * var(--shelf-gap)) / 3);
+    align-items: center;
+    text-align: center;
+  }
+  #book #novel-shelf-grid .book-object { margin-inline: auto; }
+}
+</style>
 <link rel="stylesheet" href="assets/mobile-safety.css?v=20261004-books1"></head>
 <body id="top">
 
