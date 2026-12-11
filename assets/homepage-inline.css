@@ -292,3 +292,98 @@ body:not([data-book-id])>header.hero .homepage-shortcuts span{color:#cad4df}
 @media(max-width:420px){
  body:not([data-book-id])>header.hero .homepage-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Keep direct collection links ahead of the secondary work counts. */
+body:not([data-book-id]) > header.hero .homepage-shortcuts a:active {
+ border-color:#ebd39f;
+ background:#20384d;
+}
+.moonlit-editorial-feature {
+ display:grid;
+ gap:6px 24px;
+ align-items:center;
+ width:min(1180px,calc(100% - 36px));
+ margin:16px auto 0;
+ padding:20px clamp(16px,3vw,36px);
+ border:1px solid #d5bc8644;
+ background:#102031;
+}
+.moonlit-editorial-feature :is(small,.moonlit-editorial-kind) {
+ color:#d9bf90;
+ font-size:.72rem;
+ letter-spacing:.08em;
+}
+.moonlit-editorial-feature strong {
+ color:#f1e7d5;
+ font:500 clamp(1.3rem,2.4vw,1.9rem)/1.45 "Noto Serif TC","Songti TC",serif;
+}
+.moonlit-editorial-feature p {margin:0;color:#c3cfd9}
+.moonlit-editorial-feature a {
+ display:inline-flex;
+ align-items:center;
+ justify-self:start;
+ min-height:44px;
+ color:#e6cf9c;
+ text-underline-offset:4px;
+}
+@media(min-width:981px){
+ .moonlit-editorial-feature {
+  grid-template-columns:minmax(225px,.9fr) minmax(0,1.35fr) auto;
+ }
+ .moonlit-editorial-feature :is(small,.moonlit-editorial-kind,strong) {grid-column:1}
+ .moonlit-editorial-feature p {grid-area:1 / 2 / span 3}
+ .moonlit-editorial-feature a {grid-area:1 / 3 / span 3}
+ body:not([data-book-id]) > header.hero .homepage-shortcuts a {padding-inline:15px}
+}
+@media(max-width:700px){
+ body:not([data-book-id]) > header.hero .hero-actions {gap:8px!important}
+ body:not([data-book-id]) > header.hero .hero-actions .cta {min-height:48px}
+ body:not([data-book-id]) > header.hero .homepage-shortcuts a {min-height:48px}
+}
+
+/* The hero jump to Tonight is immediate; keep other anchor motion unchanged. */
+html:has(#tonight:target){scroll-behavior:auto}
+
+/* Homepage library metrics: live destinations with readable, touch-friendly targets. */
+body:not([data-book-id]) > header.hero .hero-index {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  font-size: 13px !important;
+}
+body:not([data-book-id]) > header.hero .hero-index a {
+  display: inline-flex !important;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line, rgba(221,197,156,.22));
+  border-radius: 999px;
+  color: var(--text, #f5f1ea);
+  text-decoration: none;
+  line-height: 1.4;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+body:not([data-book-id]) > header.hero .hero-index a b {
+  color: var(--gold2, #e6d4b2);
+  font-size: 1.05em;
+  font-variant-numeric: tabular-nums;
+}
+body:not([data-book-id]) > header.hero .hero-index a:hover,
+body:not([data-book-id]) > header.hero .hero-index a:focus-visible {
+  border-color: var(--gold2, #e6d4b2);
+  background: rgba(230,212,178,.09);
+}
+@media (max-width: 700px) {
+  body:not([data-book-id]) > header.hero .hero-index {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    font-size: 12px !important;
+  }
+  body:not([data-book-id]) > header.hero .hero-index a {
+    justify-content: center;
+    padding-inline: 8px;
+  }
+}

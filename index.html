@@ -25,7 +25,9 @@
      shared design tokens = moonlit-system.css
      page/component layers = deferred styles below
      final cross-page mobile safety = mobile-safety.css -->
-<link rel="stylesheet" href="assets/homepage-inline.css?v=20261207-observed-milky-way1">
+<link rel="preload" as="image" href="assets/optimized/milky-way-eso-panorama-mobile.webp" media="(max-width: 700px)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/optimized/milky-way-eso-panorama-desktop.webp" media="(width > 700px)" fetchpriority="high">
+<link rel="stylesheet" href="assets/homepage-inline.css?v=20261211-tonight-jump1">
 
 <link rel="canonical" href="https://vetjeremy-jpg.github.io/miaoshu.github.io/">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -55,7 +57,7 @@
 <link rel="stylesheet" href="assets/homepage-desktop-below-fold.css?v=20261004-nav13" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="assets/homepage-desktop-below-fold.css?v=20261004-nav13"></noscript>
 <link rel="stylesheet" href="assets/homepage-mobile-below-fold.css?v=20261004-legacy-clean3" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="assets/homepage-mobile-below-fold.css?v=20261004-legacy-clean3"></noscript>
 <!-- Final cross-page mobile compatibility layer: keep last -->
-<link rel="stylesheet" href="assets/homepage-editorial.css?v=20261205-live-stats1" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="assets/homepage-editorial.css?v=20261005-regression-clean1"></noscript>
+<link rel="stylesheet" href="assets/homepage-editorial.css?v=20261211-metrics-split1" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="assets/homepage-editorial.css?v=20261211-metrics-split1"></noscript>
 <link rel="stylesheet" href="assets/mobile-safety.css?v=20261004-books1"></head>
 <body id="top">
 
@@ -81,8 +83,8 @@
       <h1><span>故事，</span><span>在夜裡發亮。</span></h1>
       <p class="hero-lede">在這裡讀原創小說、翻漫畫、看攝影與影像。<br>新的故事與光影，從這一頁開始。</p>
       <div class="hero-actions"><a class="cta hero-primary" href="#tonight">探索新作品 <span aria-hidden="true">↓</span></a><a class="cta secondary hero-comic" href="comics/index.html" aria-label="瀏覽漫畫書架">翻閱漫畫 <span aria-hidden="true">↗</span></a><a class="hero-text-link" href="start/">第一次來？讓月光帶路 →</a></div>
+      <nav class="homepage-shortcuts" aria-label="快速選擇作品"><a href="books/">全部小說 <span>15 本完整作品</span></a><a href="posts/">旅行札記 <span>跟著腳步閱讀</span></a><a href="comics/index.html">漫畫書 <span>俠客行・建康劫</span></a><a href="gallery/">攝影館 <span>按相簿欣賞</span></a><a href="videos/">影片 <span>新加入的放前面</span></a><a href="games/">遊戲館 <span>5 款隨時開始</span></a></nav>
       <div class="hero-index" aria-label="作品總覽" data-homepage-live-stats aria-live="polite" aria-atomic="true"><a data-homepage-stat="novels" href="#book"><b>15</b><span>本小說</span></a><a data-homepage-stat="comics" href="comics/index.html"><b>2</b><span>部漫畫</span></a><a data-homepage-stat="photos" href="gallery/"><b>831</b><span>張外部相片</span></a><a data-homepage-stat="videos" href="videos/"><b>48</b><span>支影片</span></a></div>
-      <nav class="homepage-shortcuts" aria-label="快速選擇作品"><a href="books/">全部小說 <span>15 本完整作品</span></a><a href="comics/index.html">漫畫書 <span>俠客行・建康劫</span></a><a href="gallery/">攝影館 <span>按相簿欣賞</span></a><a href="posts/">旅行札記 <span>跟著腳步閱讀</span></a><a href="videos/">影片 <span>新加入的放前面</span></a><a href="games/">遊戲館 <span>5 款隨時開始</span></a></nav>
     </div>
     
   </div>
@@ -221,7 +223,7 @@
 
 
 
-<script src="assets/gallery-external.js?v=20261106-no-source" defer></script><script src="assets/homepage-catalog.js?v=20261126-peacock-spring" defer></script><script src="assets/moonlit-home-idle.js?v=20261207-scroll-range-cache1" defer></script><script src="assets/moonlit-experience.js?v=20261205-picker-controls1" defer></script><script src="assets/moonlit-refinement-home.js?v=20261101-current1" data-moonlit-refinement defer></script><script src="assets/moonlit-home-loader.js?v=20261106-photo-retry" defer></script><script>document.addEventListener("click",function(e){var b=e.target.closest("#show-all-novels");if(!b)return;var s=document.getElementById("book");var open=s.classList.toggle("show-all-novels");b.setAttribute("aria-expanded",String(open));b.textContent=open?"收起完整書房 ↑":"查看全部 "+s.querySelectorAll(".novel-card").length+" 本小說 ↓";});</script>
+<script src="assets/gallery-external.js?v=20261106-no-source" defer></script><script src="assets/homepage-catalog.js?v=20261126-peacock-spring" defer></script><script src="assets/moonlit-home-idle.js?v=20261207-scroll-range-cache1" defer></script><script src="assets/moonlit-experience.js?v=20261205-picker-controls1" defer></script><script src="assets/moonlit-refinement-home.js?v=20261101-current1" data-moonlit-refinement defer></script><script src="assets/moonlit-home-loader.js?v=20261211-photo-only1" defer></script><script>document.addEventListener("click",function(e){var b=e.target.closest("#show-all-novels");if(!b)return;var s=document.getElementById("book");var open=s.classList.toggle("show-all-novels");b.setAttribute("aria-expanded",String(open));b.textContent=open?"收起完整書房 ↑":"查看全部 "+s.querySelectorAll(".novel-card").length+" 本小說 ↓";});</script>
 <script src="assets/moonlit-v2.js?v=20261207-pointer-intent1" defer></script></body>
 </html>
 
