@@ -343,3 +343,47 @@ body:not([data-book-id]) > header.hero .homepage-shortcuts a:active {
 
 /* The hero jump to Tonight is immediate; keep other anchor motion unchanged. */
 html:has(#tonight:target){scroll-behavior:auto}
+
+/* Homepage library metrics: live destinations with readable, touch-friendly targets. */
+body:not([data-book-id]) > header.hero .hero-index {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  font-size: 13px !important;
+}
+body:not([data-book-id]) > header.hero .hero-index a {
+  display: inline-flex !important;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line, rgba(221,197,156,.22));
+  border-radius: 999px;
+  color: var(--text, #f5f1ea);
+  text-decoration: none;
+  line-height: 1.4;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+body:not([data-book-id]) > header.hero .hero-index a b {
+  color: var(--gold2, #e6d4b2);
+  font-size: 1.05em;
+  font-variant-numeric: tabular-nums;
+}
+body:not([data-book-id]) > header.hero .hero-index a:hover,
+body:not([data-book-id]) > header.hero .hero-index a:focus-visible {
+  border-color: var(--gold2, #e6d4b2);
+  background: rgba(230,212,178,.09);
+}
+@media (max-width: 700px) {
+  body:not([data-book-id]) > header.hero .hero-index {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    font-size: 12px !important;
+  }
+  body:not([data-book-id]) > header.hero .hero-index a {
+    justify-content: center;
+    padding-inline: 8px;
+  }
+}

@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v96';
+const CACHE='moonlit-shell-v97';
 const PAGES='moonlit-pages-v4';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
@@ -17,7 +17,7 @@ const SHELL=[
  SCOPE+'site.webmanifest',
  SCOPE+'assets/homepage-inline.css?v=20261211-tonight-jump1',
  SCOPE+'assets/moonlit-v2.js?v=20261207-pointer-intent1',
- SCOPE+'assets/moonlit-home-loader.js?v=20261106-photo-retry',
+ SCOPE+'assets/moonlit-home-loader.js?v=20261211-photo-only1',
  SCOPE+'assets/mobile-safety.css?v=20261004-books1'
 ];
 const LAZY_ASSETS=[
