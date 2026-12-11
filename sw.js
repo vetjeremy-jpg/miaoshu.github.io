@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v94';
+const CACHE='moonlit-shell-v95';
 const PAGES='moonlit-pages-v4';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
@@ -15,7 +15,7 @@ const sharedRuntimeAliases=['20261018-runtime31','20261106-album-focus','2026112
 const SHELL=[
  SCOPE,
  SCOPE+'site.webmanifest',
- SCOPE+'assets/homepage-inline.css?v=20261207-observed-milky-way1',
+ SCOPE+'assets/homepage-inline.css?v=20261211-responsive1',
  SCOPE+'assets/moonlit-v2.js?v=20261207-pointer-intent1',
  SCOPE+'assets/moonlit-home-loader.js?v=20261106-photo-retry',
  SCOPE+'assets/mobile-safety.css?v=20261004-books1'

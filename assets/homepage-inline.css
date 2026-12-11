@@ -292,3 +292,51 @@ body:not([data-book-id])>header.hero .homepage-shortcuts span{color:#cad4df}
 @media(max-width:420px){
  body:not([data-book-id])>header.hero .homepage-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Keep direct collection links ahead of the secondary work counts. */
+body:not([data-book-id]) > header.hero .homepage-shortcuts a:active {
+ border-color:#ebd39f;
+ background:#20384d;
+}
+.moonlit-editorial-feature {
+ display:grid;
+ gap:6px 24px;
+ align-items:center;
+ width:min(1180px,calc(100% - 36px));
+ margin:16px auto 0;
+ padding:20px clamp(16px,3vw,36px);
+ border:1px solid #d5bc8644;
+ background:#102031;
+}
+.moonlit-editorial-feature :is(small,.moonlit-editorial-kind) {
+ color:#d9bf90;
+ font-size:.72rem;
+ letter-spacing:.08em;
+}
+.moonlit-editorial-feature strong {
+ color:#f1e7d5;
+ font:500 clamp(1.3rem,2.4vw,1.9rem)/1.45 "Noto Serif TC","Songti TC",serif;
+}
+.moonlit-editorial-feature p {margin:0;color:#c3cfd9}
+.moonlit-editorial-feature a {
+ display:inline-flex;
+ align-items:center;
+ justify-self:start;
+ min-height:44px;
+ color:#e6cf9c;
+ text-underline-offset:4px;
+}
+@media(min-width:981px){
+ .moonlit-editorial-feature {
+  grid-template-columns:minmax(225px,.9fr) minmax(0,1.35fr) auto;
+ }
+ .moonlit-editorial-feature :is(small,.moonlit-editorial-kind,strong) {grid-column:1}
+ .moonlit-editorial-feature p {grid-area:1 / 2 / span 3}
+ .moonlit-editorial-feature a {grid-area:1 / 3 / span 3}
+ body:not([data-book-id]) > header.hero .homepage-shortcuts a {padding-inline:15px}
+}
+@media(max-width:700px){
+ body:not([data-book-id]) > header.hero .hero-actions {gap:8px!important}
+ body:not([data-book-id]) > header.hero .hero-actions .cta {min-height:48px}
+ body:not([data-book-id]) > header.hero .homepage-shortcuts a {min-height:48px}
+}
