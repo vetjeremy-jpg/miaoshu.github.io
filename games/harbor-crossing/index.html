@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b20">
+<title>《逆潮渡口》｜月光遊戲館</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--back:url(../cover.webp);--bg:#101b20;--paper:#eee9da;--muted:#bcc9c7;--gold:#e1c392;--line:#435455;--green:#a5d2b8;--danger:#f2b4a0}body{margin:0;background:var(--bg);color:var(--paper);font:1rem/1.65 system-ui,"Microsoft JhengHei",sans-serif}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:"Songti TC","PMingLiU",serif}a{color:inherit;text-underline-offset:4px}button{font:inherit;color:inherit;min-height:44px;cursor:pointer;border:1px solid #667776;background:#213037;padding:.55rem .82rem;border-radius:3px;touch-action:manipulation}button:hover:not(:disabled){background:#324346}button:disabled{opacity:.48;cursor:default}:focus-visible{outline:2px solid #f1c884;outline-offset:4px}[hidden]{display:none!important}
+header,main,footer{max-width:1100px;margin:auto;padding-inline:clamp(1rem,4vw,2.4rem)}header,footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-block:.85rem;color:var(--muted);font-size:.88rem;letter-spacing:.08em}header a{color:var(--gold)}main{padding-bottom:1.35rem}.intro,.chart,.radio,.result{border:1px solid var(--line)}.intro{position:relative;overflow:hidden;isolation:isolate;min-height:400px;display:flex;align-items:end;background:#10232b}.intro:before{content:"";position:absolute;inset:0;z-index:-2;background:var(--back) center 57%/cover no-repeat}.intro:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0d191df2,#0d191dc9 37%,#0d191d55 70%,#0d191d22),linear-gradient(0deg,#0d191d,transparent 65%)}.intro-copy{padding:clamp(1.3rem,5vw,3.5rem);max-width:41rem}.eyebrow{color:var(--gold);font-size:.81rem;letter-spacing:.16em;font-weight:650}.intro h1{font-size:clamp(2.55rem,8vw,5.4rem);font-weight:600;letter-spacing:.11em;line-height:1.15;margin:.2em 0}.intro-copy p:not(.eyebrow){color:#e4e3d8;max-width:35ch}.intro .row{margin-top:1.25rem}#record{margin-top:.7rem}.row{display:flex;flex-wrap:wrap;gap:.55rem}.primary{background:var(--gold);border-color:var(--gold);color:#132027;font-weight:750}.primary:hover:not(:disabled){background:#efcf9f}.game{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(17rem,1fr);gap:1rem;margin-top:1.4rem;align-items:start}.chart{padding:.8rem;background:#15252c;min-width:0;align-self:start}.charthead,.statusline{display:flex;gap:.5rem;justify-content:space-between;flex-wrap:wrap;align-items:center}.charthead h2{font-size:1.25rem}.chart svg{display:block;width:100%;height:auto;margin:.55rem 0;max-height:520px}.legend{color:#c5cfca;font-size:.84rem;display:flex;gap:.7rem;flex-wrap:wrap}.stone::before,.entry::before,.dash::before{content:"";width:.65rem;height:.65rem;display:inline-block;vertical-align:.03rem;margin-right:.32rem}.stone::before{background:#a48469}.entry::before{background:#a8d2b7}.dash::before{border:1px dashed #f5d793}.radio,.result{padding:clamp(.9rem,3vw,1.35rem);background:#17272d}.radio h2,.result h2{font-size:1.3rem}.statusline{font:.88rem/1.55 system-ui;color:var(--green);font-variant-numeric:tabular-nums;padding:.38rem 0;border-bottom:1px solid var(--line);margin-bottom:.72rem}.tracker{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.75rem 0}.tracker div{background:#0f1e23;padding:.55rem .6rem;border-left:2px solid #8f9f91}.tracker small{display:block;color:var(--muted);font-size:.86rem}.transmission{font-size:1rem;color:#e1e6de}.actionlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:.7rem 0}.actionlist button{padding-inline:.1rem}.actionlist button small{font-size:.77rem;display:block;color:var(--muted);white-space:nowrap}.quiet{color:var(--muted);font-size:.89rem}.danger{color:var(--danger)}.win{color:var(--green)}.result{margin-top:.7rem}.result p{margin:.35rem 0 .65rem}.on-game{transition:background .15s ease}.return{margin-top:.65rem}.sweep{pointer-events:none}
+@media(max-width:720px){.game{grid-template-columns:1fr;gap:.75rem}.chart svg{max-height:410px}.intro{min-height:420px}.intro:before{background-position:80% 40%}.intro:after{background:linear-gradient(0deg,#0d191dfb,#0d191db3 55%,#0d191d1c)}.radio,.result{padding:1rem}.chart{padding:.65rem}.tracker{margin:.55rem 0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.first-guide{padding:.7rem;margin:.5rem 0;background:#182e35;border-left:2px solid #ddbd88}.first-guide p{margin:0 0 .4rem;color:#f0e0bf}.first-guide button[hidden]{display:none}</style>
+<body>
+<header><a href="../">月光遊戲館</a><span>喵叔原創 ／ 航海策略</span></header>
+<main>
+<section id="home" class="intro">
+<div class="intro-copy">
+<p class="eyebrow">一九六五年・北岸・凌晨三點</p>
+<h1>逆潮渡口</h1>
+<p>最後一班渡船熄了引擎，無線電只剩雜音。你在港口接到代班的第一句話：「別對著燈塔直走。燈照得到的地方，不一定有水路。」</p>
+<p class="quiet">玩法：按左、正、右舵各走一段。避開三角形暗礁，開進綠色渡口。不用搶時間。</p><div class="row"><button id="begin" class="primary">解開纜繩</button><button id="hard">濃霧航次</button></div><p id="record" class="quiet" hidden></p>
+</div>
+</section>
+<section id="game" class="game" aria-labelledby="heading" hidden>
+<div class="chart">
+<div class="charthead"><h2 id="heading" tabindex="-1">手繪水路圖</h2><span id="destination" class="eyebrow"></span></div>
+<div id="first-guide" class="first-guide"><p id="first-tip"></p><button id="first-turn" class="primary"></button></div><svg id="map" viewBox="0 0 420 370" role="img" aria-labelledby="maptitle" xmlns="http://www.w3.org/2000/svg"><title id="maptitle">水路圖</title></svg>
+<div class="legend"><span class="stone">暗礁</span><span class="entry">渡口</span><span class="dash">這一拍可能到的位置</span></div>
+</div>
+<div><section class="radio">
+<p class="eyebrow">駕駛艙 ／ 短波無線電</p><h2>潮流會替你打一把舵</h2>
+<div class="statusline"><span id="rounds"></span><span id="hull"></span></div>
+<p id="message" class="transmission" aria-live="polite"></p>
+<div class="tracker"><div><small>本段潮流</small><strong id="tide"></strong></div><div><small>下一段潮流</small><strong id="next"></strong></div></div>
+<div id="controls" class="actionlist"><button data-turn="-1">左舵<small></small></button><button data-turn="0">正舵<small></small></button><button data-turn="1">右舵<small></small></button></div>
+<p id="tip" class="quiet">每按一次就往北走一格。先打舵，潮流再推你一格。黃框是這一拍的落點，不必搶時間。</p>
+<button id="light" class="return">掃一下探照燈</button><p id="lightnote" class="quiet"></p>
+</section><section id="result" class="result" aria-live="polite" hidden><h2 id="ending"></h2><p id="epilogue"></p><div class="row"><button id="retry" class="primary">再跑一班</button><button id="change">回渡口</button></div></section><button id="quit" class="return">返回前頁</button></div>
+</section>
+</main>
+<footer><span>Moonlit Stories</span><span>架空港城・單人遊玩</span></footer>
+<script>
+const CHART=[
+ {name:"晨潮航次",exit:2,start:3,tides:[1,0,-1,1,-1,0,1,-1],reef:[[1,5],[0,3,6],[2,5],[2,4,6],[0,1,4],[1,4,6],[0,2,5],[0,3,5,6]],lamps:3,hull:3},
+ {name:"濃霧航次",exit:4,start:3,tides:[-1,1,-1,1,1,-1,0,1],reef:[[1,5],[2,4,6],[0,3,5],[1,3,6],[0,2,4],[2,5],[0,3,6],[0,2,3,6]],lamps:2,hull:2}
+];
+let session=null; let records={};try{records=JSON.parse(localStorage.getItem("moonlit-crossing-log-v1")||"{}")||{};}catch{}
+ const $=id=>document.getElementById(id), label=x=>x<0?"向左一格":x>0?"向右一格":"無側流", pos=(s,u)=>s.x+u+s.c.tides[s.i];const ns="http://www.w3.org/2000/svg";
+const tops=[40,75,110,145,180,215,250,285,320];
+const art=(t,attrs,words)=>{const el=document.createElementNS(ns,t);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(words)el.textContent=words;$("map").append(el);return el;};
+const xof=x=>63+x*48, yof=i=>tops[8-i];
+const script=["岸上有人提燈，照了一下又遮住。你照老船長畫的圖，先避開他打過叉的地方。","一陣浪撞過舷側。另一端的聲音說：『轉舵以前，看海面往哪裡走。』","港口的燈漸遠。天上沒有多亮，但你已經能從浪頭猜出潮向。","撐著船舷的人忽然放低聲音：『以前這一段水，比今晚還容易走錯。』","回頭已看不見碼頭。前方的燈雖亮，能進港的地方卻只是一個缺口。","你在霧裡聽見兩下木魚似的響聲。守夜人正在渡口拿長桿敲樁。","近了。你已經看見門檻那一道白線，別把船交給最後一道潮。","守夜人蹲在橫桿上等你。最後一拍：讓船頭正對綠色缺口。"];
+function draw(){
+ const s=session;
+ $("map").replaceChildren();art("title",{id:"maptitle"},`第 ${s.i} 段，船在第 ${s.x+1} 水道，渡口在第 ${s.c.exit+1} 水道`);
+ art("rect",{width:420,height:370,rx:2,fill:"#10252d"});
+ art("text",{x:18,y:21,fill:"#cfc7ae","font-size":13},"北・對岸");
+ art("text",{x:18,y:354,fill:"#cfc7ae","font-size":13},"南・出發");
+ for(let n=0;n<7;n++){art("text",{x:xof(n),y:334,fill:"#a2b3ae","font-size":12,"text-anchor":"middle"},String(n+1));art("path",{d:`M${xof(n)} 24v314`,stroke:"#35525b","stroke-dasharray":"2 5"});}
+ for(let i=0;i<=8;i++){
+ const gy=yof(i), known=i<=s.i+(s.lit?3:1)||i===8;
+ art("path",{d:`M39 ${gy+17}H375`,stroke:"#294650"});
+ if(!known){art("path",{d:`M44 ${gy}c20 -4 32 4 51 0s34 -3 54 0s38 4 56 0s29 -3 47 0s39 2 58 0s34 -4 51 0`,stroke:"#799198",opacity:.42,fill:"none"});continue;}
+ if(i>0)for(const n of s.c.reef[i-1])art("path",{d:`M${xof(n)-11} ${gy+7}l6 -11 6 4 5 -10 7 17z`,fill:"#aa8b70",stroke:"#d0ab87","stroke-width":.65});
+ if(i>s.i&&i<8)art("text",{x:380,y:gy+5,fill:"#b6ccc9","font-size":15},s.c.tides[i-1]===1?"›":s.c.tides[i-1]===-1?"‹":"·");
+ }
+ art("rect",{x:xof(s.c.exit)-19,y:26,width:38,height:28,rx:3,fill:"#254940",stroke:"#9bd3ae","stroke-width":1.5});
+ art("text",{x:xof(s.c.exit),y:44,fill:"#c2e3cb","text-anchor":"middle","font-size":11},"渡口");
+ if(s.i<8&&!s.done)for(const u of [-1,0,1]){const n=pos(s,u);if(n>=0&&n<7)art("rect",{x:xof(n)-17,y:yof(s.i+1)-13,width:34,height:26,rx:3,stroke:"#edd09e",fill:"none","stroke-dasharray":"4 3"});}
+ const x=xof(s.x),y=yof(s.i);art("path",{d:`M${x} ${y-16}L${x-10} ${y+10}Q${x} ${y+16} ${x+10} ${y+10}Z`,fill:"#efcc91",stroke:"#fff3ca","stroke-width":1.5});
+}
+function safestFirst(s){return [-s.c.tides[0],0,-1,1].find(u=>!s.c.reef[0].includes(pos(s,u))&&pos(s,u)>=0&&pos(s,u)<7);}
+function render(){const s=session, active=!s.done;
+ $("first-guide").hidden=!active||s.i>1;
+ if(s.i===0){
+   const u=safestFirst(s), word={"-1":"左舵",0:"正舵",1:"右舵"}[u];
+   $("first-tip").textContent="第一段潮水"+label(s.c.tides[0])+"。試著按「"+word+"」：船會到第 "+(pos(s,u)+1)+" 水道，不碰礁。";
+   $("first-turn").textContent="跟著打一次"+word;$("first-turn").hidden=false;
+ }else{
+   $("first-tip").textContent="船走了一段。接下來換你：用「左舵／正舵／右舵」選安全的落點，最後進綠色渡口。";
+   $("first-turn").hidden=true;
+ }
+ $("destination").textContent=s.c.name;
+ $("rounds").textContent=`已航行 ${s.i}／8 段`;$("hull").textContent=`船身耐受度 ${s.hull}`;
+ $("tide").textContent=active?label(s.c.tides[s.i]):"航次結束";
+ $("next").textContent=active&&s.i<7?label(s.c.tides[s.i+1]):"—";
+ $("message").textContent=s.message||script[Math.min(s.i,7)];
+ for(const b of $("controls").children){const target=pos(s,Number(b.dataset.turn));b.disabled=!active||target<0||target>6;b.querySelector("small").textContent=active?(target<0||target>6?"靠岸太近":`水道 ${target+1}`):"—";}
+ $("light").disabled=!active||s.lit||!s.lamps;
+ $("lightnote").textContent=s.lit?"燈光照見較遠的暗礁；換位後光會退掉。":`燈油還能照 ${s.lamps} 次，可提早看見後面三段。`;
+ $("result").hidden=active;
+ if(!active){$("ending").textContent=s.win?"有人接住了纜繩":"這班渡船沒能靠岸";$("ending").className=s.win?"win":"danger";
+ $("epilogue").textContent=s.win?(s.hull===s.c.hull?"你把渡船無傷送進了缺口。守夜人不說謝，只把留了一晚的熱茶往你這頭推。":"船底帶了幾道礁痕，還是進了港。天快亮了，先前誰也沒認出你是第一天代班。"):s.hull===0?"暗礁擦破了船板。沿岸拖船已經過來，下一班試著留一點燈油到渡口前。":"船到了對岸，但偏離缺口，無法靠泊。下一次別只看眼前的暗礁，先想最後一股潮會往哪推。";}
+ draw();
+}
+function start(ch){session={ch,c:CHART[ch],i:0,x:CHART[ch].start,hull:CHART[ch].hull,lamps:CHART[ch].lamps,lit:false,done:false,win:false,message:""};$("home").hidden=true;$("game").hidden=false;render();$("heading").focus();}
+function act(turn){const s=session;if(!s||s.done)return;const n=pos(s,turn);if(n<0||n>6)return;s.lit=false;s.x=n;const hit=s.c.reef[s.i].includes(n);s.i++;if(hit)s.hull--;
+ s.message=hit?"船底猛震了一下。你扶穩舵盤，下一段潮還在往前。":"";
+ if(!s.hull||s.i===8){s.done=true;s.win=s.hull>0&&s.x===s.c.exit;if(s.win){records[s.ch]=Math.max(records[s.ch]||0,s.hull);try{localStorage.setItem("moonlit-crossing-log-v1",JSON.stringify(records));}catch{}}}
+ render();if(s.done)$("retry").focus();
+}
+function record(){const done=CHART.flatMap((c,j)=>records[j]?[c.name+(records[j]===c.hull?"無傷靠岸":"已靠岸")]:[]);$("record").hidden=!done.length;$("record").textContent=done.length?"航海簿："+done.join(" ／ "):"";}
+function home(){record();$("game").hidden=true;$("home").hidden=false;session=null;$("begin").focus();}
+$("first-turn").onclick=()=>{if(session&&session.i===0){act(safestFirst(session));$("controls").querySelector('[data-turn="0"]').focus({preventScroll:true});}};
+$("begin").onclick=()=>start(0);$("hard").onclick=()=>start(1);$("quit").onclick=home;$("change").onclick=home;$("retry").onclick=()=>start(session.ch);
+$("controls").addEventListener("click",e=>{const b=e.target.closest("button[data-turn]");if(b&&!b.disabled)act(Number(b.dataset.turn));});
+$("light").onclick=()=>{if(!session||session.done||session.lit||!session.lamps)return;session.lamps--;session.lit=true;session.message="探照燈掃過水面，霧裡再露出兩排礁影。看清楚，油只剩一點。";render();};
+record();
+document.addEventListener("keydown",e=>{if($("game").hidden||session?.done||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;const keys={ArrowLeft:-1,ArrowDown:0,ArrowRight:1};if(Object.hasOwn(keys,e.key)){e.preventDefault();act(keys[e.key]);}});
+</script>
+</body>
+</html>
