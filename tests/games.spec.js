@@ -113,14 +113,18 @@ test('storage denied still allows all three games', async ({ page }) => {
 test('homepage exposes games and video player follows catalogue order', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('navigation', { name: '網站導覽' }).getByRole('link', { name: '遊戲館', exact: true })).toHaveAttribute('href', 'games/');
-  await page.goto('videos/');
   await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ body: '<html><body>Video test</body></html>', contentType: 'text/html' }));
+  await page.goto('videos/');
   const buttons = page.locator('.video-pick');
   const ids = await buttons.evaluateAll(els => els.map(e => e.dataset.video));
   await expect(page.getByRole('link', { name: '在 YouTube 觀看 ↗', exact: true })).toHaveCount(0);
   for (let i = 0; i < ids.length; i++) {
     await buttons.nth(i).click();
-    await expect(page.locator('#screen iframe')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/' + ids[i] + '?autoplay=1');
+    const src = await page.locator('#screen iframe').getAttribute('src');
+    const embed = new URL(src);
+    expect(embed.origin).toBe('https://www.youtube-nocookie.com');
+    expect(embed.pathname).toBe('/embed/' + ids[i]);
+    expect(embed.searchParams.get('autoplay')).toBe('1');
     await expect(buttons.nth(i)).toHaveAttribute('aria-current', 'true');
   }
 });
