@@ -15,8 +15,8 @@ if(document.body.dataset.bookId){
  paragraphs.forEach((p,i)=>{const chapter=p.closest('.chapter')?.id||'chapter';p.id=p.id||chapter+'-p'+(i+1);if(/^(?:[＊*]\s*){1,3}$/.test(p.textContent.trim())){p.classList.add('moonlit-scene-break');p.setAttribute('role','separator');p.setAttribute('aria-label','場景轉換');p.replaceChildren();Object.assign(p.style,{width:'4rem',height:'0',border:'0',borderTop:'1px solid currentColor',margin:'2.5em auto',padding:'0',textIndent:'0',opacity:'.45'});}});
  const jumpToSavedLine=()=>{
   const pid=location.hash.slice(1);
-  const legacy=pid.match(/^(chapter-\d+)-p\d+$/);
-  if(!legacy&&!/^chapter-\d+-r\d+-p\d+-new$/.test(pid))return;
+  const legacy=pid.match(/^(chapter-\d+)-(?:p\d+|r\d+-p\d+-new)$/);
+  if(!legacy)return;
   const target=document.getElementById(pid);
   if(target){window.__moonlitNavigateChapter?.(target);return}
   const chapter=legacy&&document.getElementById(legacy[1]);
