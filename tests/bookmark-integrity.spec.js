@@ -10,10 +10,10 @@ test('new novel photography entry opens the actual gallery',async({page})=>{awai
 
 test('revised books return to stable paragraphs or the original chapter without losing the quote', async ({page})=>{
   const bookId='fushengsuiyue';
-  const canonical='/miaoshu.github.io/books/'+bookId+'/';
+  await page.goto('bookmarks/',{waitUntil:'domcontentloaded'});
+  const canonical=new URL('../books/'+bookId+'/',page.url()).pathname;
   const kept={bookId,pid:'chapter-15-p272',title:'浮生歲月',text:'（全書完）',url:canonical+'#chapter-15-p272',savedAt:3};
   const removed={bookId,pid:'chapter-8-p130',title:'浮生歲月',text:'修訂前收藏的原句',url:canonical+'#chapter-8-p130',savedAt:2};
-  await page.goto('bookmarks/',{waitUntil:'domcontentloaded'});
   await page.evaluate(({bookId,kept,removed})=>{
     localStorage.setItem('moonlit-lines-'+bookId,JSON.stringify([kept.pid,removed.pid]));
     localStorage.setItem('moonlit-bookmark-details',JSON.stringify([kept,removed]));
