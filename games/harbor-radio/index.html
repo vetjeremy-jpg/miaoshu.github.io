@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#181513"><title>凌晨電台｜喵叔月光遊戲館</title>
+<style>
+:root{color-scheme:dark;--hero:url(./studio.webp);--ink:#171514;--frame:#27221e;--ivory:#eae0cf;--quiet:#c9baab;--amber:#deb480;--blue:#9ec2c4;--line:#544438}*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--ivory);font:1rem/1.65 system-ui,"Microsoft JhengHei",sans-serif}h1,h2,p{margin:0}h1,h2{font-family:"Songti TC","PMingLiU",serif;line-height:1.2}a{color:var(--amber);text-underline-offset:.25em}button,select{font:inherit;color:inherit;min-height:44px;border-radius:2px;border:1px solid #756456;background:#312921;padding:.5rem .75rem}button{cursor:pointer;touch-action:manipulation}button:hover:not(:disabled){background:#4b3a2d}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:2px solid #fadcab;outline-offset:4px}[hidden]{display:none!important}header,main,footer{width:min(100%,1100px);margin:auto;padding-inline:clamp(1rem,4vw,2.3rem)}header,footer{display:flex;gap:1rem;align-items:center;justify-content:space-between;padding-block:1rem;font-size:.85rem;color:var(--quiet)}header span,footer{letter-spacing:.07em}
+.hero{position:relative;isolation:isolate;min-height:465px;display:flex;align-items:end;border:1px solid var(--line);overflow:hidden;background:#272019}.hero:before,.hero:after{content:"";position:absolute;inset:0;z-index:-1}.hero:before{background:var(--hero) right 45%/cover no-repeat}.hero:after{background:linear-gradient(90deg,#1d1814f7,#1d1814b3 45%,#1d181438 80%),linear-gradient(0deg,#1d1814,transparent 75%)}.hero-copy{padding:clamp(1.25rem,5.5vw,3.85rem);max-width:38rem}.eyebrow{color:var(--amber);font-weight:650;letter-spacing:.14em;font-size:.79rem}.hero h1{font-size:clamp(2.65rem,8vw,5.15rem);letter-spacing:.09em;font-weight:600;margin:.3rem 0 .7rem}.hero .row{margin-top:1.1rem}.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.major{background:var(--amber);border-color:var(--amber);color:#211712;font-weight:750}.major:hover:not(:disabled){background:#f1c692}.muted{color:var(--quiet);font-size:.89rem}.studio{display:grid;gap:1.1rem}.sheet,.tape-room,.meters,.outcome{border:1px solid var(--line);background:var(--frame);padding:clamp(.85rem,3vw,1.24rem)}.sheet{border-left:2px solid var(--amber)}.sheet h2,.tape-room h2{font-size:1.53rem;margin:.15rem 0 .36rem}.sheet p+p{margin-top:.27rem}.sheet .row{margin-top:.6rem}.meters{background:#211e1b}.meter-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}.meter-head h2,.outcome h2{font-size:1.2rem}.meter-head .eyebrow{color:var(--blue)}.sequence{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.34rem;margin:.67rem 0}.slot{border:1px solid #5d5047;background:#181615;min-height:4rem;padding:.3rem;text-align:center;display:grid;align-content:center;line-height:1.36;overflow-wrap:anywhere;font-size:.84rem;min-width:0}.slot small{color:var(--quiet)}.slot.filled{border-color:#82715b;color:#f0dac0}.slot.now{border-color:var(--amber);background:#3c2e20}.slot.air{border-color:var(--blue);background:#203336}.mix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.62rem 0}.clip{min-height:71px;padding:.36rem .5rem;text-align:left;display:grid;align-content:center;line-height:1.28}.clip strong{font-size:.92rem}.clip small{font-size:.76rem;color:var(--quiet);margin-top:.18rem}.clip.in{border-left:2px solid #a18c67}.clip.song{border-left:2px solid #9bbab7}.clip.raw{border-left:2px solid #ad8b86}.tape-room .row{margin-top:.65rem}.outcome{border-left:2px solid var(--blue)}.outcome p{margin:.35rem 0}.good{color:#b2d9bd}.notice{min-height:1.5em;color:#f0cca4;margin-top:.45rem}.wide-note{font-size:.88rem}.mast-status{padding:.5rem .65rem;border-left:2px solid #a3815e;background:#181615;margin-top:.65rem}
+@media(max-width:670px){.hero{min-height:450px}.hero:before{background-position:58% 0}.hero:after{background:linear-gradient(0deg,#1d1814fd 15%,#1d1814b8 53%,#1d18142a 86%)}.sequence{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:365px){.mix{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.tape-coach{padding:.72rem;margin:0 0 .8rem;background:#30291f;border-left:2px solid #d3af79}.tape-coach p{color:#eedbbd;margin:0 0 .4rem}.tape-coach button[hidden]{display:none}</style>
+<body>
+<header><a href="../">月光遊戲館</a><span>喵叔原創 ／ 聲音策略</span></header>
+<main>
+<section id="landing" class="hero"><div class="hero-copy"><p class="eyebrow">一九六五年・北岸・零時四十七分</p><h1>凌晨電台</h1><p>颱風過後，港口的電台只剩最後六格磁帶。人們仍守在收音機旁。你得決定，今晚哪一句先播出去，哪一段留到燈熄以前。</p><div class="row"><button class="major" id="start">坐進直播間</button></div><p id="saved" class="muted" hidden></p></div></section>
+<div class="studio" id="studio" hidden>
+<section class="sheet"><p class="eyebrow">值班手記</p><h2 id="title" tabindex="-1"></h2><p id="scene"></p><p class="mast-status" id="mandate"></p><div class="row"><button id="sound" aria-pressed="false">聲音：關</button><button id="home">離開直播間</button></div></section>
+<section class="meters"><div id="tape-coach" class="tape-coach"><p id="tape-goal"></p><button class="primary" id="first-tape">把「此地呼號」放進第一格</button></div><div class="meter-head"><h2>磁帶的六個空格</h2><span id="power" class="eyebrow"></span></div><div id="sequence" class="sequence" aria-label="播出順序"></div><p id="live" aria-live="polite" class="notice"></p></section>
+<section class="tape-room"><p class="eyebrow">桌上的六卷磁帶</p><h2>挑下一段要播的聲音</h2><p class="muted">點一下就排進下一格。聲音只在播出或試聽時播放，六段都可以只看文字。</p><div id="clips" class="mix"></div><div class="row"><button id="undo">抽回最後一段</button><button id="preview">試聽最後一段</button><button class="major" id="air">開始播出</button></div><p class="wide-note muted">收音機旁的人會照你排的順序聽。至少留一小段安靜，讓重要的話落地。</p></section>
+<section id="result" class="outcome" hidden><p class="eyebrow">播出後 ／ 來電</p><h2 id="verdict" tabindex="-1"></h2><p id="epilogue"></p><ul id="evaluation"></ul><div class="row"><button id="again">重排這一班</button><button id="next" class="major">換下一班</button></div></section>
+</div>
+</main>
+<footer><span>Moonlit Stories</span><span>原創合成聲音・單人遊戲</span></footer>
+<script>
+"use strict";
+const tape={
+ call:{title:"此地呼號",hint:"校準頻率・用電 1",c:1,kind:"in",visual:"短短兩聲定頻，像有人敲了兩下門。"},
+ pier:{title:"渡口口訊",hint:"重要消息・用電 2",c:2,kind:"in",visual:"播報：東堤封閉，凌晨一點改由西渡口接船。"},
+ letter:{title:"遠地來信",hint:"人聲稿・用電 1",c:1,kind:"raw",visual:"一位外地工人說：『我今晚回不去，但我有聽見你。』"},
+ piano:{title:"舊鋼琴",hint:"溫柔・用電 2",c:2,kind:"song",visual:"四個音往上，最後一個停在窗邊。"},
+ tide:{title:"清晨潮聲",hint:"留白・不耗電",c:0,kind:"song",visual:"兩層海潮一近一遠，沒有人說話。"},
+ tone:{title:"熄燈記號",hint:"短音・用電 1",c:1,kind:"raw",visual:"兩聲緩而低的單音。守夜人知道，這是交班的記號。"}
+};
+const shifts=[
+ {name:"颱風過境後",scene:"渡輪臨時換了碼頭。值班員交給你一份通知：先讓舊收音機對準，讓聽眾聽到新渡口。至於報完以後讓房間怎麼安靜下來，就由你決定。",rule:"呼號必須先播，口訊要在第 2 或第 3 格。口訊後留至少一段潮聲，最後用熄燈記號收尾。可用電量 7 格。",power:7,checks:[["呼號放在第一格",a=>a[0]==="call"],["第 2 或第 3 格播到渡口口訊",a=>["pier"].includes(a[1])||a[2]==="pier"],["重要口訊後有潮聲，留一點時間抄下地址",a=>a.indexOf("pier")>=0&&a.lastIndexOf("tide")>a.indexOf("pier")],["用熄燈記號收尾",a=>a[5]==="tone"]]},
+ {name:"寫給山另一頭的人",scene:"凌晨兩點，船班已停。山路另一頭的人來電，說她只想聽那封沒有署名的信；值班員提醒你，電池快沒了，不能把音樂整夜開著。",rule:"第一格仍要播呼號。來信前一格必須是舊鋼琴，來信後一格接潮聲。不能播已過時的渡口口訊，熄燈記號留到最後。可用電量 6 格。",power:6,checks:[["呼號放在第一格",a=>a[0]==="call"],["相鄰順序是「舊鋼琴、遠地來信、清晨潮聲」",a=>a.some((k,i)=>k==="piano"&&a[i+1]==="letter"&&a[i+2]==="tide")],["不播已過時的渡口口訊",a=>!a.includes("pier")],["用熄燈記號收尾",a=>a[5]==="tone"]]}
+];
+const $=id=>document.getElementById(id);
+let chosen=0,queue=[],busy=false,token=0,sound=false,ctx=null,voices=[],liveSlot=-1,done=false;
+let record={};try{record=JSON.parse(localStorage.getItem("moonlit-midnight-log")||"{}")||{}}catch{}
+const remaining=()=>shifts[chosen].power-queue.reduce((n,k)=>n+tape[k].c,0);
+function build(name,cls,words){let el=document.createElement(name);if(cls)el.className=cls;if(words)el.textContent=words;return el}
+function render(){
+ $("tape-coach").hidden=busy||done||queue.length>=2;
+ $("first-tape").hidden=queue.length!==0;
+ $("tape-goal").textContent=queue.length===0?"先校準收音機：點這裡放第一卷，親眼看它進格。放滿六格就能播出。":queue[0]!=="call"?"第一格要先放「此地呼號」才能對準頻率。按「抽回最後一段」可以換。":chosen===0?"呼號已排好。下一卷可選「渡口口訊」，讓聽眾先知道改去哪一個碼頭。":"呼號已排好。先排舊鋼琴，再接遠地來信。";
+ $("power").textContent="備用電量 "+remaining()+" ／ "+shifts[chosen].power;
+ const seq=$("sequence");seq.replaceChildren();
+ for(let i=0;i<6;i++){const el=build("div","slot"+(queue[i]?" filled":"")+(i===liveSlot?" air":i===queue.length&&!busy?" now":""));el.append(build("small","",i===liveSlot?"播出中":`第 ${i+1} 格`),build("span","",queue[i]?tape[queue[i]].title:"未排入"));seq.append(el)}
+ for(const b of $("clips").children)b.disabled=busy||done||queue.length>=6||tape[b.dataset.key].c>remaining();
+ $("undo").disabled=busy||done||!queue.length;$("preview").disabled=busy||done||!queue.length;$("air").disabled=busy||done||queue.length!==6;
+ $("sound").setAttribute("aria-pressed",String(sound));$("sound").textContent=sound?"聲音：開":"聲音：關";
+}
+function start(i){cancelAir();chosen=i;queue=[];done=false;$("landing").hidden=true;$("studio").hidden=false;$("result").hidden=true;
+ const info=shifts[i];$("title").textContent=info.name;$("scene").textContent=info.scene;$("mandate").textContent=info.rule;$("live").textContent="從桌上挑第一卷。";render();$("title").focus();}
+function fromStudio(){cancelAir();$("studio").hidden=true;$("landing").hidden=false;$("saved").hidden=!Object.keys(record).length;$("saved").textContent=Object.keys(record).length?"已收到來電："+Object.keys(record).length+" ／ 2 班":"";$("start").focus()}
+function cancelAir(){token++;busy=false;liveSlot=-1;stopNotes()}
+function stopNotes(){for(const node of voices){try{node.stop()}catch{}}voices=[]}
+async function wake(){try{ctx??=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();return ctx.state==="running"}catch{return false}}
+function beep(t,f,d,v,type="sine"){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.028);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d+.02);voices.push(o);o.onended=()=>{voices=voices.filter(x=>x!==o)}}
+function play(k){
+ if(!sound||ctx?.state!=="running")return;stopNotes();const now=ctx.currentTime+.02;
+ if(k==="tide"){const src=ctx.createBufferSource(),buf=ctx.createBuffer(1,Math.floor(ctx.sampleRate*1.25),ctx.sampleRate),x=buf.getChannelData(0);let slow=0;for(let i=0;i<x.length;i++){slow=(slow+(Math.random()-.5)*.14)*.97;x[i]=slow*Math.sin(Math.PI*i/x.length)*.29}src.buffer=buf;src.connect(ctx.destination);src.start(now);voices.push(src);src.onended=()=>{voices=voices.filter(x=>x!==src)};return;}
+ const notes={call:[523,784],pier:[392,494,523],letter:[311,349,294],piano:[262,330,392,440],tone:[220,165]}[k];
+ notes.forEach((f,i)=>{beep(now+i*.21,f,k==="piano"?.45:.24,.075,k==="letter"?"triangle":"sine");if(k==="piano")beep(now+i*.21,f*2,.19,.017)});
+}
+Object.entries(tape).forEach(([id,t])=>{const b=build("button","clip "+t.kind);b.dataset.key=id;b.append(build("strong","",t.title),build("small","",t.hint));b.onclick=()=>{if(b.disabled)return;queue.push(id);$("live").textContent=`第 ${queue.length} 格排入「${t.title}」。`;render();if(b.disabled){const n=[...$("clips").children].find(x=>!x.disabled);(n||($("air").disabled?$("undo"):$("air"))).focus()}};$("clips").append(b)});
+$("first-tape").onclick=()=>{if(!queue.length){const clip=$("clips").querySelector('[data-key="call"]');clip.click();$("sequence").setAttribute("tabindex","-1");$("sequence").focus({preventScroll:true});}};
+$("start").onclick=()=>start(0);$("home").onclick=fromStudio;$("again").onclick=()=>start(chosen);$("next").onclick=()=>start(1-chosen);
+$("sound").onclick=async()=>{if(sound){sound=false;stopNotes()}else{sound=await wake();if(!sound)$("live").textContent="這個瀏覽器沒有開啟聲音，仍可用畫面接收所有提示。"}render()};
+$("undo").onclick=()=>{queue.pop();$("live").textContent="最後一卷已抽回。";render()};
+$("preview").onclick=()=>{const k=queue.at(-1);if(!k)return;play(k);$("live").textContent=tape[k].visual};
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function evaluate(){const s=shifts[chosen];return s.checks.map(([label,test])=>({label,pass:test(queue)}))}
+function conclude(){
+ busy=false;done=true;liveSlot=-1;
+ const scores=evaluate(), success=scores.every(x=>x.pass), airy=queue.includes("piano"), tender=queue.includes("letter");
+ const outcome=!success?"訊號收到了，卻有人沒跟上":chosen===1?"山的那一頭，終於有人回話":tender?"西渡口以外，還有人醒著":airy?"守夜人聽完最後一個音":"安靜的岸上，有人接住了消息";
+ const end=!success?"值班簿上多了一行：「重播前請對一下順序。」你可以抽回整班磁帶，再安排一次。":chosen===1?"回電只有一句：「你們念出來就好。」接著是長長的安靜。收訊的人沒有掛斷，你也沒有。":tender?"船到西渡口時，旅人先問那封信是哪裡來的。原來有人把你排進節目裡的一句話，當成了自己的回音。":airy?"港口第一通電話沒有談船期。對方只說：「那個停在最後的音，像我爸爸的鋼琴。」":"守夜人沒有再問路要怎麼走。他把聽來的時間寫在紙上，放到第一個從黑裡走過來的人手上。";
+ if(success){record[chosen]=1;try{localStorage.setItem("moonlit-midnight-log",JSON.stringify(record))}catch{}}
+ $("verdict").textContent=outcome;$("epilogue").textContent=end;$("evaluation").replaceChildren(...scores.map(x=>build("li",x.pass?"good":"",`${x.pass?"符合":"待調整"}：${x.label}`)));
+ $("result").hidden=false;$("live").textContent="本班播出結束。";render();$("verdict").focus();}
+$("air").onclick=async()=>{if(queue.length!==6||busy||done)return;const my=++token;busy=true;render();
+ for(let i=0;i<6;i++){if(my!==token)return;const k=queue[i];liveSlot=i;render();$("live").textContent=tape[k].title+"："+tape[k].visual;play(k);await pause(sound?1330:790);}
+ if(my===token)conclude();
+};
+</script>
+</body></html>

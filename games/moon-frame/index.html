@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111a1d"><title>月下取景｜月光遊戲館</title>
+<style>
+:root{color-scheme:dark;--ink:#111a1d;--pan:#192529;--ivory:#eee8da;--muted:#becac5;--gold:#edc994;--line:#52605d}*{box-sizing:border-box}body{margin:0;color:var(--ivory);background:var(--ink);font:1rem/1.62 system-ui,"Microsoft JhengHei",sans-serif}header,main,footer{width:min(100%,1170px);margin:auto;padding-inline:clamp(.8rem,4vw,2.6rem)}header,footer{display:flex;justify-content:space-between;gap:.5rem;padding-block:1rem;color:var(--muted);font-size:.85rem}a{color:var(--gold);text-underline-offset:4px}h1,h2,p,figure{margin:0}h1,h2{font-family:"Songti TC","PMingLiU",serif;line-height:1.18}h1{font-weight:650;font-size:clamp(2.2rem,7vw,4rem);letter-spacing:.09em;margin:.12em 0 .26em}h2{font-size:1.34rem}button,select{font:inherit;color:inherit;background:#233034;min-height:44px;border:1px solid #647370;padding:.45rem .7rem;border-radius:2px;cursor:pointer;touch-action:manipulation}button:hover{background:#334447}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid #f6d4a3;outline-offset:3px}button.primary{background:var(--gold);border-color:var(--gold);color:#182024;font-weight:760}button.primary:hover{background:#f7d8ac}[hidden]{display:none!important}.eyebrow{font-size:.78rem;color:var(--gold);font-weight:650;letter-spacing:.15em}.story{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:.9rem;margin-bottom:.9rem}.story p:not(.eyebrow){max-width:46ch;color:#e5ded1}.tasknav{display:flex;gap:.45rem;flex-wrap:wrap}.tasknav button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(16.2rem,1fr);gap:1rem;align-items:start}.scene{min-width:0}.camera,.panel,.contact{border:1px solid var(--line);background:var(--pan)}.camera{padding:.45rem}.camera svg{width:100%;display:block;height:auto;background:#121d23;touch-action:none;cursor:crosshair;border:1px solid #78817b}.camera figcaption{padding:.38rem .2rem 0;font-size:.84rem;color:var(--muted)}.panel,.contact{padding:clamp(.8rem,3vw,1.15rem)}.panel h2{margin:.22rem 0 .45rem}.panel p+p{margin-top:.4rem}.subtle{font-size:.88rem;color:var(--muted)}.meter{margin:.65rem 0 .52rem;border-block:1px solid #52605c;padding:.55rem 0}.meter strong{color:#f3cb99}.meter-track{position:relative;height:6px;background:#344547;margin:.45rem 0;border-radius:4px;overflow:hidden}.meter-track i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#9cb4ac,#edc994);width:0}.controls{display:grid;gap:.48rem}.setting{display:flex;gap:.5rem;justify-content:space-between;align-items:center}.setting select{flex:1;min-width:0;max-width:9rem}.row{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}.shutters{margin-top:.67rem}.shutters .primary{flex:1}.printgroup{margin-top:1.1rem}.contact{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);align-items:center}.contact svg{width:100%;display:block;max-height:240px;background:#0c1012;border:5px solid #e0d7c4}.contact p{margin:.48rem 0}.outline-ok{color:#bcdfc5}.contact .row{margin-top:.6rem}.film{font-size:.83rem;color:var(--muted);letter-spacing:.08em}.status-card{min-height:1.58em;padding:.45rem 0 0}
+@media(max-width:780px){.stage{grid-template-columns:minmax(0,1.5fr) minmax(13rem,1fr);gap:.65rem}.panel{padding:.7rem}}@media(max-width:620px){.stage{grid-template-columns:1fr}.camera{padding:.3rem}.contact{grid-template-columns:1fr;gap:.75rem}.contact svg{max-height:none}.story{padding-bottom:.55rem}.story p:not(.eyebrow){font-size:.95rem}.tasknav button{font-size:.88rem}.shutters .primary{min-height:48px}}
+</style>
+<body>
+<header><a href="../">月光遊戲館</a><span>喵叔原創 ／ 攝影挑戰</span></header>
+<main>
+<section class="story"><div><p class="eyebrow">北岸夜記・雙張底片</p><h1>月下取景</h1><p>港城的光不會等人。用手指移動取景框，等光落進你選好的位置，再按快門。</p></div><div class="tasknav"><button id="task0" aria-pressed="true">燈塔一瞬</button><button id="task1" aria-pressed="false">雨後碼頭</button></div></section>
+<div class="stage">
+<figure class="camera">
+<svg id="camera" viewBox="0 0 900 600" role="group" tabindex="0" aria-label="取景畫面。拖曳或按鍵盤方向鍵移動取景框。" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ <clipPath id="field"><rect width="900" height="600"/></clipPath>
+ <radialGradient id="light-grad"><stop stop-color="#ffe0a5" stop-opacity=".8"/><stop offset="1" stop-color="#ffc77a" stop-opacity="0"/></radialGradient>
+ </defs>
+ <g clip-path="url(#field)"><image id="photo" href="../cover.webp" x="0" y="0" width="900" height="600"/><ellipse id="glow" fill="url(#light-grad)" style="mix-blend-mode:screen"/></g>
+ <path id="shade" fill="#05090c" fill-rule="evenodd" opacity=".65" pointer-events="none"/>
+ <g id="overlay" fill="none" pointer-events="none"><rect id="frame" stroke="#f9dca8" stroke-width="2.7"/><path id="guides" stroke="#f5e4ca" stroke-opacity=".52" stroke-width="1.3" stroke-dasharray="6 5"/><circle id="target" r="8" stroke="#fbcc90" stroke-width="2.5"/></g>
+</svg>
+<figcaption id="photoLabel">拖曳畫面或直接點選畫面一處來取景。</figcaption>
+</figure>
+<section class="panel">
+<p class="eyebrow" id="label"></p><h2 id="objective"></h2><p id="brief"></p>
+<div class="meter"><strong id="state"></strong><div class="meter-track" aria-hidden="true"><i id="progress"></i></div><p id="lightHint" class="subtle"></p></div>
+<div class="controls"><label class="setting">鏡頭<select id="lens"><option value=".58">35 mm・廣角</option><option value=".43" selected>50 mm・標準</option><option value=".32">75 mm・近景</option></select></label><label class="setting">曝光<select id="exposure"><option value="-1">-1・壓暗</option><option value="0" selected>0・基準</option><option value="1">+1・增亮</option></select></label><div class="row"><button id="guide" aria-pressed="true">輔助線：開</button><button id="time">光線暫停</button></div></div>
+<div class="row shutters"><button id="shoot" class="primary">試拍一張</button></div><p class="subtle status-card" id="status" role="status"></p>
+</section>
+</div>
+<section class="printgroup" id="gallery" hidden><div class="contact">
+<svg id="print" viewBox="0 0 900 600" role="img" aria-label="剛才拍下的照片"><image id="printPhoto" href="../cover.webp"/><ellipse id="printGlow" fill="#ffca8a" opacity=".04"/></svg>
+<div><p class="eyebrow">暗房打樣</p><h2 id="grade" tabindex="-1"></h2><p id="feedback"></p><p class="film" id="best"></p><div class="row"><button id="rep">繼續取景</button><button id="jump">切換拍攝地點</button></div></div></div></section>
+</main>
+<footer><span>Moonlit Stories</span><span>攝影光線情境為遊戲模擬</span></footer>
+<script>
+"use strict";
+const W=900,H=600;
+const scenes=[
+ {name:"燈塔一瞬",eyebrow:"底片 01 ／ 岬角",objective:"等塔燈掃過霧面",brief:"讓塔燈落在右上格交點附近，等燈光剛好掠過濕霧。亮到快看不見燈罩，就太過了。",target:[827,242],anchor:[.73,.33],center:[639,303],phase:.47,clock:10.6,file:"../cover.webp",source:[0,0,900,600],glow:[827,242,139,47],period:["燈還在轉過來","光掠過霧面","燈亮得發白","光轉遠了"],hints:["讓燈塔再靠近框內的右上交點。","等到「光掠過霧面」的時候再拍。","光打在霧上時，基準曝光通常最好。"]},
+ {name:"雨後碼頭",eyebrow:"底片 02 ／ 舊碼頭",objective:"把船艙的暖光留在雨後",brief:"讓船上左邊最亮的窗落在左上格交點附近，等雨薄下來、暖光透出時拍。窗框要看得見，不是只拍到一團光。",target:[164,219],anchor:[.33,.33],center:[293,333],phase:.66,clock:12.3,file:"../rooms.webp",source:[-900,0,1800,1200],glow:[164,219,42,60],period:["雨正密","雨聲鬆了一點","暖光透出","雨霧再合上"],hints:["讓那扇窗再靠近框內的左上交點。","聽不見雨也沒關係：等讀值顯示「暖光透出」。","暖光透出時，把曝光壓暗一格會保住窗框。"]}
+];
+let current=0, center=scenes[0].center.slice(), hold=false,last=performance.now(), drawn=0, elapsed=1.5, show=true, record={};
+try{record=JSON.parse(localStorage.getItem("moonlit-moon-frame-v1")||"{}")||{}}catch{}
+const $=id=>document.getElementById(id), attr=(el,obj)=>Object.entries(obj).forEach(([k,v])=>el.setAttribute(k,v));
+const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+function crop(c,f){const w=W*f,h=H*f;return [lim(c[0]-w/2,0,W-w),lim(c[1]-h/2,0,H-h),w,h]}
+function phase(){return elapsed/scenes[current].clock%1}
+function distance(a,b){return Math.min(Math.abs(a-b),1-Math.abs(a-b))}
+function lightCue(i,p){
+ if(i===0)return p<.34?0:p<.54?1:p<.67?2:3;
+ return p<.29?0:p<.53?1:p<.79?2:3;
+}
+function lightStrength(i,p){return .18+.82*(1-Math.min(1,distance(p,scenes[i].phase)*2.6))**1.6}
+function evaluate(i,b,p,exp){
+ const s=scenes[i],[x,y,w,h]=b,nx=(s.target[0]-x)/w,ny=(s.target[1]-y)/h;
+ const included=nx>.02&&nx<.98&&ny>.02&&ny<.98;
+ const alignment=included?Math.max(0,1-Math.hypot(nx-s.anchor[0],ny-s.anchor[1])*2.05):0;
+ const sync=Math.max(0,1-distance(p,s.phase)*4.4);
+ const ideal=i===0?(p>.54&&p<.67?-1:0):(lightCue(1,p)===2?-1:0);
+ const exposure=exp===ideal?1:Math.abs(exp-ideal)===1?.61:.18;
+ return {included,alignment,sync,exposure,total:Math.round(alignment*55+sync*30+exposure*15)};
+}
+function source(el,s){const [x,y,width,height]=s.source;attr(el,{href:s.file,x,y,width,height})}
+function redrawn(){
+ const v=crop(center,+$("lens").value),[x,y,w,h]=v,s=scenes[current];
+ attr($("frame"),{x,y,width:w,height:h});attr($("shade"),{d:`M0 0H${W}V${H}H0Z M${x} ${y}h${w}v${h}h${-w}Z`});
+ attr($("guides"),{d:`M${x+w/3} ${y}v${h}M${x+w*2/3} ${y}v${h}M${x} ${y+h/3}h${w}M${x} ${y+h*2/3}h${w}`,visibility:show?"visible":"hidden"});
+ attr($("target"),{cx:x+w*s.anchor[0],cy:y+h*s.anchor[1],visibility:show?"visible":"hidden"});
+}
+function lighting(){
+ const s=scenes[current],p=phase(),strength=lightStrength(current,p),e=+$("exposure").value;
+ $("photo").style.filter=`brightness(${.83+strength*.18+e*.14})`;
+ const [cx,cy,rx,ry]=s.glow;attr($("glow"),{cx,cy,rx,ry,opacity:strength*(current?.55:.47)});
+ const state=s.period[lightCue(current,p)];if($("state").textContent!==state)$("state").textContent=state;$("progress").style.width=(p*100)+"%";
+}
+function set(i){
+ current=i;let s=scenes[i];center=s.center.slice();elapsed=1.5;hold=false;last=performance.now();
+ $("label").textContent=s.eyebrow;$("objective").textContent=s.objective;$("brief").textContent=s.brief;
+ $("lightHint").textContent="先取景，再等這一段亮起。想慢慢取景，可以暫停光線。";
+ $("status").textContent=record[i]?"上次最高評分 "+record[i]+"。":"第一張只是試拍，可以無限重來。";
+ $("gallery").hidden=true;source($("photo"),s);$("time").textContent="光線暫停";
+ for(let j=0;j<2;j++)$("task"+j).setAttribute("aria-pressed",String(i===j));
+ redrawn();lighting();
+}
+function position(ev){const r=$("camera").getBoundingClientRect();center=[lim((ev.clientX-r.left)/r.width*W,0,W),lim((ev.clientY-r.top)/r.height*H,0,H)];redrawn()}
+let drag=null;
+$("camera").onpointerdown=e=>{if(e.button!==0)return;drag=e.pointerId;$("camera").setPointerCapture(drag);position(e)};
+$("camera").onpointermove=e=>{if(e.pointerId===drag)position(e)};
+$("camera").onlostpointercapture=()=>drag=null;
+$("camera").onkeydown=e=>{const step=e.shiftKey?8:23,d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];if(!d)return;e.preventDefault();center=[lim(center[0]+d[0],0,W),lim(center[1]+d[1],0,H)];redrawn()};
+$("guide").onclick=()=>{show=!show;$("guide").textContent=show?"輔助線：開":"輔助線：關";$("guide").setAttribute("aria-pressed",String(show));redrawn()};
+$("time").onclick=()=>{hold=!hold;last=performance.now();$("time").textContent=hold?"光線繼續":"光線暫停";$("status").textContent=hold?"光停住了。你還可以移動取景。":"光線繼續變化。";};
+$("lens").onchange=redrawn;$("exposure").onchange=lighting;
+$("task0").onclick=()=>set(0);$("task1").onclick=()=>set(1);
+$("shoot").onclick=()=>{
+ const s=scenes[current],b=crop(center,+$("lens").value),p=phase(),exp=+$("exposure").value,q=evaluate(current,b,p,exp);
+ const pic=$("printPhoto"),strength=lightStrength(current,p);source(pic,s);pic.style.filter=`brightness(${.83+strength*.18+exp*.14})`;
+ const [cx,cy,rx,ry]=s.glow;attr($("printGlow"),{cx,cy,rx,ry,opacity:strength*.10});
+ $("print").setAttribute("viewBox",b.join(" "));const grade=$("grade");grade.textContent=q.total+" 分・"+(q.total>=87?"留在相簿":q.total>=67?"值得再等一點":"再試一張");
+ grade.className=q.total>=87?"outline-ok":"";
+ const miss=[q.alignment<.77,q.sync<.72,q.exposure<.9];$("feedback").textContent=!q.included?"主角沒進到取景框。移動框線，把光源放進來再試。":miss.some(Boolean)?s.hints.filter((_,j)=>miss[j]).join(" "):"光線和構圖都到位。試著換焦段，拍出另一個版本。";
+ record[current]=Math.max(record[current]||0,q.total);try{localStorage.setItem("moonlit-moon-frame-v1",JSON.stringify(record))}catch{}
+ $("best").textContent="本地最高 "+record[current]+" 分 ／ "+s.name;
+ $("gallery").hidden=false;grade.focus();$("status").textContent="已打樣 "+q.total+" 分。";
+};
+$("rep").onclick=()=>$("camera").focus();$("jump").onclick=()=>{set(1-current);$("camera").focus()};
+function tick(t){const dt=Math.min(.2,(t-last)/1000);last=t;if(!hold){elapsed+=Math.max(0,dt);if(t-drawn>=38){drawn=t;lighting();}}requestAnimationFrame(tick)}
+set(0);requestAnimationFrame(tick);
+</script>
+</body></html>
