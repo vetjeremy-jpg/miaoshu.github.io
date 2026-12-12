@@ -5,5 +5,30 @@ async function trainJourney(page,alarm){await page.goto('games/night-train/');co
 test('train supports full tool-combination escape, optional passenger rescue, both endings and save',async({page})=>{test.setTimeout(120000);await trainJourney(page,true);await expect(page.locator('#complete-title')).toContainText('全員平安');await page.reload();await expect(page.locator('#complete-title')).toContainText('全員平安');await page.locator('#next').click();await trainJourney(page,false);await expect(page.locator('#complete-title')).toContainText('寂靜月台');});
 test('platform movement, star collection, jump, pause and save',async({page})=>{await page.goto('games/star-runner/');await page.locator('#start').click();await page.keyboard.down('ArrowRight');await page.waitForTimeout(650);await page.keyboard.up('ArrowRight');expect(Number(await page.locator('#platform').getAttribute('data-x'))).toBeGreaterThan(150);await expect(page.locator('#score')).toContainText('✦ 1/3');const y=Number(await page.locator('#platform').getAttribute('data-y'));await page.keyboard.press('Space');await page.waitForTimeout(140);expect(Number(await page.locator('#platform').getAttribute('data-y'))).toBeLessThan(y-20);await page.locator('#start').click();const x=await page.locator('#platform').getAttribute('data-x');await page.waitForTimeout(150);await expect(page.locator('#platform')).toHaveAttribute('data-x',x);await page.reload();await expect(page.locator('#score')).toContainText('✦ 1/3');});
 for(const width of [320,375,390,430,1280])for(const route of ['crystal-vault','night-train','star-runner','prism-garden'])test(`${route} fits ${width}px without runtime errors`,async({page})=>{const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width,height:844});await page.goto('games/'+route+'/');await expect(page.locator('#level')).not.toBeEmpty();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);if(route==='crystal-vault')await page.locator('[data-move="U"]').click();if(route==='prism-garden')await page.locator('#mirror-0').click();if(route==='night-train'){await page.locator('[data-object="coat"]').click();await expect(page.locator('#inspect')).toBeVisible();}if(route==='star-runner'){await page.locator('#jump').click();await expect(page.locator('#paused')).toBeHidden();}expect(errors).toEqual([]);});
-test('new hub exposes five primary games and preserves archived saves',async({page})=>{await page.goto('games/');await expect(page.locator('.catalogue>a')).toHaveCount(5);for(const route of ['cat-island','crystal-vault','night-train','star-runner','prism-garden'])await expect(page.locator(`.catalogue>a[href="${route}/?release=actions2"]`)).toBeVisible();});
+test('the new moonlit collection replaces all five public entries', async({page})=>{
+  await page.goto('games/');
+  await expect(page.locator('[data-game]')).toHaveCount(5);
+  for(const game of ['courier','theatre','wires','atlas','meteor']){
+    await page.locator('[data-game="'+game+'"] button').click();
+    await expect(page.locator('#stage')).toBeVisible();
+    await expect(page.locator('#stats')).not.toBeEmpty();
+    await page.locator('#back').click();
+  }
+  await page.getByRole('button',{name:/每日挑戰/}).click();
+  await expect(page.locator('#seed')).toContainText('每日挑戰');
+});
+test('a star-chart win saves its medal and keeps the phone layout inside the screen', async({page})=>{
+  const {chart}=await import('../games/moonlit-core.mjs');
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('games/');
+  await page.getByRole('button',{name:'試玩失落星圖'}).click();
+  const c=chart(0,0);
+  for(const [i,v] of c.grid.flat().entries()){
+    if(v) await page.locator('[data-key="cell-'+i+'"]').click();
+  }
+  await expect(page.locator('#report')).toContainText('星圖現形');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.reload();
+  await expect(page.locator('#collection')).toContainText('1／5');
+});
 test('all new games remain playable when storage is denied',async({page})=>{await page.addInitScript(()=>{Storage.prototype.getItem=()=>{throw Error('blocked')};Storage.prototype.setItem=()=>{throw Error('blocked')};});for(const route of ['crystal-vault','night-train','star-runner','prism-garden']){await page.goto('games/'+route+'/');if(route==='night-train')await page.locator('[data-object="coat"]').click();if(route==='star-runner')await page.locator('#jump').click();if(route==='crystal-vault')await page.locator('[data-move="U"]').click();if(route==='prism-garden')await page.locator('#mirror-0').click();await expect(page.locator('#save-note')).toContainText('無法存檔');}});
