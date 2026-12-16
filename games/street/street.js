@@ -1,3 +1,4 @@
+import {headVertices,headTriangles} from './head-mesh.mjs?v=skin4';
 const $=id=>document.getElementById(id), canvas=$('scene'), gl=canvas.getContext('webgl',{antialias:true,alpha:false});
 if(!gl){$('summary').textContent='這台裝置沒有開啟 WebGL，無法顯示 3D 街區。可以回遊戲館選其他遊戲。';$('go').hidden=true;throw Error('WebGL unavailable');}
 const vert='attribute vec3 p,c; uniform vec3 eye; uniform vec2 view; uniform float aspect; varying vec3 color; varying float dep; varying vec3 wp; void main(){vec3 d=p-eye;float x=d.x*cos(view.x)-d.z*sin(view.x);float z=d.z*cos(view.x)+d.x*sin(view.x);float y=d.y*cos(view.y)-z*sin(view.y);z=z*cos(view.y)+d.y*sin(view.y);float clipZ=c.g<.02?z*.99985:z*1.002-.13;gl_Position=vec4(x*1.22/aspect,y*1.22,clipZ,z);color=c;dep=z;wp=p;}';
@@ -18,7 +19,7 @@ void main(){if(color.g<.02){
  gl_FragColor=vec4(sky,1.);return;
  }
  float fog=smoothstep(4.,65.,dep); vec3 c=color;
-if(localPass<.5){float p=noise(wp.xz*.7); float fb=noise(wp.xz*18.+wp.y*11.);
+if(localPass<.5||localPass>1.5){float p=noise(wp.xz*.7); float fb=noise(wp.xz*18.+wp.y*11.);
 float lanternZ=mod(wp.z+9.,14.)-7.;
 float lanternX=abs(wp.x)-7.7;
 float falloff=1./(1.+.19*(lanternX*lanternX+lanternZ*lanternZ)+.045*pow(wp.y-3.7,2.));
@@ -27,11 +28,26 @@ float crossLane=abs(wp.x)-6.5;float strip=1./(1.+crossLane*crossLane*.27);float 
 vec3 reflected=mix(vec3(.14,.43,.57),vec3(.73,.32,.097),smoothstep(-2.,2.,wp.x));
 c=c*(.44+.20*fb)+reflected*strip*lamp*water*(.49+.27*fb);
 vec2 sd=(wp.xz-feet)*vec2(1.7,1.15);c*=1.-.56*(1.-smoothstep(.026,.51,dot(sd,sd))); }
-else if(max(c.r,max(c.g,c.b))<.60 && wp.y>1.7){
+else if(localPass<.5 && max(c.r,max(c.g,c.b))<.60 && wp.y>1.7){
 float mortar=smoothstep(.035,.055,fract(wp.y*5.));c*=.84+.16*fb+.13*mortar*(.55+p);
 }
 vec3 key=mix(vec3(.74,.92,1.07),vec3(1.19,.94,.70),smoothstep(-9.,9.,wp.x));
+if(localPass>1.5){
+ float weave=noise(wp.xz*76.+wp.y*93.);
+ float rust=smoothstep(.03,.15,c.r-c.g)*(1.-smoothstep(.32,.46,c.g));
+ c*=mix(1.,.92+.16*weave,rust);
+ // The moving coat and face respond to the street lights rather than to wall grain.
+ vec3 rim=mix(vec3(.06,.115,.16),vec3(.19,.109,.054),smoothstep(-3.,3.,wp.x));
+ c+=rim*pow(falloff,1.5)*(.36+.27*weave);
+}
 c=mix(c*key*(.786+.35*falloff),vec3(.14,.205,.246),fog*.92);
+}else{
+ float skin=smoothstep(.07,.13,c.r-c.g);
+ float fine=noise(wp.xy*124.+wp.z*77.);
+ float brushed=noise(vec2(wp.x*290.,wp.z*36.+wp.y*77.));
+ vec3 cold=vec3(.13,.205,.28)*(.16+.36*noise(vec2(wp.z*4.,wp.x*13.+wp.y*7.)));
+ vec3 warm=vec3(.104,.052,.021)*smoothstep(1.08,1.53,wp.z);
+ c=c*mix(.92+.12*brushed,.93+.13*fine,skin)+cold*(1.-skin*.78)+warm*(.50+skin*.62);
 }
 gl_FragColor=vec4(pow(max(c,vec3(0.)),vec3(.97)),1.);}`;
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
@@ -128,7 +144,7 @@ const cos8=Float32Array.from({length:NS},(_,j)=>Math.cos(j/NS*Math.PI*2));
 const ring=Float32Array.from({length:NR+1},(_,i)=>Math.sin(i/NR*Math.PI));
 const axis=Float32Array.from({length:NR+1},(_,i)=>(1-Math.cos(i/NR*Math.PI))*.5);
 const lighting=Float32Array.from({length:NS*NR},(_,i)=>.72+.28*Math.sin((i%NS+.5)/NS*6.283+1.0)+.22*Math.sin((Math.floor(i/NS)+.5)/NR*3.14));
-const model={arr:new Float32Array(34*NS*NR*36),n:0}, hand={arr:new Float32Array(6*NS*NR*36),n:0};
+const model={arr:new Float32Array(47*NS*NR*36+headTriangles.length*6),n:0}, hand={arr:new Float32Array(32*NS*NR*36),n:0};
 gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,model.arr.byteLength,gl.DYNAMIC_DRAW);
 const mViews=new Map(), hViews=new Map();
 function submit(o,views){
@@ -156,29 +172,83 @@ function pod(o,a,b,r1,r2,c,rs=1){
  }
  o.n=ptr;
 }
+// Render-only meshes; the simulation and its controls are unchanged.
+const shapeScratch=new Float32Array(16*12*3), headScratch=new Float32Array(headVertices.length);
+function ringsMesh(o,at,rings,col,paint){
+ const N=16, a=shapeScratch;
+ for(let i=0;i<rings.length;i++){
+  const [y,xs,front,back,shift=0]=rings[i];
+  for(let j=0;j<N;j++){
+   const t=j/N*6.2831853, co=Math.cos(t), [x,Y,z]=at(Math.sin(t)*xs,y,shift+co*(co>0?front:back));
+   a.set([x,Y,z],3*(i*N+j));
+  }
+ }
+ let n=o.n;
+ for(let i=0;i<rings.length-1;i++)for(let j=0;j<N;j++){
+  const k=i*N+j,l=i*N+(j+1)%N, theta=(j+.5)/N*6.2831853;
+  const light=.72+.21*Math.cos(theta-.65)+.091*Math.sin(theta*2+.4)+(i%2?.025:0);
+  const cc=paint?paint(i,theta):col;
+  for(const v of [k,l,l+N,k,l+N,k+N]){
+   const m=v*3; o.arr[n++]=a[m];o.arr[n++]=a[m+1];o.arr[n++]=a[m+2];o.arr[n++]=cc[0]*light;o.arr[n++]=cc[1]*light;o.arr[n++]=cc[2]*light;
+  }
+ }
+ o.n=n;
+}
+function propShell(o,at,left,right,low,high,back,front,bevel,color){
+ // Exterior only: a chamfered screen prop with no modeled internal parts.
+ const u=bevel, contour=[[left+u,low],[right-u,low],[right,low+u],[right,high-u],[right-u,high],[left+u,high],[left,high-u],[left,low+u]];
+ const ring=contour.map(([x,y])=>[at(x,y,back),at(x,y,front)]);
+ let n=o.n;
+ const v=(p,k)=>{o.arr[n++]=p[0];o.arr[n++]=p[1];o.arr[n++]=p[2];o.arr[n++]=color[0]*k;o.arr[n++]=color[1]*k;o.arr[n++]=color[2]*k;};
+ for(let i=0;i<8;i++){
+  const a=ring[i],b=ring[(i+1)%8],k=[.45,.65,.86,1.17,1.26,1.06,.71,.53][i];
+  v(a[0],k);v(b[0],k);v(b[1],k);v(a[0],k);v(b[1],k);v(a[1],k);
+ }
+ for(let i=1;i<7;i++){for(const j of [0,i,i+1])v(ring[j][0],.63);for(const j of [0,i+1,i])v(ring[j][1],.54);}
+ o.n=n;
+}
 function ranger(o,x,z,t){
- const warm=[.68,.34,.19], soft=[.20,.23,.26], jacket=[.40,.27,.23], boot=[.12,.14,.16],skin=[.69,.48,.36];
+ const warm=[.63,.36,.20], soft=[.25,.28,.31], jacket=[.55,.30,.18], boot=[.14,.16,.18],skin=[.74,.51,.39];
  const a=rival.angle,c=Math.cos(a),s=Math.sin(a), step=rival.walk;
  const flinch=Math.max(0,rival.stun)*.27, y=.014*Math.cos(t*2)*step-flinch*.25, at=(u,v,w)=>[x+u*c+w*s,v+y,z-u*s+(w-flinch*Math.max(0,v-.65))*c];
  const limb=(a,b,p,q,col,k)=>pod(o,at(...a),at(...b),p,q,col,k);
  const raised=alertAt>=0||muzzle>0, h=raised?rival.raise:0;
  const charcoal=[.13,.15,.16];
- limb([0,.83,0],[0,1.56,0],.23,.285,warm,.60);
- limb([0,1.35,.015],[0,1.62,.018],.072,.073,skin,.95);
- limb([0,1.48,.012],[0,1.80,.017],.106,.107,skin,1.02);
- limb([0,1.638,-.004],[0,1.82,.010],.113,.115,[.18,.12,.10],1.07);
- limb([0,1.566,.102],[0,1.665,.117],.025,.028,skin,.88);
- limb([-.050,1.63,.087],[-.026,1.629,.109],.012,.01,charcoal,.80);
- limb([.050,1.63,.087],[.026,1.629,.109],.012,.01,charcoal,.80);
- limb([-.032,1.541,.086],[.032,1.541,.096],.011,.011,[.41,.29,.25],.65);
- limb([0,1.00,.144],[0,1.46,.151],.016,.021,[.35,.21,.17],.35);
- if(rival.stun>0){
-  limb([-.048,1.19,.157],[.017,1.40,.161],.084,.071,[.62,.055,.066],.48);
-  limb([.025,1.20,.16],[.006,1.03,.151],.025,.011,[.56,.052,.072],.54);
-  const dr=.43-rival.stun;if(dr<.24){
-   const h=1.37+dr*.18-dr*dr*3.3;
-   limb([-.09-dr*.26,h,.19+dr*.35],[-.08-dr*.26,h-.03,.211+dr*.43],.023,.016,[.56,.056,.066],.82);
-   limb([.11+dr*.35,h-.025,.196+dr*.38],[.125+dr*.39,h-.062,.218+dr*.44],.022,.014,[.59,.055,.069],.75);
+ const cloth=[[.84,0,0,0],[.91,.163,.107,.103],[1.05,.186,.129,.117],[1.20,.205,.154,.136],[1.37,.227,.155,.15],[1.48,.225,.121,.129],[1.53,.157,.086,.087],[1.56,.07,.059,.059],[1.57,0,0,0]];
+ ringsMesh(o,at,cloth,warm,(i,a)=>i===0||i===6?[.41,.225,.15]:Math.cos(a)<-.14?[.48,.252,.17]:warm);
+ limb([0,1.395,.014],[0,1.635,.034],.066,.072,skin,.95);
+ // Preserve the scan-derived contours at 360 degrees as the rival turns.
+ const headPose=at;
+ const posedHead=headScratch;
+ for(let i=0;i<headVertices.length;i+=6){
+  const p=headPose(headVertices[i],headVertices[i+1],headVertices[i+2]);
+  posedHead[i]=p[0];posedHead[i+1]=p[1];posedHead[i+2]=p[2];
+ }
+ let cursor=o.n;
+ for(const i of headTriangles){
+  const q=i*6;
+  o.arr[cursor++]=posedHead[q];o.arr[cursor++]=posedHead[q+1];o.arr[cursor++]=posedHead[q+2];
+  o.arr[cursor++]=headVertices[q+3];o.arr[cursor++]=headVertices[q+4];o.arr[cursor++]=headVertices[q+5];
+ }
+ o.n=cursor;
+ for(const side of [-1,1])limb([side*.023,1.405,.148],[side*.085,1.394,.137],.009,.007,[.45,.26,.17],.45);
+ limb([0,1.00,.136],[0,1.47,.157],.010,.011,[.33,.20,.16],.55);
+ // Cosmetic hit feedback only. Stains fade in as the brief spray disappears.
+ const hits=player?.n||0;
+ if(hits){
+  const dr=Math.max(0,.43-rival.stun), ox=[.028,-.051,.046][(hits-1)%3], oy=1.372-((hits-1)%3)*.034;
+  const dark=[.39,.065,.066],wet=[.55,.078,.079];
+  const drip=Math.min(.21,.058+.34*dr+.010*Math.min(4,hits));
+  limb([ox-.045,oy-.075,.15],[ox+.024,oy+.031,.16],.070,.042,dark,.34);
+  limb([ox-.009,oy-.025,.165],[ox+.016,oy+.026,.156],.032,.024,wet,.34);
+  limb([ox+.012,oy-.018,.165],[ox+.026,oy-drip,.158],.021,.006,[.42,.074,.074],.32);
+  if(hits>1)limb([-.048,1.16,.159],[-.088,1.25,.142],.035,.029,[.35,.065,.068],.39);
+  if(dr<.24){
+   for(let i=0;i<6;i++){
+    const f=i%2===0?-1:1,k=.42+i*.12,u=ox+f*(.018+i*.011+dr*k),v=oy+(.16-.053*i)*dr*3.2-dr*dr*3.8,w=.174+dr*(.58+i*.1);
+    const p=(.015-i*.0010)*(1-dr*2.8);
+    limb([u-f*p,v+p,w-p],[u+f*p,v-p*.8,w+p],p,p*.70,i%2?wet:dark,.68);
+   }
   }
  }
  for(const side of [-1,1]){
@@ -186,11 +256,11 @@ function ranger(o,x,z,t){
  limb([side*.12,.99,0],knee,.095,.085,soft,.88);
  limb([knee[0],knee[1]+.065,knee[2]],foot,.071,.06,jacket,.92);
  limb([foot[0],foot[1]+.015,foot[2]-.09],[foot[0],foot[1]-.023,foot[2]+.13],.069,.061,boot,.74);
- const raise=side===1?h:h*.76;
- const elbow=[side*.278,1.11+raise*.24,-q*.14+raise*.25], wrist=[side*(.25-raise*.15),1.04+Math.abs(q)*.12+raise*.36,-q*.28+.115+raise*.42];
+ const raise=(side===1?h:h*.76)*(1-Math.min(.82,flinch*5));
+ const elbow=[side*.278,1.11+raise*.24,-q*.14+raise*.25], wrist=[side*(.25-raise*.15),1.04+Math.abs(q)*.12+raise*.36+(side<0?flinch*1.4:0),-q*.28+.115+raise*.42];
  if(side===1){
   limb([wrist[0],wrist[1]-.06,wrist[2]+.048],[wrist[0],wrist[1]+.092,wrist[2]+.055],.037,.035,charcoal,.85);
-  limb([wrist[0],wrist[1]+.065,wrist[2]+.003],[wrist[0],wrist[1]+.067,wrist[2]+.25],.035,.032,[.22,.25,.27],.57);
+  propShell(o,(x,y,z)=>at(wrist[0]+x,wrist[1]+y,wrist[2]+z),-.028,.028,.043,.093,.001,.248,.008,[.21,.245,.27]);
   if(muzzle>0)limb([wrist[0],wrist[1]+.07,wrist[2]+.245],[wrist[0],wrist[1]+.09,wrist[2]+.43],.065,.018,[1,.68,.23],.83);
  }
  limb([side*.18,1.46,0],elbow,.10,.07,warm,.9);
@@ -199,21 +269,41 @@ function ranger(o,x,z,t){
  }
 }
 function hands(o){
- const sw=.024*Math.sin(stride), lift=.012*Math.abs(Math.cos(stride))*motion, q=recoil, y=lift+.020*q, z=-.13*q;
- const grip=[.095,.108,.125], steel=[.24,.27,.30], skin=[.54,.39,.30];
- pod(o,[.57+sw,-.52,1.02],[.219+sw,-.286+y,1.10+z],.098,.068,[.18,.23,.29]);
- pod(o,[.30+sw,-.38+y,1.04+z],[.145+sw,-.208+y,1.27+z],.077,.064,skin);
- pod(o,[.212+sw,-.326+y,1.14+z],[.183+sw,-.179+y,1.21+z],.059,.058,grip,.91);
- pod(o,[.185+sw,-.193+y,1.055+z],[.162+sw,-.173+y,1.61+z],.075,.060,grip,.67);
- pod(o,[.184+sw,-.153+y,1.065+z],[.162+sw,-.147+y,1.605+z],.053,.053,steel,.46);
- // Cosmetic silhouettes only: catch the street light without adding assets.
- pod(o,[.222+sw,-.144+y,1.16+z],[.203+sw,-.136+y,1.57+z],.009,.007,[.34,.39,.46]);
- pod(o,[.184+sw,-.113+y,1.17+z],[.183+sw,-.098+y,1.24+z],.024,.017,grip);
- pod(o,[.165+sw,-.112+y,1.53+z],[.162+sw,-.100+y,1.56+z],.011,.009,grip);
- if(beam>.105)pod(o,[.162+sw,-.15+y,1.57+z],[.152+sw,-.143+y,1.99+z],.048,.012,[1.0,.68,.29],.8);
+ const sw=.017*Math.sin(stride)-clamp(turnX,-.8,.8)*.012, rise=.010*Math.abs(Math.cos(stride))*motion+Math.sin(frameTime*1.9)*.003, q=recoil;
+ const base=(x,y,z)=>[x+sw+(z-1.22)*.092,y+rise+.025*q+(z-1.15)*q*.06,1.18+(z-1.18)*.83-.11*q];
+ const limb=(a,b,p,r,c,k)=>pod(o,base(...a),base(...b),p,r,c,k);
+ const cold=[.165,.216,.26], cuff=[.22,.273,.32], skin=[.63,.447,.34], shadow=[.52,.35,.274], nail=[.68,.49,.39];
+ // Two sleeves and palms, with separated knuckles and fingertips.
+ limb([.61,-.57,.87],[.230,-.269,1.248],.110,.073,cold,.80);
+ limb([.481,-.465,1.043],[.305,-.358,1.189],.047,.037,[.152,.195,.234],.72);
+ limb([-.28,-.61,.92],[.167,-.293,1.207],.108,.072,[.145,.187,.235],.86);
+ limb([-.038,-.467,1.06],[.120,-.345,1.158],.046,.035,[.139,.177,.213],.79);
+ limb([.289,-.328,1.145],[.253,-.294,1.199],.065,.057,cuff,.86);
+ limb([.082,-.364,1.114],[.128,-.326,1.16],.061,.056,cuff,.93);
+ limb([.299,-.373,1.111],[.216,-.218,1.275],.071,.061,skin,.83);
+ limb([.073,-.386,1.122],[.213,-.245,1.253],.068,.057,shadow,.88);
+ for(let i=0;i<3;i++){
+  const y=-.281-i*.031,z=1.206-i*.023;
+  limb([.267,y,z-.018],[.213,y+.005,z+.086],.025,.022,skin,.93);
+  limb([.232,y+.003,z+.067],[.172,y+.010,z+.090],.024,.016,skin,.88);
+  limb([.181,y+.019,z+.084],[.167,y+.020,z+.088],.011,.010,nail,.76);
+ }
+ limb([.12,-.317,1.225],[.172,-.245,1.304],.034,.024,skin,.94);
+ limb([.155,-.272,1.276],[.225,-.222,1.287],.022,.018,skin,.90);
+ limb([.25,-.270,1.246],[.234,-.205,1.39],.025,.017,skin,.94);
+ // Beveled silhouette and restrained reflected street light; pure visual prop.
+ const frame=[.132,.153,.178], steel=[.256,.295,.338];
+ limb([.201,-.365,1.134],[.199,-.192,1.248],.071,.064,frame,.84);
+ propShell(o,base,.129,.270,-.214,-.137,1.101,1.567,.013,frame);
+ propShell(o,base,.139,.260,-.160,-.100,1.074,1.550,.010,steel);
+ propShell(o,base,.148,.251,-.144,-.103,1.070,1.110,.008,[.278,.311,.345]);
+ for(let i=0;i<4;i++){const z=1.128+i*.023;propShell(o,base,.246,.261,-.154,-.109,z,z+.006,.002,[.16,.188,.216]);}
+ propShell(o,base,.172,.225,-.104,-.087,1.117,1.174,.004,[.119,.142,.17]);
+ propShell(o,base,.189,.211,-.101,-.086,1.49,1.52,.004,[.234,.257,.276]);
+ if(beam>.105)limb([.201,-.134,1.55],[.192,-.127,1.99],.046,.012,[1.0,.68,.29],.8);
 }
 let state='ready', player, rival, keys={}, joy={x:0,y:0}, beam=0, flash=0, hit=0, remaining=60, last=0, age=0, frameTime=0, turn=null, move=null, recoil=0;
-let audio=null, soundOn=false, soundChosen=false, streetBed=null, crackBuffer=null, streetBuffer=null;
+let audio=null, streetBed=null, crackBuffer=null, streetBuffer=null;
 let recordedReport=null, reportDecode=null;
 const reportBytes=fetch(new URL('./close-report.mp3',import.meta.url))
  .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
@@ -232,7 +322,7 @@ function newSound(seconds, sample){
  return b;
 }
 function crack(close){
- if(!soundOn||!audio||audio.state!=='running')return;
+ if(!audio||audio.state!=='running')return;
  crackBuffer??=newSound(.29,(t,n,low)=>{
   // A close, sharp arcade report, plus short echoes from the wet street.
   const attack=Math.min(1,t*3900), fade=Math.min(1,(.29-t)*135);
@@ -250,8 +340,8 @@ function crack(close){
  src.connect(g).connect(audio.destination);src.start();
 }
 function streetMix(){
- if(streetBed&&(!soundOn||state!=='play'||document.hidden)){streetBed.stop();streetBed=null;}
- if(streetBed||!soundOn||state!=='play'||document.hidden||!audio||audio.state!=='running')return;
+ if(streetBed&&(state!=='play'||document.hidden)){streetBed.stop();streetBed=null;}
+ if(streetBed||state!=='play'||document.hidden||!audio||audio.state!=='running')return;
  streetBuffer??=newSound(3,(t,n,low)=>{
   const wind=.78+.10*Math.sin(t*Math.PI*2/3)+.08*Math.sin(t*Math.PI*2*2/3);
   return (.17*n+low*.45)*wind*Math.min(1,t*65,(3-t)*65);
@@ -262,12 +352,7 @@ function streetMix(){
 }
 async function enableStreetSound(){
  const Audio=window.AudioContext||window.webkitAudioContext;
- try{if(soundOn&&Audio){audio??=new Audio();const wake=audio.resume();loadRecordedReport();await wake;streetMix();}else if(audio)await audio.suspend();}catch{}
-}
-function setSound(on){
- soundOn=on;$('sound').textContent=on?'聲音開':'聲音關';
- $('sound').setAttribute('aria-pressed',String(on));
- streetMix();return enableStreetSound();
+ try{if(Audio){audio??=new Audio();const wake=audio.resume();loadRecordedReport();await wake;streetMix();}}catch{}
 }
 function tone(f,end,d,gain=.10){
  if(!audio||audio.state!=='running')return;
@@ -276,7 +361,6 @@ function tone(f,end,d,gain=.10){
  g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(gain,a+.012);g.gain.exponentialRampToValueAtTime(.0001,a+d);
  v.connect(g).connect(audio.destination);v.start(a);v.stop(a+d+.01);
 }
-$('sound').onclick=()=>{soundChosen=true;void setSound(!soundOn);};
 const max=6;
 function reset(){player={x:0,z:-2,yaw:0,pitch:0,n:0,cool:0};rival={x:-.45,z:8,n:0,cool:2.8,stun:0,angle:3.14,walk:0,phase:0};remaining=60;age=0; incoming.on=false;muzzle=0;rival.raise=0;lastCharge=false;hudNodes.charge.hidden=true;hudNodes.dash.classList.toggle('warn',false);$('hurt').classList.toggle('on',false);turnX=turnY=motion=stride=vx=vz=0;beam=0;flash=0;hit=0;recoil=0;dashTime=dashCool=0;alertAt=-1;keys={};joy={x:0,y:0};$('knob').style.transform='';hud();}
 const put=(id,value)=>{const e=hudNodes[id];if(e&&e.textContent!==String(value))e.textContent=value;};
@@ -284,7 +368,7 @@ function hud(){put('you',player.n);put('bot',rival.n);put('clock',Math.ceil(rema
 function modal(title,body,button){$('headline').textContent=title;$('summary').textContent=body;$('go').textContent=button;$('overlay').hidden=false;$('touch').hidden=true;}
 function pause(){if(state!=='play')return;state='pause';streetMix();turn=move=null;keys={};joy={x:0,y:0};$('knob').style.transform='';if(document.pointerLockElement===canvas)document.exitPointerLock();modal('暫停','比分和秒數都會保留。','繼續對戰');}
 function end(){state='end';streetMix();if(document.pointerLockElement===canvas)document.exitPointerLock();modal(player.n===rival.n?'平手':player.n>rival.n?'你贏了！':'對手領先',`這一局 ${player.n}：${rival.n}。`,'再來一局');}
-function go(){if(state==='play')return;if(state!=='pause')reset();$('overlay').hidden=true;$('touch').hidden=false;$('hint').textContent='';state='play';last=performance.now();void setSound(soundChosen?soundOn:true);}
+function go(){if(state==='play')return;if(state!=='pause')reset();$('overlay').hidden=true;$('touch').hidden=false;$('hint').textContent='';state='play';last=performance.now();void enableStreetSound();}
 function free(x,z,rad=.28){return x>-9&&x<9&&z>-12&&z<36&&!solids.some(([a,b,w,d])=>x+rad>a&&x-rad<a+w&&z+rad>b&&z-rad<b+d);}
 function moveEntity(e,dx,dz){if(free(e.x+dx,e.z))e.x+=dx;if(free(e.x,e.z+dz))e.z+=dz;}
 function visible(x,z,a,b){
@@ -390,13 +474,14 @@ function draw(ts){
  const yaw=state==='ready'?Math.sin(frameTime*.45)*.14:player.yaw, pitch=player.pitch+recoil*.029;
  gl.uniform2f(feet,rival.x,rival.z);gl.uniform3f(eye,player.x,eyeH(),player.z);gl.uniform2f(view,yaw,pitch);gl.uniform1f(aspect,W/Math.max(1,H));bind(stat);gl.drawArrays(gl.TRIANGLES,0,staticVertexCount);
  model.n=0;ranger(model,rival.x,rival.z,rival.phase);paintIncoming(model);
- bind(dyn);submit(model,mViews);
+ bind(dyn);gl.uniform1f(localPass,2);submit(model,mViews);gl.uniform1f(localPass,0);
  if(state==='play'){
   hand.n=0;hands(hand);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform3f(eye,0,0,0);gl.uniform2f(view,0,0);gl.uniform1f(localPass,1);submit(hand,hViews);gl.uniform1f(localPass,0);
  }
  requestAnimationFrame(draw);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+document.addEventListener('click',()=>{if(state==='play'&&audio?.state!=='running')void enableStreetSound();},{capture:true});
 for(const id of ['leave-top','leave-overlay'])$(id).addEventListener('click',()=>{
  state='end';streetMix();keys={};joy={x:0,y:0};move=turn=null;incoming.on=false;
  if(document.pointerLockElement===canvas)document.exitPointerLock();

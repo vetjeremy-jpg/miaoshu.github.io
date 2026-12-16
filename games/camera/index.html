@@ -54,7 +54,8 @@ body{background:radial-gradient(ellipse at 13% 0%,#26343a 0%,#172328 35%,#0d171a
 <div><p class="eyebrow">暗房打樣</p><h2 id="grade" tabindex="-1"></h2><p id="feedback"></p><div id="breakdown" class="scores" aria-label="照片評分細項"></div><p class="film" id="best"></p><div class="row"><button id="rep">繼續取景</button><button id="jump">切換拍攝地點</button></div></div></div></section>
 </main>
 <footer><span>Moonlit Stories</span><span>架空港城・模擬相機</span></footer>
-<script>
+<script type="module">
+import {cue} from "../action-audio.mjs?v=1";
 "use strict";
 const W=900,H=600;
 const scenes=[
@@ -136,7 +137,7 @@ function setFocusMode(active){
  focusMode=active;$("focus-mode").textContent=active?"點照片上的主角":"② 點按對焦";$("focus-mode").setAttribute("aria-pressed",String(active));$("camera").closest("figure").classList.toggle("focusmode",active);
 }
 let drag=null;
-$("camera").onpointerdown=e=>{if(e.button!==0)return;if(focusMode){focusAt=pointFrom(e);setFocusMode(false);redrawn();lighting();$("status").textContent="已鎖定對焦。";$("photoLabel").textContent="③ 焦點已鎖定，可以按「拍下這張」。";return}drag=e.pointerId;$("camera").setPointerCapture(drag);position(e)};
+$("camera").onpointerdown=e=>{if(e.button!==0)return;if(focusMode){focusAt=pointFrom(e);cue("focus");setFocusMode(false);redrawn();lighting();$("status").textContent="已鎖定對焦。";$("photoLabel").textContent="③ 焦點已鎖定，可以按「拍下這張」。";return}drag=e.pointerId;$("camera").setPointerCapture(drag);position(e)};
 $("camera").onpointermove=e=>{if(e.pointerId===drag)position(e)};
 $("camera").onlostpointercapture=()=>drag=null;
 $("camera").onkeydown=e=>{const step=e.shiftKey?8:23,d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];if(e.key==="Enter"&&focusMode){e.preventDefault();const [x,y,w,h]=crop(center,settings().lens);focusAt=[x+w/2,y+h/2];setFocusMode(false);redrawn();lighting();$("status").textContent="已鎖定框中央。";return}
@@ -148,7 +149,7 @@ $("lens").onchange=()=>{redrawn();lighting()};
 $("focus-mode").onclick=()=>{setFocusMode(!focusMode);if(focusMode){$("status").textContent="點取景畫面的主體鎖焦。鍵盤選框中央可按 Enter。";$("photoLabel").textContent="② 現在點畫面中的主體，對焦圈就會鎖住。";}};
 $("focus-reset").onclick=()=>{focusAt=null;setFocusMode(false);redrawn();lighting();$("status").textContent="已回到中央對焦。";};
 $("task0").onclick=()=>set(0);$("task1").onclick=()=>set(1);
-$("shoot").onclick=()=>{
+$("shoot").onclick=()=>{cue("shutter");
  const s=scenes[current],o=settings(),b=crop(center,o.lens),p=phase(),q=evaluate(current,b,p,o,focusAt);
  const pic=$("printPhoto"),strength=lightStrength(current,p);source(pic,s);
  const brightness=lim(.68*(2**(q.ev*.46)),.22,1.8)+strength*.29;

@@ -58,10 +58,10 @@
 <main>
 <section id="landing" class="hero"><div class="hero-copy"><p class="eyebrow">一九六五年・北岸・零時四十七分</p><h1>凌晨電台</h1><p>你是深夜電台的值班主持人。從桌上挑磁帶，排出一集節目，播完看看聽眾怎麼回應。</p><div class="row"><button class="major" id="start">開始第一關：颱風過境後</button></div><p id="saved" class="muted" hidden></p></div></section>
 <div class="studio" id="studio" hidden>
-<section class="studio-board"><p class="eyebrow">北岸 AM 電台・深夜直播間</p><h1 id="title" tabindex="-1">颱風過境後</h1><p>排六卷錄音，告訴聽眾渡輪改去哪裡。</p></section><section class="meters"><div id="tape-coach" class="tape-coach"><p id="tape-goal"></p><button class="major" id="first-tape">把開場訊號放到第 1 格</button></div><div class="meter-head"><h2>播出順序</h2><span id="power" class="eyebrow"></span></div><div id="sequence" class="sequence" aria-label="播出順序"></div><p id="live" aria-live="polite" class="notice"></p><audio id="tape-audio" preload="none"></audio><div class="row program-play"><button class="major" id="air">③ 播出節目</button></div><section class="sheet"><p class="console-steps">本班播出提示</p><p id="mandate"></p><details class="show-brief"><summary>這一班的故事</summary><p id="scene"></p></details><div class="row"><button id="sound" aria-pressed="false">開聲音・試音</button><details class="mix-options" id="native-check"><summary>還是沒聲音？用播放器試音</summary><audio controls preload="none" id="native-player" src="./audio/call.mp3?v=aircheck4" aria-label="電台開場試音"></audio><p id="native-report" class="muted" role="status">按三角形播放。這個試音和遊戲的聲音開關分開。</p></details><button id="home">離開本班</button></div></section><div class="bench" aria-label="播音控制台">
+<section class="studio-board"><p class="eyebrow">北岸 AM 電台・深夜直播間</p><h1 id="title" tabindex="-1">颱風過境後</h1><p>排六卷錄音，告訴聽眾渡輪改去哪裡。</p></section><section class="meters"><div id="tape-coach" class="tape-coach"><p id="tape-goal"></p><button class="major" id="first-tape">把開場訊號放到第 1 格</button></div><div class="meter-head"><h2>播出順序</h2><span id="power" class="eyebrow"></span></div><div id="sequence" class="sequence" aria-label="播出順序"></div><p id="live" aria-live="polite" class="notice"></p><audio id="tape-audio" preload="none"></audio><div class="row program-play"><button class="major" id="air">③ 播出節目</button></div><section class="sheet"><p class="console-steps">本班播出提示</p><p id="mandate"></p><details class="show-brief"><summary>這一班的故事</summary><p id="scene"></p></details><div class="row"><button id="home">離開本班</button></div></section><div class="bench" aria-label="播音控制台">
 <div class="bench-top"><p class="eyebrow">北岸 AM 電台・混音台</p><span id="air-lamp" class="lamp">待機</span></div>
 <div class="dial-plate"><div class="strip"><div class="monitor-head"><b>訊號電平</b><span class="muted" id="vu-name">待機</span></div><svg viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><path id="wave" d="M0 18 H100"></path></svg><div id="vu" class="meter-tiles" aria-hidden="true"></div></div>
-</div><details class="mix-options"><summary>想細調？打開混音推桿</summary><div class="slider"><label for="gain">播出電平 <output id="gain-out" for="gain">68%</output></label><input id="gain" type="range" min="0" max="100" value="68" aria-describedby="gain-help"><small id="gain-help">試聽或播出時調整。紅格表示訊號過強。</small></div></details>
+</div>
 <p class="progress-note" id="transport">轉盤停止</p><div class="deckline" aria-hidden="true"><i id="progress-line"></i></div>
 </div></section>
 <section class="tape-room"><p class="eyebrow">桌上的六卷磁帶</p><h2>挑下一卷磁帶</h2><p class="muted">「試聽」不會改順序；想播這一卷，再按「放入」。放錯了，可以從上面的格子抽回。</p><div id="clips" class="mix"></div><p class="notice" id="cue-feedback" aria-live="polite"></p><div class="row"><button id="undo">抽回最後一段</button><button id="preview">試聽最後一卷</button></div><p class="wide-note muted">收音機旁的人會照你排的順序聽。至少留一小段安靜，讓重要的話落地。</p></section>
@@ -84,15 +84,9 @@ const shifts=[
  {name:"寫給山另一頭的人",scene:"凌晨兩點，船班已停。山路另一頭的人來電，說她只想聽那封沒有署名的信；值班員提醒你，電池快沒了，不能把音樂整夜開著。",rule:"先放呼號。接著把舊鋼琴、遠地來信、清晨潮聲連著排。不播渡口口訊，最後放熄燈記號。",power:6,checks:[["呼號放在第一格",a=>a[0]==="call"],["相鄰順序是「舊鋼琴、遠地來信、清晨潮聲」",a=>a.some((k,i)=>k==="piano"&&a[i+1]==="letter"&&a[i+2]==="tide")],["不播已過時的渡口口訊",a=>!a.includes("pier")],["用熄燈記號收尾",a=>a[5]==="tone"]]}
 ];
 const $=id=>document.getElementById(id);
-let chosen=0,queue=[],busy=false,token=0,sound=false,liveSlot=-1,done=false;
-let gain=68,frame=0,cueTicket=0,monitor=null,signalTime=0,cleanTime=0,quietTime=0,peakTime=0;
+let chosen=0,queue=[],busy=false,token=0,liveSlot=-1,done=false;
+const gain=68;let frame=0,cueTicket=0,monitor=null,signalTime=0,cleanTime=0,quietTime=0,peakTime=0;
 const deck=$("tape-audio");
-const nativePlayer=$("native-player"), nativeReport=$("native-report");
-nativePlayer.addEventListener("playing",()=>{deck.pause();nativeReport.textContent="開場錄音已開始播放。";});
-nativePlayer.addEventListener("timeupdate",()=>{if(!nativePlayer.paused)nativeReport.textContent=`開場試音播放中・${nativePlayer.currentTime.toFixed(1)} 秒`;});
-nativePlayer.addEventListener("ended",()=>{nativeReport.textContent="開場試音播完了。";});
-nativePlayer.addEventListener("error",()=>{nativeReport.textContent="這次沒載到試音。可以照文字玩，或重新整理再試。";});
-
 const guide=[["call","pier","letter","piano","tide","tone"],["call","piano","letter","tide","tide","tone"]];
 const suggested=()=>queue.length<6&&queue.every((k,i)=>k===guide[chosen][i])?guide[chosen][queue.length]:null;
 const DURATION={"call":4.175,"pier":6.959,"letter":5.303,"piano":3.383,"tide":3.071,"tone":2.927};
@@ -106,7 +100,7 @@ function render(){
  const next=suggested();
  $("first-tape").hidden=!next;
  $("first-tape").textContent=next?(queue.length?`第 ${queue.length+1} 格：放入「${tape[next].title}」`:"把開場訊號放到第 1 格"):"";
- $("tape-goal").textContent=queue.length===0?"按下面的按鈕。第 1 格會自動填入開場訊號「此地呼號」，不用拖拉，也不用先開聲音。":queue[0]!=="call"?"第一格要放「此地呼號」。先從第一格抽回其他錄音。":queue.length===6?"六格排好了。點「播出節目」，看看聽眾的反應。":queue.length===1&&chosen===0?"第一格排好了。接著試聽「渡口口訊」，讓聽眾先知道去哪裡搭船。":`已排 ${queue.length}／6 卷。從下面挑下一段，按「放入」。`;
+ $("tape-goal").textContent=queue.length===0?"按下面的按鈕。第 1 格會自動填入開場訊號「此地呼號」，不用拖拉，點了就會播放。":queue[0]!=="call"?"第一格要放「此地呼號」。先從第一格抽回其他錄音。":queue.length===6?"六格排好了。點「播出節目」，看看聽眾的反應。":queue.length===1&&chosen===0?"第一格排好了。接著試聽「渡口口訊」，讓聽眾先知道去哪裡搭船。":`已排 ${queue.length}／6 卷。從下面挑下一段，按「放入」。`;
  $("power").textContent="備用電量 "+remaining()+" ／ "+shifts[chosen].power;
  const seq=$("sequence");seq.replaceChildren();
  for(let i=0;i<6;i++){
@@ -125,7 +119,6 @@ function render(){
   card.querySelector(".cue-btn").disabled=busy;
  }
  $("undo").disabled=busy||done||!queue.length;$("preview").disabled=busy||done||!queue.length;$("air").disabled=busy||done||queue.length!==6;
- $("sound").setAttribute("aria-pressed",String(sound));$("sound").textContent=sound?"聲音：開":"開聲音・試音";
 }
 function start(i,focusTitle=true){cancelAir();chosen=i;queue=[];done=false;$("landing").hidden=true;$("studio").hidden=false;$("result").hidden=true;
  const info=shifts[i];$("title").textContent=info.name;$("scene").textContent=info.scene;$("mandate").textContent=info.rule;$("live").textContent="";$("cue-feedback").textContent="";render();if(focusTitle)$("title").focus();}
@@ -133,7 +126,6 @@ function fromStudio(){cancelAir();$("studio").hidden=true;$("landing").hidden=fa
 function cancelAir(){token++;cueTicket++;busy=false;liveSlot=-1;stopNotes();setMonitor(null)}
 function stopNotes(){deck.pause();try{deck.currentTime=0;}catch{}}
 function play(k){
- nativePlayer.pause();
  const file="audio/"+k+".mp3?v=aircheck4";
  if(deck.getAttribute("src")!==file)deck.setAttribute("src",file);
  else {try{deck.currentTime=0;}catch{}}
@@ -141,11 +133,6 @@ function play(k){
  return Promise.resolve(deck.play());
 }
 const levelRatio=()=>gain/64;
-function setGain(v){
- gain=Math.max(0,Math.min(100,Number(v)||0));$("gain-out").value=gain+"%";$("gain-out").textContent=gain+"%";
- deck.volume=Math.max(0,Math.min(1,gain/68));
-}
-$("gain").addEventListener("input",e=>setGain(e.target.value));
 function setMonitor(k,mode="",seconds=0){
  cancelAnimationFrame(frame);
  document.querySelector(".tape-card.active")?.classList.remove("active");
@@ -184,12 +171,12 @@ async function audition(k){
  try{
   await play(k); // Invoked directly from the tap for iPhone playback.
   if(request!==cueTicket||busy||$("studio").hidden)return;
-  sound=true;setMonitor(k,"cue",DURATION[k]);
+  setMonitor(k,"cue",DURATION[k]);
   $("cue-feedback").textContent=message;
   $("live").textContent=message;
  }catch{
   if(request!==cueTicket||busy||$("studio").hidden)return;
-  sound=false;setMonitor(null);
+  setMonitor(null);
   const fallback="這次沒有播出聲音。可再點一次試聽。"+message;
   $("cue-feedback").textContent=fallback;$("live").textContent=fallback;
  }
@@ -208,23 +195,18 @@ Object.entries(tape).forEach(([id,t])=>{
  const buttons=build("div","tape-btns");
  const cue=build("button","cue-btn","試聽");cue.type="button";cue.setAttribute("aria-label","試聽"+t.title);cue.onclick=()=>audition(id);
  const add=build("button","","放入");add.type="button";add.dataset.queue=id;add.setAttribute("aria-label","放入"+t.title);
- add.onclick=()=>{if(add.disabled)return;queue.push(id);$("live").textContent=`第 ${queue.length} 格排入「${t.title}」。`;render();
+ add.onclick=()=>{if(add.disabled)return;queue.push(id);$("live").textContent=`第 ${queue.length} 格排入「${t.title}」。`;render();void audition(id);
   if(add.disabled){const n=$("clips").querySelector("[data-queue]:not(:disabled)");(n||($("air").disabled?$("undo"):$("air"))).focus({preventScroll:true})}
  };
  buttons.append(cue,add);card.append(reel,body,buttons);$("clips").append(card);
 });
 $("first-tape").onclick=()=>{
  const k=suggested();if(!k||busy||done)return;
- const first=queue.length===0;const clip=$("clips").querySelector('[data-queue="'+k+'"]');
+ const clip=$("clips").querySelector('[data-queue="'+k+'"]');
  clip.click();
  if(suggested())$("first-tape").focus({preventScroll:true});else if(queue.length===6)$("air").focus({preventScroll:true});
- if(first&&sound)void audition(k);
 };
 $("start").onclick=()=>start(0);$("home").onclick=fromStudio;$("again").onclick=()=>start(chosen);$("next").onclick=()=>start(1-chosen);
-$("sound").onclick=()=>{
- if(sound){cueTicket++;sound=false;stopNotes();setMonitor(null);$("live").textContent="聲音已關。";render();}
- else if(!busy){void audition("call");}
-};
 $("undo").onclick=()=>{if(queue.length)removeAt(queue.length-1)};
 $("preview").onclick=()=>{const k=queue.at(-1);if(k)audition(k)};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -240,10 +222,12 @@ function conclude(){
  $("evaluation").append(build("li","muted","混音紀錄："+quality));
  $("result").hidden=false;$("live").textContent="本班播出結束。";render();$("verdict").focus();}
 $("air").onclick=async()=>{if(queue.length!==6||busy||done)return;const my=++token;cueTicket++;busy=true;signalTime=0;cleanTime=0;quietTime=0;peakTime=0;stopNotes();render();
- for(let i=0;i<6;i++){if(my!==token)return;const k=queue[i];liveSlot=i;render();$("live").textContent=tape[k].title+"："+tape[k].visual;setMonitor(k,"air",DURATION[k]);if(sound)play(k).catch(()=>{if(my===token){sound=false;$("cue-feedback").textContent="播放未能繼續，仍可照畫面讀取節目內容。";render();}});await pause(DURATION[k]*1000);}
+ for(let i=0;i<6;i++){if(my!==token)return;const k=queue[i];liveSlot=i;render();$("live").textContent=tape[k].title+"："+tape[k].visual;setMonitor(k,"air",DURATION[k]);play(k).catch(()=>{if(my===token){$("cue-feedback").textContent="播放未能繼續，仍可照畫面讀取節目內容。";render();}});await pause(DURATION[k]*1000);}
  if(my===token)conclude();
 };
-// The game hall link opens the playable first shift directly. No sound or motion starts until a tap.
+window.addEventListener("pagehide",cancelAir);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAir();render();}});
+// The first tape placement, preview, and broadcast each start playback from the gameplay action.
 start(0,false);
 </script>
 </body></html>

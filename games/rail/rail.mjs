@@ -83,7 +83,7 @@ function openGuide(){
 }
 $('guide-start').onclick=()=>$('try').click();
 $('guide-skip').onclick=()=>{closeGuide();setMode(false);$('try').focus();status('準備好了就選「試接一班」。');};
-$('guide-replay').onclick=()=>{openGuide();guidePanel.scrollIntoView({block:'nearest'});};
+$('guide-replay').onclick=()=>{void enableRailSound();openGuide();guidePanel.scrollIntoView({block:'nearest'});};
 function drive(){
  if(!g||g.done||paused!==null)return;
  const t=now();
@@ -94,7 +94,7 @@ function drive(){
  frameId=requestAnimationFrame(drive);
 }
 function start(level){
- if(audioPreference!==false)enableRailSound();
+ void enableRailSound(true);
  closeGuide();cancelAnimationFrame(frameId);g=create(level,$('assist').getAttribute('aria-pressed')==='true');t0=el();nextBeat=LEAD;paused=null;$('veil').hidden=true;
  lastPaint=-Infinity;nodes.clear();$('signals').replaceChildren();pulses=[null,null];setMode(true);$('result').hidden=true;$('state').textContent=levels[level].name;
  status('燈進金線時再按：短號點一下，長號按住。');updates();render(0);frameId=requestAnimationFrame(drive);
@@ -116,8 +116,8 @@ function pauseGame(){
  for (const [lane] of active){ pads[lane].classList.remove('down');const n=g.states[lane];if(n){n.status='wait';n.at=paused;n.end=Math.max(n.end,paused+230);g.states[lane]=null;} }
  active.clear();render(paused);$('veil').hidden=false;$('resume').focus({preventScroll:true});
 }
-function resume(){if(paused===null)return;t0=el()-paused;paused=null;$('veil').hidden=true;$('pause').focus({preventScroll:true});frameId=requestAnimationFrame(drive)}
-function down(lane,source){if(guideEvent(lane,source,true))return;if(!g||g.done||paused!==null||active.has(lane))return;active.set(lane,source);pads[lane].classList.add('down');event(press(g,lane,now()));updates();if(g.done){cancelAnimationFrame(frameId);render(now());finish();}}
+function resume(){if(paused===null)return;void enableRailSound();t0=el()-paused;paused=null;$('veil').hidden=true;$('pause').focus({preventScroll:true});frameId=requestAnimationFrame(drive)}
+function down(lane,source){if(guideState!==null&&ctx?.state!=='running')void enableRailSound();if(guideEvent(lane,source,true))return;if(!g||g.done||paused!==null||active.has(lane))return;active.set(lane,source);pads[lane].classList.add('down');event(press(g,lane,now()));updates();if(g.done){cancelAnimationFrame(frameId);render(now());finish();}}
 function up(lane,source){if(guideEvent(lane,source,false))return;if(active.get(lane)!==source)return;active.delete(lane);pads[lane].classList.remove('down');if(!g||g.done||paused!==null)return;event(release(g,lane,now()));updates();if(g.done){cancelAnimationFrame(frameId);render(now());finish();}}
 for(const [i,b] of pads.entries()){
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.disabled)return;b.setPointerCapture(e.pointerId);down(i,e.pointerId);});
@@ -131,18 +131,17 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelGuid
 $('try').onclick=()=>start(0);$('slow').onclick=()=>start(1);$('fast').onclick=()=>start(2);$('retry').onclick=()=>start(g.level);
 $('pause').onclick=pauseGame;$('resume').onclick=resume;
 $('assist').onclick=()=>{let on=$('assist').getAttribute('aria-pressed')!=='true';$('assist').setAttribute('aria-pressed',String(on));$('assist').textContent='容錯輔助：'+(on?'開':'關')};
-let audioPreference=null;try{const v=localStorage.getItem('moonlit-rail-sound-v1');if(v!==null)audioPreference=v==='on';}catch{}
 let soundRequest=0;
-function paintSound(){const b=$('audio');b.setAttribute('aria-pressed',String(sounds));b.textContent=sounds?'聲音開':'聲音關';}
-async function enableRailSound(){
+async function enableRailSound(chime=false){
  const request=++soundRequest;
- try{ctx??=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();if(request!==soundRequest||audioPreference===false)return;sounds=ctx.state==='running';paintSound();if(sounds)sound('hit');}
- catch{if(request===soundRequest){sounds=false;paintSound();}}
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+  ctx??=new Audio();if(ctx.state!=='running')await ctx.resume();
+  if(request!==soundRequest||document.hidden)return;sounds=ctx.state==='running';if(sounds&&chime)sound('hit');
+ }catch{if(request===soundRequest)sounds=false;}
 }
-$('audio').onclick=()=>{
- audioPreference=!sounds;try{localStorage.setItem('moonlit-rail-sound-v1',audioPreference?'on':'off');}catch{}
- if(audioPreference){enableRailSound();}else{soundRequest++;sounds=false;paintSound();}
-};
+document.addEventListener('click',()=>{if(g&&!g.done&&paused===null&&ctx?.state!=='running')void enableRailSound();},{capture:true});
+window.addEventListener('pagehide',()=>{soundRequest++;sounds=false;void ctx?.suspend().catch(()=>{});});
 
 function render(time){
  const w=view.clientWidth,h=view.clientHeight, d=Math.min(1.5,devicePixelRatio||1);

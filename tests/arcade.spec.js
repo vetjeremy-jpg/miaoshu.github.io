@@ -9,11 +9,15 @@ test('the revamped hub exposes seven entry cards and links back home', async ({p
   await page.goto('games/');
   await expect(page.locator('[data-arcade-entry]')).toHaveCount(7);
   await expect(page.getByRole('link', {name: '回喵叔網站'})).toHaveAttribute('href', '../');
+  await expect(page.locator('#case-link')).toBeHidden();
+  await expect(page.locator('#hall-gate-content')).toHaveAttribute('inert', '');
+  await expect(page.locator('#hall-entry-note')).toBeVisible();
+  await page.locator('#ring-entrance-label').click();
+  await expect(page.locator('#case-link')).toBeHidden();
+  await page.locator('#hall-entry').click();
   await page.locator('#case-link').click();
   await expect(page.locator('#game')).toBeVisible();
   await page.locator('#back').click();
-  await expect(page.locator('#hall-gate-content')).toHaveAttribute('inert', '');
-  await expect(page.locator('#hall-entry-note')).toBeVisible();
   for (const route of ['street','crossing','radio','camera','rail','restoration']) {
     await page.locator('#hall-entry').click();
     await expect(page.locator('#hall-entry')).toHaveAttribute('aria-expanded', 'true');
@@ -36,6 +40,7 @@ for (const width of [390, 1280]) test(`playable first moves and legacy entries a
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   };
   await go('');
+  await page.locator('#hall-entry').click();
   await page.locator('#case-link').click();
   await page.locator(".prologue .decision button").first().click();
   await page.getByRole('button',{name:/跟著查/}).click();

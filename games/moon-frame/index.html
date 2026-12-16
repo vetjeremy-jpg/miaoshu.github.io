@@ -32,7 +32,8 @@
 <div><p class="eyebrow">暗房打樣</p><h2 id="grade" tabindex="-1"></h2><p id="feedback"></p><p class="film" id="best"></p><div class="row"><button id="rep">繼續取景</button><button id="jump">切換拍攝地點</button></div></div></div></section>
 </main>
 <footer><span>Moonlit Stories</span><span>攝影光線情境為遊戲模擬</span></footer>
-<script>
+<script type="module">
+import {cue} from "../action-audio.mjs?v=1";
 "use strict";
 const W=900,H=600;
 const scenes=[
@@ -84,7 +85,7 @@ function set(i){
 }
 function position(ev){const r=$("camera").getBoundingClientRect();center=[lim((ev.clientX-r.left)/r.width*W,0,W),lim((ev.clientY-r.top)/r.height*H,0,H)];redrawn()}
 let drag=null;
-$("camera").onpointerdown=e=>{if(e.button!==0)return;drag=e.pointerId;$("camera").setPointerCapture(drag);position(e)};
+$("camera").onpointerdown=e=>{if(e.button!==0)return;cue("focus");drag=e.pointerId;$("camera").setPointerCapture(drag);position(e)};
 $("camera").onpointermove=e=>{if(e.pointerId===drag)position(e)};
 $("camera").onlostpointercapture=()=>drag=null;
 $("camera").onkeydown=e=>{const step=e.shiftKey?8:23,d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];if(!d)return;e.preventDefault();center=[lim(center[0]+d[0],0,W),lim(center[1]+d[1],0,H)];redrawn()};
@@ -92,7 +93,7 @@ $("guide").onclick=()=>{show=!show;$("guide").textContent=show?"輔助線：開"
 $("time").onclick=()=>{hold=!hold;if(hold)stop();else schedule();$("time").textContent=hold?"光線繼續":"光線暫停";$("status").textContent=hold?"光停住了。你還可以移動取景。":"光線繼續變化。";};
 $("lens").onchange=redrawn;$("exposure").onchange=lighting;
 $("task0").onclick=()=>set(0);$("task1").onclick=()=>set(1);
-$("shoot").onclick=()=>{
+$("shoot").onclick=()=>{cue("shutter");
  const s=scenes[current],b=crop(center,+$("lens").value),p=phase(),exp=+$("exposure").value,q=evaluate(current,b,p,exp);
  const pic=$("printPhoto"),strength=lightStrength(current,p);source(pic,s);pic.style.filter=`brightness(${.83+strength*.18+exp*.14})`;
  const [cx,cy,rx,ry]=s.glow;attr($("printGlow"),{cx,cy,rx,ry,opacity:strength*.10});

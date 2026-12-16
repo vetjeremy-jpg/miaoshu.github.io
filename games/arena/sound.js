@@ -1,20 +1,15 @@
 'use strict';
 // Recorded CC0 effects; attribution in index.html. Score: Aphelion by Scott Buckley, CC BY 4.0.
 const arenaSound=(()=>{
- const music=document.getElementById('orbit-music'), button=document.getElementById('arena-audio');
- let stage='menu', enabled=true, primed=false, ctx, main, reflection, engine, engineAmp, bank={}, next=0, run=0, active=new Set();
+ const music=document.getElementById('orbit-music');
+ let stage='menu',  ctx, main, reflection, engine, engineAmp, bank={}, next=0, active=new Set();
  const files={shot:'arena-blaster.mp3',hit:'impact-target-v7.mp3',hitSelf:'impact-player-v7.mp3',explode:'arena-explosion.mp3'};
  const fetches={}, decoded={}, pending={};
  const cap=(x,a,b)=>Math.max(a,Math.min(b,x));
- function paint(){button.textContent=enabled?'聲音：開':'聲音：關';button.setAttribute('aria-pressed',String(enabled));}
- function audition(withMusic=true){
-  if(!enabled||document.hidden)return;
-  if(withMusic){
-   primed=true;
-   const stamp=++run;
-   music.volume=.75;
-   try{const play=music.play();if(play?.catch)play.catch(()=>{if(run===stamp)button.title='瀏覽器沒有播出音樂，可以再點聲音開關試一次。';});}catch{}
-  }
+ function audition(){
+  if(document.hidden)return;
+  if(music.paused){music.volume=.75;try{Promise.resolve(music.play()).catch(()=>{});}catch{}}
+
   try{
    const Audio=window.AudioContext||window.webkitAudioContext;
    if(!ctx&&Audio){
@@ -35,7 +30,7 @@ const arenaSound=(()=>{
   }catch{}
  }
  function hush(){
-  run++;music.pause();
+  music.pause();
   if(ctx&&main){engineAmp?.gain.setTargetAtTime(0,ctx.currentTime,.022);main.gain.setTargetAtTime(0,ctx.currentTime,.012);}
   for(const src of active){try{src.stop();}catch{}}active.clear();
  }
@@ -48,10 +43,9 @@ const arenaSound=(()=>{
   // Let the final impact decay, but never resume sound on an ended round.
   setTimeout(()=>{if(stage==='done')hush();},950);
  }
- button.addEventListener('click',()=>{if(!primed&&enabled){audition();return;}enabled=!enabled;paint();if(enabled)audition();else hush();});
+ document.addEventListener('click',()=>{if(stage==='play'&&(music.paused||ctx?.state!=='running'))audition();},{capture:true});
  window.addEventListener('pagehide',hush);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();else if(stage==='play' && enabled)audition();});
- paint();
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();else if(stage==='play' )audition();});
  function load(kind){
   if(!ctx||!files[kind])return Promise.resolve(null);
   if(decoded[kind])return Promise.resolve(decoded[kind]);
@@ -104,24 +98,11 @@ const arenaSound=(()=>{
   active.add(src);src.onended=()=>active.delete(src);src.start();
  }
  function fx(kind,friendly=true,position=0){
-  if(!enabled||stage!=='play'||ctx?.state!=='running'||!main)return;
+  if(stage!=='play'||ctx?.state!=='running'||!main)return;
   playBuffer(kind,decoded[kind]??(bank[kind]??=make(kind)),friendly,position);
  }
- let sampleToken=0;
- document.querySelectorAll('[data-arena-sample]').forEach(el=>el.addEventListener('click',async()=>{
-  const status=document.getElementById('arena-audio-status');
-  if(stage==='play'){status.textContent='請先暫停對戰再試聽。';return;}
-  if(!enabled){status.textContent='請先開啟聲音。';return;}
-  const token=++sampleToken, stamp=run, kind=el.dataset.arenaSample;
-  status.textContent='';audition(false);
-  const asset=decoded[kind]??await load(kind);
-  if(token!==sampleToken||run!==stamp||stage==='play'||document.hidden||!enabled)return;
-  if(!asset||ctx?.state!=='running'){status.textContent='沒能播放，請再點一次。';return;}
-  for(const current of active){try{current.stop();}catch{}}active.clear();
-  playBuffer(kind,asset,true,{shot:-.7,hit:.7,hitSelf:0,explode:.38}[kind]??0);
- }));
  function drive(speed,boost=false){
-  if(!enabled||stage!=='play'||ctx?.state!=='running'||!engineAmp||ctx.currentTime<next)return;
+  if(stage!=='play'||ctx?.state!=='running'||!engineAmp||ctx.currentTime<next)return;
   next=ctx.currentTime+.065;
   const v=cap(speed/191,0,1);
   engine.frequency.setTargetAtTime(46+22*v+(boost?26:0),ctx.currentTime,.08);
