@@ -12,7 +12,13 @@ test('the revamped hub exposes seven entry cards and links back home', async ({p
   await page.locator('#case-link').click();
   await expect(page.locator('#game')).toBeVisible();
   await page.locator('#back').click();
+  await expect(page.locator('#hall-gate-content')).toHaveAttribute('inert', '');
+  await expect(page.locator('#hall-entry-note')).toBeVisible();
   for (const route of ['street','crossing','radio','camera','rail','restoration']) {
+    await page.locator('#hall-entry').click();
+    await expect(page.locator('#hall-entry')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#hall-gate-content')).not.toHaveAttribute('inert', '');
+    await expect(page.locator('#hall-entry-note')).toBeHidden();
     await page.locator(`[data-arcade-entry][href="./${route}/"]`).click();
     await expect(page).toHaveURL(new RegExp(`/games/${route}/$`));
     if (route === 'street') await page.locator('#leave-overlay').click(); else await page.locator('a[href="../"]').first().click();
