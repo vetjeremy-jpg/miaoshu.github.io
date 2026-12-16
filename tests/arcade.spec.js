@@ -73,19 +73,26 @@ for(const width of [320,390,1280]) test(`the cover guides players diagonally to 
  await page.setViewportSize({width,height:852});await page.goto('games/');
  const label=page.locator('#ring-entrance-label'),center=page.locator('#hall-entry'),line=page.locator('.cover-trace');
  await expect(label).toBeVisible();
- await expect(label).toHaveCSS('animation-name','entrance-edge');
- await expect(center.locator('span')).toHaveCSS('animation-name','entrance-center');
- await expect(line).toHaveCSS('animation-name','entrance-line');
+ await expect(label).toHaveCSS('animation-name',width<=670?'moon-touch-glow':'entrance-edge');
+ await expect(center.locator('span')).toHaveCSS('animation-name',width<=670?'moon-touch-glow':'entrance-center');
+ await expect(width<=670?page.locator('.cover-guide-lines'):line).toHaveCSS('animation-name',width<=670?'moon-touch-glow':'entrance-line');
  await expect(line).toHaveCSS('marker-end',/cover-guide-tip/);
  await expect.poll(()=>line.getAttribute('d')).not.toBe('M 30 49 L 48 66');
  const shape=await line.getAttribute('d'),coords=shape.match(/-?\d+(?:\.\d+)?/g).map(Number);
  expect(coords[2]-coords[0]).toBeGreaterThan(15);
- expect(coords[3]-coords[1]).toBeGreaterThan(25);
+ if(width<=670){
+  const chip=await label.boundingBox(),question=await page.locator('.hall-lead').boundingBox();
+  expect(chip.x-question.x).toBeGreaterThan(42);
+  expect(Math.abs(chip.x+chip.width-question.x-question.width)).toBeLessThan(30);
+  expect(question.y-chip.y-chip.height).toBeGreaterThan(0);
+  expect(question.y-chip.y-chip.height).toBeLessThan(16);
+  expect(coords[3]-coords[1]).toBeLessThan(-25);
+ }else expect(coords[3]-coords[1]).toBeGreaterThan(25);
  const dot=await center.boundingBox(),cover=await page.locator('.clearing-cover').boundingBox();
  expect(Math.hypot(coords[2]-(dot.x+dot.width/2-cover.x),coords[3]-(dot.y+dot.height/2-cover.y))).toBeLessThan(12);
  await center.click();
  await expect(page.locator('.clearing-cover')).toHaveClass(/rings-lit/);
- for(const ring of await page.locator('.cover-activation-ring').all())await expect(ring).toHaveCSS('animation-name','surface-ring');
+ for(const ring of await page.locator('.cover-activation-ring').all())await expect(ring).toHaveCSS('animation-name',width<=670?'moon-touch-rings':'surface-ring');
 });
 test('same-device duel can pause, resume, and end directly into an already open hall',async({page})=>{
  await page.goto('games/');await page.locator('#hall-entry').click();
@@ -100,6 +107,24 @@ test('same-device duel can pause, resume, and end directly into an already open 
  await expect(page).toHaveURL(/\/games\/$/);
  await expect(page.locator('#hall-entry')).toHaveAttribute('aria-expanded','true');
  await expect(page.locator('#play-menu-title')).toBeFocused();
+});
+for(const width of [390,1280]) test(`glass slides at the same speed and home reentry pulses at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:844});
+ await page.goto('games/');
+ const label=page.locator('#ring-entrance-label'), center=page.locator('#hall-entry'), glass=page.locator('.play-card').first();
+ const glow=width<671?'moon-touch-glow':'entrance-edge';
+ await expect(label).toHaveCSS('animation-name',glow);
+ await center.click();
+ await expect(label).toHaveCSS('animation-name','none');
+ await expect(center).toHaveAttribute('aria-expanded','true');
+ const state=await glass.evaluate(el=>({glass:getComputedStyle(el,'::after').transitionDuration,reflection:getComputedStyle(el,'::before').animationName}));
+ expect(state.glass).toBe('4.2s, 0.18s');
+ expect(state.reflection).toBe('moon-touch-reflection');
+ await page.locator('#hall-home-top').click();
+ await expect(page.locator('.navlinks')).toBeAttached();
+ await page.locator('.navlinks a[href="games/"]').click();
+ await expect(center).toHaveAttribute('aria-expanded','false');
+ await expect(label).toHaveCSS('animation-name',glow);
 });
 test('all new games remain playable when storage is denied',async({page})=>{await page.addInitScript(()=>{Storage.prototype.getItem=()=>{throw Error('blocked')};Storage.prototype.setItem=()=>{throw Error('blocked')};});for(const route of ['crystal-vault','night-train','star-runner','prism-garden']){await page.goto('games/'+route+'/');if(route==='night-train')await page.locator('[data-object="coat"]').click();if(route==='star-runner')await page.locator('#jump').click();if(route==='crystal-vault')await page.locator('[data-move="U"]').click();if(route==='prism-garden')await page.locator('#mirror-0').click();await expect(page.locator('#save-note')).toContainText('無法存檔');}});
 
