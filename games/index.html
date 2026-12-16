@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{if(sessionStorage.getItem('moonlit-hall-unsealed-v1')==='1')document.documentElement.classList.add('hall-resuming')}catch{}</script>
 <meta name="theme-color" content="#090e13">
 <meta name="description" content="喵叔的月光遊戲館。推理、掌舵、攝影與節奏，挑一款開始玩。">
 <title>月光遊戲館｜喵叔 Moonlit Stories</title>
@@ -61,9 +62,11 @@
   transition:transform 2.15s cubic-bezier(.40,.04,.36,1) var(--glass-delay),opacity .12s linear calc(var(--glass-delay) + 2.13s)
 }
 .hall-gate[data-sealed] .play-deck > .play-card::after{opacity:1;transform:translateY(0);transition:none}
+.hall-resuming .hall-gate[data-sealed] .play-deck > .play-card::after{opacity:0;transform:translateY(104%)}
+.hall-resuming .hall-gate[data-sealed] .play-deck > .play-card > *{filter:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  .hall-gate .play-deck > .play-card > *{transition:filter .55s ease var(--glass-delay)}
- .hall-gate[data-sealed] .play-deck > .play-card > *{filter:blur(6px) saturate(.88)}
+ :root:not(.hall-resuming) .hall-gate[data-sealed] .play-deck > .play-card > *{filter:blur(6px) saturate(.88)}
 }
 #more-games{scroll-margin-top:1rem}
 #play-menu-title:focus{outline:none}
@@ -164,7 +167,7 @@
 </main>
 <dialog id="dialog"><form method="dialog" class="dialog"><p class="kicker" id="dialog-tag"></p><h3 id="dialog-title"></h3><div id="dialog-body"></div><button id="dialog-close" class="bare" value="close">關閉</button></form></dialog>
 <footer class="wrap"><span>喵叔 · Moonlit Stories</span><span>架空港城與人物 · 單人遊戲</span></footer>
-<script type="module" src="./hall-entry.js?v=moonrise29"></script>
+<script type="module" src="./hall-entry.js?v=stayopen1"></script>
 <script type="module" src="./cover-guide.mjs?v=ring-center2"></script>
 <script type="module" src="./harbor.mjs?v=soundauto1"></script>
 </body>
