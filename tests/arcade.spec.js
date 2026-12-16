@@ -69,6 +69,38 @@ test('game hall stays open when switching games on a phone and is sealed in a ne
     await expect(other.locator('#hall-gate-content')).toHaveAttribute('inert','');
   } finally { await context.close(); }
 });
+for(const width of [320,390,1280]) test(`the cover guides players diagonally to the glowing center at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:852});await page.goto('games/');
+ const label=page.locator('#ring-entrance-label'),center=page.locator('#hall-entry'),line=page.locator('.cover-trace');
+ await expect(label).toBeVisible();
+ await expect(label).toHaveCSS('animation-name','entrance-edge');
+ await expect(center.locator('span')).toHaveCSS('animation-name','entrance-center');
+ await expect(line).toHaveCSS('animation-name','entrance-line');
+ await expect(line).toHaveCSS('marker-end',/cover-guide-tip/);
+ await expect.poll(()=>line.getAttribute('d')).not.toBe('M 30 49 L 48 66');
+ const shape=await line.getAttribute('d'),coords=shape.match(/-?\d+(?:\.\d+)?/g).map(Number);
+ expect(coords[2]-coords[0]).toBeGreaterThan(15);
+ expect(coords[3]-coords[1]).toBeGreaterThan(25);
+ const dot=await center.boundingBox(),cover=await page.locator('.clearing-cover').boundingBox();
+ expect(Math.hypot(coords[2]-(dot.x+dot.width/2-cover.x),coords[3]-(dot.y+dot.height/2-cover.y))).toBeLessThan(12);
+ await center.click();
+ await expect(page.locator('.clearing-cover')).toHaveClass(/rings-lit/);
+ for(const ring of await page.locator('.cover-activation-ring').all())await expect(ring).toHaveCSS('animation-name','surface-ring');
+});
+test('same-device duel can pause, resume, and end directly into an already open hall',async({page})=>{
+ await page.goto('games/');await page.locator('#hall-entry').click();
+ await page.getByRole('link',{name:'星際飛船對戰'}).click();await page.locator('#two').click();
+ await page.locator('#pause').click();await expect(page.locator('#pause-panel')).toBeVisible();
+ const clock=await page.locator('#clock').textContent();
+ await page.waitForTimeout(1100);await expect(page.locator('#clock')).toHaveText(clock);
+ await page.getByRole('button',{name:'繼續對戰',exact:true}).click();
+ await expect(page.locator('#pause-panel')).toBeHidden();
+ await page.keyboard.press('Escape');await expect(page.locator('#pause-panel')).toBeVisible();
+ await page.getByRole('link',{name:'結束這局，回遊戲館'}).click();
+ await expect(page).toHaveURL(/\/games\/$/);
+ await expect(page.locator('#hall-entry')).toHaveAttribute('aria-expanded','true');
+ await expect(page.locator('#play-menu-title')).toBeFocused();
+});
 test('all new games remain playable when storage is denied',async({page})=>{await page.addInitScript(()=>{Storage.prototype.getItem=()=>{throw Error('blocked')};Storage.prototype.setItem=()=>{throw Error('blocked')};});for(const route of ['crystal-vault','night-train','star-runner','prism-garden']){await page.goto('games/'+route+'/');if(route==='night-train')await page.locator('[data-object="coat"]').click();if(route==='star-runner')await page.locator('#jump').click();if(route==='crystal-vault')await page.locator('[data-move="U"]').click();if(route==='prism-garden')await page.locator('#mirror-0').click();await expect(page.locator('#save-note')).toContainText('無法存檔');}});
 
 for (const width of [390, 1280]) test(`playable first moves and legacy entries at ${width}px`, async ({page}) => {
