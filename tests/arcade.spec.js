@@ -37,12 +37,12 @@ for (const width of [320, 390]) test(`the hall has tappable homepage links at ${
     await page.goto('games/');
     await page.locator('.hall-mast').evaluate(el=>el.style.setProperty('--hall-safe-top','59px'));
     const top=page.getByRole('banner').getByRole('link',{name:'回喵叔首頁'});
+    await expect(page.getByRole('link',{name:'回喵叔首頁',exact:true})).toHaveCount(1);
     const box=await top.boundingBox();
     expect(box.y).toBeGreaterThanOrEqual(69);
     expect(box.height).toBeGreaterThanOrEqual(44);
     await top.tap();
     await expect.poll(()=>new URL(page.url()).pathname).toBe(home);
-    await expect(page.getByRole('link',{name:'回喵叔首頁',exact:true})).toHaveCount(0);
   } finally { await context.close(); }
 });
 test('all new games remain playable when storage is denied',async({page})=>{await page.addInitScript(()=>{Storage.prototype.getItem=()=>{throw Error('blocked')};Storage.prototype.setItem=()=>{throw Error('blocked')};});for(const route of ['crystal-vault','night-train','star-runner','prism-garden']){await page.goto('games/'+route+'/');if(route==='night-train')await page.locator('[data-object="coat"]').click();if(route==='star-runner')await page.locator('#jump').click();if(route==='crystal-vault')await page.locator('[data-move="U"]').click();if(route==='prism-garden')await page.locator('#mirror-0').click();await expect(page.locator('#save-note')).toContainText('無法存檔');}});
