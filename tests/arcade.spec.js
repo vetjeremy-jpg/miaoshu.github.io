@@ -126,6 +126,17 @@ for(const width of [390,1280]) test(`glass slides at the same speed and home ree
  await expect(center).toHaveAttribute('aria-expanded','false');
  await expect(label).toHaveCSS('animation-name',glow);
 });
+for(const width of [390,1280]) test(`the hall lists only current games at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:844});
+ await page.goto('games/');
+ await page.locator('#hall-entry').click();
+ await expect(page.locator('#hall-entry')).toHaveAttribute('aria-expanded','true');
+ const cards=page.locator('.play-card');
+ await expect(cards).toHaveCount(7);
+ await expect(cards.getByText(/原版|舊版|經典版/)).toHaveCount(0);
+ const links=await cards.locator('a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')).sort());
+ expect(links).toEqual(['./arena/','./camera/','./crossing/','./radio/','./rail/','./restoration/','./street/','#cases'].sort());
+});
 test('all new games remain playable when storage is denied',async({page})=>{await page.addInitScript(()=>{Storage.prototype.getItem=()=>{throw Error('blocked')};Storage.prototype.setItem=()=>{throw Error('blocked')};});for(const route of ['crystal-vault','night-train','star-runner','prism-garden']){await page.goto('games/'+route+'/');if(route==='night-train')await page.locator('[data-object="coat"]').click();if(route==='star-runner')await page.locator('#jump').click();if(route==='crystal-vault')await page.locator('[data-move="U"]').click();if(route==='prism-garden')await page.locator('#mirror-0').click();await expect(page.locator('#save-note')).toContainText('無法存檔');}});
 
 for (const width of [390, 1280]) test(`playable first moves and legacy entries at ${width}px`, async ({page}) => {
