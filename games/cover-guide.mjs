@@ -26,7 +26,8 @@ function lay(){
   const [rx,ry,offset]=table[i];
   for(const [k,v] of Object.entries({cx:x,cy:y+offset*a.height,rx:rx*a.width,ry:ry*a.height}))ring.setAttribute(k,v);
  });
- const startX=r.right-b.left+4,startY=mobile&&r.top-b.top>y ? r.top-b.top+2 : r.bottom-b.top-1;
+ const startX=r.right-b.left+4;
+ const startY=mobile?(r.top-b.top>y?r.top-b.top+2:r.bottom-b.top-1):(r.top+r.height/2-b.top);
  const dx=x-startX,dy=y-startY,ratio=9/Math.max(9,Math.hypot(dx,dy));
  const endX=x-dx*ratio,endY=y-dy*ratio;
  path.setAttribute('d',`M ${startX} ${startY} L ${endX} ${endY}`);
