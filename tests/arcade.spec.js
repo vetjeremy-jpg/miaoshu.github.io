@@ -34,7 +34,7 @@ for (const width of [390, 1280]) test(`playable first moves and legacy entries a
   await page.locator(".prologue .decision button").first().click();
   await page.getByRole('button',{name:/跟著查/}).click();
   await expect(page.locator('#dialog')).toBeVisible();
-  await go('harbor-crossing/');
+  await page.goto('games/harbor-crossing/');
   await expect(page).toHaveURL(/\/games\/crossing\/$/);
   await page.getByRole('button',{name:'濃霧航次',exact:true}).click();
   await expect(page.getByRole('button',{name:'濃霧航次',exact:true})).toHaveAttribute('aria-pressed','true');
