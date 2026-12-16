@@ -1,0 +1,74 @@
+/* The phone uses visible light and opacity, not SVG filters, for its entrance pulse. */
+@media (max-width:670px){
+  #ring-entrance-label,
+  #hall-entry span,
+  .clearing-cover .cover-guide .cover-guide-lines {
+    animation:moon-touch-glow 2.7s ease-in-out infinite;
+  }
+  #ring-entrance-label{color:#fff6d9;border-color:#ffe3a4;box-shadow:0 0 7px #f5cc8299}
+  #hall-entry span{background:#ffe9ae;box-shadow:0 0 14px 5px #f6ce80aa}
+  .clearing-cover .cover-guide .cover-trace {
+    animation:none;filter:none;opacity:1;stroke:#ffebae;stroke-width:2.2;
+  }
+  .clearing-cover .cover-activation-ring{
+    stroke:#ffeab9;stroke-width:2.1;filter:none;
+  }
+  .clearing-cover.rings-lit .cover-activation-ring{
+    animation:moon-touch-rings 1.35s ease-out both;
+    animation-delay:var(--ring-delay,0ms);
+  }
+  #hall-entry{-webkit-tap-highlight-color:transparent}
+}
+  .hall-gate .play-deck > .play-card{
+    --moon-glass-draw:4.2s;
+    --moon-glass-delay:calc(.16s + var(--glass-delay) * 2);
+    --moon-glass-curve:cubic-bezier(.44,.06,.36,.98);
+  }
+  .hall-gate .play-deck > .play-card::after{
+    background:linear-gradient(145deg,#dbe5f518,#a7b8cd16 54%,#252e461f);
+    transition:transform var(--moon-glass-draw) var(--moon-glass-curve) var(--moon-glass-delay),
+      opacity .18s linear calc(var(--moon-glass-delay) + var(--moon-glass-draw) - .14s);
+  }
+  .hall-gate[data-sealed] .play-deck > .play-card::after{transition:none}
+  .hall-gate .play-deck > .play-card::before{
+    content:"";position:absolute;z-index:3;inset:0;border-radius:inherit;pointer-events:none;
+    opacity:0;transform:translateY(104%);
+    background:
+      radial-gradient(ellipse 58% 38% at 0% 0%,#eff6ff86 0%,#d7eaff35 35%,transparent 72%),
+      radial-gradient(ellipse 49% 31% at 100% 100%,#f6dfb46b 0%,#f6dfb425 37%,transparent 75%);
+    box-shadow:inset 1px 1px 1px #f2f8ff77,inset -1px -1px 1px #f7dcad50;
+    transition:transform var(--moon-glass-draw) var(--moon-glass-curve) var(--moon-glass-delay);
+  }
+  .hall-gate[data-sealed] .play-deck > .play-card::before{
+    transform:translateY(0);transition:none;
+  }
+  .hall-gate[data-sealed] .play-deck > .play-card::before,
+  .hall-gate.glass-drawing .play-deck > .play-card::before{
+    animation:moon-touch-reflection 2.9s ease-in-out infinite;
+    animation-delay:var(--glass-delay);
+  }
+  .hall-resuming .hall-gate[data-sealed] .play-deck > .play-card::before{
+    animation:none;opacity:0;transform:translateY(104%);
+  }
+@media (max-width:670px) and (prefers-reduced-motion:reduce){
+    #ring-entrance-label,
+    #hall-entry span,
+    .clearing-cover .cover-guide .cover-guide-lines{
+      animation:moon-touch-gentle 3.4s ease-in-out infinite;
+    }
+}
+@keyframes moon-touch-glow{0%,100%{opacity:.36}50%{opacity:1}}
+@keyframes moon-touch-gentle{0%,100%{opacity:.53}50%{opacity:1}}
+@keyframes moon-touch-rings{0%,100%{opacity:0}19%,68%{opacity:1}}
+@keyframes moon-touch-reflection{0%,100%{opacity:.22}50%{opacity:.86}}
+/* The guide remains visible but steady immediately on activation and on return. */
+.clearing-cover.hall-entered #ring-entrance-label,
+.clearing-cover.hall-entered #hall-entry span,
+.clearing-cover.hall-entered .cover-guide .cover-guide-lines,
+.clearing-cover.hall-entered .cover-guide .cover-trace,
+.hall-resuming .clearing-cover #ring-entrance-label,
+.hall-resuming .clearing-cover #hall-entry span,
+.hall-resuming .clearing-cover .cover-guide .cover-guide-lines,
+.hall-resuming .clearing-cover .cover-guide .cover-trace{animation:none;opacity:.88}
+.clearing-cover.hall-entered #ring-entrance-label,
+.hall-resuming .clearing-cover #ring-entrance-label{border-color:#e6c88a;box-shadow:0 0 5px #e8bd7666}
