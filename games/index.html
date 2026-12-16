@@ -21,8 +21,9 @@
 <link rel="stylesheet" href="./pavilion.css?v=question1">
 <link rel="stylesheet" href="./immersive.css?v=1"><script defer src="./immersive.js?v=1" data-immersive="mystery"></script><style>
 .mast.hall-mast{
-  min-height:calc(62px + env(safe-area-inset-top,0px));
-  padding-block-start:env(safe-area-inset-top,0px);
+  --hall-safe-top:env(safe-area-inset-top,0px);
+  min-height:calc(62px + var(--hall-safe-top));
+  padding-block-start:var(--hall-safe-top);
   padding-inline-start:max(clamp(1rem,4vw,2.8rem),calc(env(safe-area-inset-left,0px) + 12px));
   padding-inline-end:max(clamp(1rem,4vw,2.8rem),calc(env(safe-area-inset-right,0px) + 12px));
   gap:.6rem
@@ -34,8 +35,7 @@
 }
 .hall-home-link svg{flex:none}
 .hall-home-link:focus-visible{outline:2px solid #ffe5a8;outline-offset:2px}
-.play-menu .hall-home-link{margin-top:.45rem;font-size:.83rem}
-@media(max-width:640px){.mast.hall-mast{padding-block-start:max(22px,calc(env(safe-area-inset-top,0px) + 10px));min-height:calc(72px + env(safe-area-inset-top,0px))}}
+@media(max-width:640px){.mast.hall-mast{padding-block-start:max(22px,calc(var(--hall-safe-top) + 10px));min-height:calc(72px + var(--hall-safe-top))}}
 .hall-gate .play-deck > .play-card{position:relative;isolation:isolate;overflow:hidden;--glass-delay:0ms}
 .hall-gate .play-deck > .play-card:nth-child(2){--glass-delay:34ms}
 .hall-gate .play-deck > .play-card:nth-child(3){--glass-delay:68ms}
@@ -130,7 +130,7 @@
   <svg class="cover-guide" aria-hidden="true" focusable="false"><defs><marker id="cover-guide-tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M1 1 L6 3.5 L1 6" fill="none" stroke="#fff0bf" stroke-width="1.14"/></marker></defs><g class="cover-activation-rings"></g><g class="cover-guide-lines"></g></svg>
 </section>
 <section class="wrap play-menu" id="more-games" aria-labelledby="play-menu-title">
-  <header><h2 id="play-menu-title" tabindex="-1">選一款，直接開玩</h2><p id="hall-entry-note">請點封面同心圓的亮點進入遊戲</p><p>每款都有第一步提示，不用安裝。</p><a class="hall-home-link" id="hall-home-menu" href="../">回喵叔首頁</a></header>
+  <header><h2 id="play-menu-title" tabindex="-1">選一款，直接開玩</h2><p id="hall-entry-note">請點封面同心圓的亮點進入遊戲</p><p>每款都有第一步提示，不用安裝。</p></header>
   <div id="hall-gate" class="hall-gate" data-sealed><div id="hall-gate-content" class="hall-gate-content" inert aria-hidden="true">
   <div class="play-deck"><article class="play-card play-0"><p class="play-tag">立體對戰</p><h2>月港對決</h2><p>雨夜警匪對決，命中得分。</p><p class="play-first"><b>第一步</b> 把中央白點對準橘外套對手，再按「射擊」。</p><div class="play-actions"><a href="./street/" class="play-start" data-arcade-entry>開始對戰</a><a href="./arena/" class="play-old">星際飛船對戰</a></div></article><article class="play-card play-1"><p class="play-tag">推理</p><h3>霧港夜檔</h3><p>找線索、核對證詞，解開港口疑案。</p><p class="play-first"><b>第一步</b> 選一份卷宗，點現場照片上的標記。</p><div class="play-actions"><a href="#cases" class="play-start" data-arcade-entry>選案件</a></div></article><article class="play-card play-2"><p class="play-tag">益智拼圖</p><h3>月光修復室</h3><p>清掉瑕疵，再把老照片拼回去。</p><p class="play-first"><b>第一步</b> 點亮圈清掉第一個灰點。</p><div class="play-actions"><a href="./restoration/" class="play-start" data-arcade-entry>修復照片</a><a class="play-old" href="./moon-restoration/">原版</a></div></article><article class="play-card play-3"><p class="play-tag">航海操作</p><h3>逆潮渡口</h3><p>避開暗礁，把船開進綠燈渡口。</p><p class="play-first"><b>第一步</b> 點「一般航次」或「濃霧航次」，再按「開船」。</p><div class="play-actions"><a href="./crossing/" class="play-start" data-arcade-entry>選航次・開船</a></div></article><article class="play-card play-4"><p class="play-tag">節奏反應</p><h3>鐵道回聲</h3><p>在燈號通過金線時接住它。</p><p class="play-first"><b>第一步</b> 按「試接一班」，短號按一下、長號按住。</p><div class="play-actions"><a href="./rail/" class="play-start" data-arcade-entry>試接燈號</a><a class="play-old" href="./rail-echo/">原版</a></div></article><article class="play-card play-5"><p class="play-tag">攝影挑戰</p><h3>月下取景</h3><p>挑構圖、對焦和光線，拍一張照片。</p><p class="play-first"><b>第一步</b> 先拖曳畫面，挑好你想拍的位置。</p><div class="play-actions"><a href="./camera/" class="play-start" data-arcade-entry>開始取景</a><a class="play-old" href="./moon-frame/">原版</a></div></article><article class="play-card play-6"><p class="play-tag">編排解謎</p><h3>凌晨電台</h3><p>排出六段節目，聽聽播出結果。</p><p class="play-first"><b>第一步</b> 進入「颱風過境後」，點「把開場訊號放到第 1 格」。</p><div class="play-actions"><a href="./radio/" class="play-start" data-arcade-entry>排磁帶</a><a class="play-old" href="./harbor-radio/">原版</a></div></article></div>
   </div></div>
