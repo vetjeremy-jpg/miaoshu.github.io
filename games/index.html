@@ -36,6 +36,9 @@
 .hall-home-link svg{flex:none}
 .hall-home-link:focus-visible{outline:2px solid #ffe5a8;outline-offset:2px}
 @media(max-width:640px){.mast.hall-mast{padding-block-start:max(22px,calc(var(--hall-safe-top) + 10px));min-height:calc(72px + var(--hall-safe-top))}}
+@media(display-mode:standalone) and (max-width:640px) and (orientation:portrait){
+  .mast.hall-mast{padding-block-start:max(54px,calc(var(--hall-safe-top) + 10px));min-height:auto;padding-block-end:10px}
+}
 .hall-gate .play-deck > .play-card{position:relative;isolation:isolate;overflow:hidden;--glass-delay:0ms}
 .hall-gate .play-deck > .play-card:nth-child(2){--glass-delay:34ms}
 .hall-gate .play-deck > .play-card:nth-child(3){--glass-delay:68ms}
