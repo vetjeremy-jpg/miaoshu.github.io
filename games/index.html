@@ -84,6 +84,9 @@
  font:550 .83rem/1.25 system-ui;white-space:nowrap;cursor:default;
  animation:entrance-edge 2.15s ease-in-out infinite
 }
+@media(min-width:671px){
+ #ring-entrance-label{position:static;transform:none;flex:none}
+}
 @media(max-width:670px){
  #ring-entrance-label{left:clamp(62px,21vw,86px);top:auto;bottom:calc(.9rem + 1.1375rem + .5rem);transform:none}
 }
@@ -126,8 +129,7 @@
   <div class="hall-copy">
     <div class="hall-brand"><p class="hall-kicker">喵叔 <span aria-hidden="true">‧</span> MOONLIT STORIES</p></div>
     <h1 id="pavilion-title">月光遊戲館</h1>
-    <div class="hall-selector"><p class="hall-lead">今晚想玩哪一關？</p></div>
-    <span id="ring-entrance-label">入口</span>
+    <div class="hall-selector"><p class="hall-lead">今晚想玩哪一關？</p><span id="ring-entrance-label">入口</span></div>
   </div>
   <div class="hall-picture" aria-hidden="true">
     <div class="hall-scene">
@@ -178,7 +180,7 @@
 <dialog id="dialog"><form method="dialog" class="dialog"><p class="kicker" id="dialog-tag"></p><h3 id="dialog-title"></h3><div id="dialog-body"></div><button id="dialog-close" class="bare" value="close">關閉</button></form></dialog>
 <footer class="wrap"><span>喵叔 · Moonlit Stories</span><span>架空港城與人物 · 單人遊戲</span></footer>
 <script type="module" src="./hall-entry.js?v=moon-glass3"></script>
-<script type="module" src="./cover-guide.mjs?v=phone-inset1"></script>
+<script type="module" src="./cover-guide.mjs?v=entry-next-to-question1"></script>
 <script type="module" src="./harbor.mjs?v=soundauto1"></script>
 </body>
 </html>
