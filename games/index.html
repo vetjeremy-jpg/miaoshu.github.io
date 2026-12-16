@@ -85,7 +85,7 @@
  animation:entrance-edge 2.15s ease-in-out infinite
 }
 @media(max-width:670px){
- #ring-entrance-label{left:.9rem;top:auto;bottom:calc(.9rem + 1.1375rem + .5rem);transform:none}
+ #ring-entrance-label{left:clamp(62px,21vw,86px);top:auto;bottom:calc(.9rem + 1.1375rem + .5rem);transform:none}
 }
 #hall-entry{
  position:absolute;left:var(--ring-x,50%);top:var(--ring-y,68%);transform:translate(-50%,-50%);
@@ -178,7 +178,7 @@
 <dialog id="dialog"><form method="dialog" class="dialog"><p class="kicker" id="dialog-tag"></p><h3 id="dialog-title"></h3><div id="dialog-body"></div><button id="dialog-close" class="bare" value="close">關閉</button></form></dialog>
 <footer class="wrap"><span>喵叔 · Moonlit Stories</span><span>架空港城與人物 · 單人遊戲</span></footer>
 <script type="module" src="./hall-entry.js?v=stayopen1"></script>
-<script type="module" src="./cover-guide.mjs?v=phone-left1"></script>
+<script type="module" src="./cover-guide.mjs?v=phone-inset1"></script>
 <script type="module" src="./harbor.mjs?v=soundauto1"></script>
 </body>
 </html>
