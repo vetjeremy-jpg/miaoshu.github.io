@@ -120,6 +120,15 @@
  #ring-entrance-label{border-color:#e9cc8e;box-shadow:0 0 7px #e6bd7855}
  .clearing-cover.rings-lit .cover-activation-ring{animation:none;opacity:.85}
 }
+.clearing-cover .hall-scene .scene-moon-fill{
+ mask-image:radial-gradient(ellipse 3.65% 4.6% at 52.2% 18%,#000 38%,transparent 100%);
+ mix-blend-mode:lighten;opacity:.84
+}
+.scene-moon-fill img{transform:translate(-.31%,-.39%);filter:sepia(.37) saturate(1.04) brightness(1.06)}
+@media(max-width:670px){
+ .clearing-cover .hall-scene .scene-moon-fill{mask-image:radial-gradient(ellipse 4.45% 4.8% at 50% 18.35%,#000 38%,transparent 100%)}
+ .scene-moon-fill img{transform:translate(-.40%,-.42%)}
+}
 </style><link rel="stylesheet" href="./moonlight-touch.css?v=moon-glass3"></head>
 <body>
 <header class="mast hall-mast"><a class="imprint hall-home-link" id="hall-home-top" href="../"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="13" stroke="currentColor" opacity=".5"/><path d="M16.6 6.6a7.8 7.8 0 1 0 5.1 11.7A7.3 7.3 0 0 1 16.6 6.6Z" fill="currentColor"/></svg><span>回喵叔首頁</span></a><a class="mast-label" id="games-link" href="#more-games">月光遊戲館</a></header>
@@ -138,6 +147,10 @@
         <img src="clearing-cover.webp?v=valley1" fetchpriority="high" width="1380" height="920" alt="">
       </picture>
       <picture class="scene-moon-grade">
+        <source media="(max-width: 670px)" srcset="clearing-cover-phone.webp?v=valley1">
+        <img src="clearing-cover.webp?v=valley1" width="1380" height="920" alt="">
+      </picture>
+      <picture class="scene-moon-fill">
         <source media="(max-width: 670px)" srcset="clearing-cover-phone.webp?v=valley1">
         <img src="clearing-cover.webp?v=valley1" width="1380" height="920" alt="">
       </picture>
