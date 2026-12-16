@@ -320,3 +320,25 @@ test('service worker shell versions match current homepage assets', async ({ req
   const idle=html.match(/assets\/moonlit-home-idle\.js\?v=[^'"]+/)[0];
   expect(sw).toContain(idle);
 });
+
+for (const width of [320,393,768,1280]) {
+ test(`bookshelf starts with two rows of three at ${width}px`, async ({page}) => {
+  await page.setViewportSize({width,height:900});
+  await page.goto('./#book',{waitUntil:'load'});
+  const shelf=page.locator('#novel-shelf-grid > .novel-card:visible');
+  await expect(shelf).toHaveCount(6);
+  const layout=await shelf.evaluateAll(cards=>cards.reduce((rows,card)=>{
+   const y=Math.round(card.getBoundingClientRect().top);
+   rows[y]=(rows[y]||0)+1;
+   return rows;
+  },{}));
+  expect(Object.values(layout)).toEqual([3,3]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  const toggle=page.locator('#show-all-novels');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded','true');
+  await expect(shelf).toHaveCount(15);
+  await toggle.click();
+  await expect(shelf).toHaveCount(6);
+ });
+}
