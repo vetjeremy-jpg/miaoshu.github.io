@@ -74,7 +74,7 @@ function lighting(){
  const state=s.period[lightCue(current,p)];if($("state").textContent!==state)$("state").textContent=state;$("progress").style.width=(p*100)+"%";
 }
 function set(i){
- current=i;let s=scenes[i];center=s.center.slice();elapsed=1.5;hold=false;last=performance.now();
+ current=i;let s=scenes[i];center=s.center.slice();elapsed=1.5;hold=false;last=performance.now();schedule();
  $("label").textContent=s.eyebrow;$("objective").textContent=s.objective;$("brief").textContent=s.brief;
  $("lightHint").textContent="先取景，再等這一段亮起。想慢慢取景，可以暫停光線。";
  $("status").textContent=record[i]?"上次最高評分 "+record[i]+"。":"第一張只是試拍，可以無限重來。";
@@ -89,7 +89,7 @@ $("camera").onpointermove=e=>{if(e.pointerId===drag)position(e)};
 $("camera").onlostpointercapture=()=>drag=null;
 $("camera").onkeydown=e=>{const step=e.shiftKey?8:23,d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];if(!d)return;e.preventDefault();center=[lim(center[0]+d[0],0,W),lim(center[1]+d[1],0,H)];redrawn()};
 $("guide").onclick=()=>{show=!show;$("guide").textContent=show?"輔助線：開":"輔助線：關";$("guide").setAttribute("aria-pressed",String(show));redrawn()};
-$("time").onclick=()=>{hold=!hold;last=performance.now();$("time").textContent=hold?"光線繼續":"光線暫停";$("status").textContent=hold?"光停住了。你還可以移動取景。":"光線繼續變化。";};
+$("time").onclick=()=>{hold=!hold;if(hold)stop();else schedule();$("time").textContent=hold?"光線繼續":"光線暫停";$("status").textContent=hold?"光停住了。你還可以移動取景。":"光線繼續變化。";};
 $("lens").onchange=redrawn;$("exposure").onchange=lighting;
 $("task0").onclick=()=>set(0);$("task1").onclick=()=>set(1);
 $("shoot").onclick=()=>{
@@ -104,7 +104,14 @@ $("shoot").onclick=()=>{
  $("gallery").hidden=false;grade.focus();$("status").textContent="已打樣 "+q.total+" 分。";
 };
 $("rep").onclick=()=>$("camera").focus();$("jump").onclick=()=>{set(1-current);$("camera").focus()};
-function tick(t){const dt=Math.min(.2,(t-last)/1000);last=t;if(!hold){elapsed+=Math.max(0,dt);if(t-drawn>=38){drawn=t;lighting();}}requestAnimationFrame(tick)}
-set(0);requestAnimationFrame(tick);
+function tick(t){frameId=0;const dt=Math.min(.2,(t-last)/1000);last=t;if(!hold){elapsed+=Math.max(0,dt);if(t-drawn>=38){drawn=t;lighting();}}schedule(false)}
+let frameId=0;
+function schedule(reset=true){
+ if(frameId||hold||document.hidden)return;
+ if(reset)last=performance.now();frameId=requestAnimationFrame(tick);
+}
+function stop(){if(frameId)cancelAnimationFrame(frameId);frameId=0}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else schedule()});
+set(0);schedule();
 </script>
 </body></html>

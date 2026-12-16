@@ -6,3 +6,66 @@
  .hero:after{background:linear-gradient(0deg,#090e13 10%,rgba(9,14,19,.88) 27%,rgba(9,14,19,.32) 51%,transparent 68%)}
  .intro{padding-top:15rem}
 }
+
+/* Room art remains the only image request: effects align to quadrants of rooms.webp. */
+.scene-ambience,.harbor-rain {position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.scene-ambience {z-index:0}
+.scene[data-room="0"] .harbor-rain {clip-path:polygon(36.8% 4%,69.1% 12.8%,69.35% 53%,45% 53.7%,44.7% 43.4%,36.8% 42.3%)}
+.harbor-rain-sheet {
+ position:absolute;inset:-22% 0 -14%;
+ background-image:repeating-linear-gradient(100deg,transparent 0 17px,#d8e8ff8c 18px,transparent 19px 41px);
+ mask-image:repeating-linear-gradient(0deg,transparent 0 43px,#000 47px 53px,transparent 66px 102px);
+ opacity:.25;transform:translate3d(-.8%,-15%,0);animation:harborRain 1.3s linear infinite;
+}
+.harbor-rain-sheet.fine {opacity:.15;background-size:69px 100%;mask-size:100% 39%;animation-duration:1.85s;animation-delay:-.77s}
+.scene[data-room="1"] .harbor-rain{opacity:.79}
+@keyframes harborRain {to{transform:translate3d(-2.1%,2%,0)}}
+.harbor-lamp {position:absolute;border-radius:50%;background:radial-gradient(ellipse,#ffd19b72,#e6a65718 42%,transparent 72%);animation:harborLight 4.6s ease-in-out infinite alternate}
+.harbor-lamp.boat {left:10%;top:31%;width:7.1%;height:12%}
+.harbor-lamp.pier {left:76.8%;top:4.5%;width:12.2%;height:28%;animation-delay:-2s}
+@keyframes harborLight {0%,20%{opacity:.38}70%,100%{opacity:.90}}
+.harbor-reel {
+ position:absolute;overflow:hidden;border-radius:50%;pointer-events:none;
+ mask-image:radial-gradient(ellipse,#000 66%,transparent 72%);
+}
+.harbor-reel.upper {left:15.2%;top:0%;width:12.8%;height:34.7%;--sx:1.807;--sy:.553;--atlas-w:1562.5%;--atlas-h:576.4%;--atlas-x:61.45%;--atlas-y:60.52%;--reel:3.3s}
+.harbor-reel.lower {left:17.15%;top:50.65%;width:11.1%;height:36.2%;--sx:2.174;--sy:.460;--atlas-w:1801.8%;--atlas-h:552.5%;--atlas-x:62.02%;--atlas-y:91.99%;--reel:4.05s}
+.harbor-reel-face {position:absolute;inset:0;background:url(rooms.webp) no-repeat var(--atlas-x) var(--atlas-y) / var(--atlas-w) var(--atlas-h);animation:harborReel var(--reel) linear infinite}
+@keyframes harborReel{
+ from{transform:scaleY(var(--sx)) rotate(0turn) scaleY(var(--sy))}
+ to{transform:scaleY(var(--sx)) rotate(1turn) scaleY(var(--sy))}
+}
+.harbor-inactive .scene-ambience *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.scene-ambience{display:none}}
+
+/* Keep both exits easy to distinguish throughout investigation. */
+#game .bar{position:sticky;top:0;z-index:4;background:#11191f;box-shadow:0 8px 15px #080d14b3;padding:.4rem 0}
+#game #back-to-games{display:inline-flex;min-height:44px;align-items:center;padding:.3rem .7rem;border:1px solid #b29463;border-radius:4px;color:#f6dfad}
+#game #back-to-games:hover,#game #back-to-games:focus-visible{background:#433724}
+.scene[data-room="2"] .harbor-rain {
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M72 .8Q66 3 63.8 10L71.5 18.5Q74 11 78 10L78 .8ZM79.7 .8V10Q83.6 10 86.3 16L91 9Q86 2 79.7 .8ZM64 11.8Q62 17 62.4 23.4L70 23.1L71 19.9ZM72 22.9Q74 14 78 13L78 22.2ZM79.7 13Q83 13 85 22L79.7 22.3ZM87 22L93.9 21.6Q93.5 15.5 91.9 11.4L86.9 17.5ZM63.4 25.5L76.6 24.8L76.8 45.9L63.6 46.2ZM78.2 24.6L94.2 24L94.3 45.2L78.4 45.9ZM63.6 48L76.8 47.6L77 70.7L63.9 69.9ZM78.5 47.5L94.2 46.8L94.4 71.9L78.7 70.8Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  opacity:.91;
+}
+
+/* In-room light stays on the existing photo plate, beneath all clue controls. */
+#game .scene:not(.opening-art) .scene-ambience::after {
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse at 51% 45%,transparent 55%,#05090e52 100%);
+ box-shadow:inset 0 1px #e0bd8733,inset 0 -8px 18px #050a0d38;
+}
+#game .scene:not(.opening-art) .scene-ambience::before {
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:var(--room-light,none);
+}
+#game .scene[data-room="0"] {--room-light:radial-gradient(ellipse 32% 35% at 16% 47%,#ffd99c18,transparent 75%)}
+#game .scene[data-room="1"] {--room-light:radial-gradient(ellipse 22% 64% at 81% 74%,#fbc27724,transparent 67%)}
+#game .scene[data-room="2"] {--room-light:radial-gradient(ellipse 24% 48% at 78% 31%,#9cc6ef15,transparent 76%)}
+#game .scene[data-room="3"] {--room-light:radial-gradient(ellipse 24% 30% at 64% 34%,#ffd79c25,transparent 78%)}
+#game .scene[data-room="1"]:not(.opening-art) .scene-ambience::before {
+ clip-path:polygon(71% 47%,84% 44%,90% 99%,65% 99%);
+ animation:harborLight 5.5s ease-in-out infinite alternate;
+}
+.harbor-inactive #game .scene-ambience::before{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+ #game .scene[data-room="1"] .scene-ambience::before{animation:none}
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#181712">
+<title>月光修復室・暗房版｜喵叔月光遊戲館</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#171612;--panel:#25221a;--line:#625440;--text:#f2e7d0;--muted:#c9bba2;--gold:#f2cc8c;--teal:#a9d4be} body{background:var(--bg);color:var(--text);margin:0;font:16px/1.5 system-ui,sans-serif} header,main,footer{width:min(1060px,100%);margin:auto;padding-inline:clamp(14px,4vw,38px)} header,footer{display:flex;justify-content:space-between;gap:12px;align-items:center;padding-block:13px;color:var(--muted);border-bottom:1px solid var(--line);font-size:14px} footer{margin-top:28px;border-top:1px solid var(--line);border-bottom:0} a{color:var(--gold);text-underline-offset:4px} h1,h2,p{margin:0} h1,h2{font-family:"Songti TC","PMingLiU",serif} h1{font-size:clamp(35px,7vw,57px);line-height:1.08;letter-spacing:.08em;margin:5px 0 8px} h2{font-size:1.33rem} .intro{padding:clamp(18px,4vw,30px) 0 14px}.tag{font-size:14px;letter-spacing:.12em;color:var(--gold);font-weight:680}.blurb{color:var(--muted)} .layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(235px,.95fr);gap:15px;align-items:start} .desk,.notes{background:var(--panel);border:1px solid var(--line);padding:clamp(10px,2vw,19px);min-width:0} .stage{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:8px}.count{font-size:14px;color:var(--teal);font-variant-numeric:tabular-nums} .plate{position:relative;aspect-ratio:3 / 2;background:#0a100f;border:2px solid #857050;border-radius:3px;overflow:hidden;user-select:none}.plate svg{display:block;width:100%;height:100%;touch-action:none} .plate.drop{box-shadow:0 0 25px #f3bc7744}.beam{opacity:0;transition:opacity .15s}.drop .beam{opacity:1}.fault line,.fault .dustbody,.creaseInk{opacity:.58} .drop .fault line,.drop .fault .dustbody,.drop .creaseInk{opacity:1}.focusRing{opacity:0}.fault:focus-visible .focusRing{opacity:1}.target{cursor:pointer}.bad{animation:bump .19s ease-in-out 2 alternate}@keyframes bump{to{transform:translateX(2px)}}.hit{animation:glow .47s ease-out forwards;pointer-events:none}@keyframes glow{to{opacity:0;transform:scale(1.7)}}.row{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px} button{font:inherit;color:inherit;background:#302a20;border:1px solid #988060;padding:7px 12px;min-height:44px;border-radius:4px;cursor:pointer;touch-action:manipulation} button:hover,button[aria-pressed=true]{background:#443522} button:focus-visible,a:focus-visible{outline:2px solid #fff1a6;outline-offset:3px}button:disabled{cursor:default;opacity:.54} .go{color:#201910;background:#f2cc8c;border-color:#f2cc8c;font-weight:800} .go:hover{background:#ffdda8} .status{min-height:3.1rem;border-left:2px solid var(--gold);background:#342b1d;padding:8px 11px;margin-top:10px}.notes p,.notes li{color:var(--muted);margin-top:7px}.notes ol{padding-left:1.25em;margin:.55rem 0 0}kbd{border:1px solid #7c6c53;padding:0 4px;border-radius:3px;color:var(--text)} .grid{aspect-ratio:3/2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:2px;background:#090e0c;padding:2px}.tile{display:block;border:0;min-height:0;border-radius:0;padding:0;background-image:url(plate.webp);background-size:300% 300%;background-position:var(--xy);position:relative}.tile:hover{background-color:#302a20;filter:brightness(1.12)}.tile[data-cue]:after{content:"";position:absolute;inset:0;border:2px dashed #fff4ce;pointer-events:none}.tile[aria-pressed=true]:after,.tile[data-cue=first]:after{content:"";position:absolute;inset:0;border:3px solid #f2c36f;pointer-events:none}.ref{width:100%;aspect-ratio:3 / 2;object-fit:cover;border:1px solid var(--line);display:block;margin-top:8px}.finish{margin-top:10px;padding:12px;border:1px solid #87b59f;background:#253629}.finish p{margin-top:4px}[hidden]{display:none!important}@media(max-width:710px){.layout{grid-template-columns:1fr}.notes{margin-top:0}.intro{padding-top:14px}.desk{padding:11px}.row button{flex:1 1 auto;padding-inline:7px}.ref{width:min(260px,100%)}.status{min-height:0}.stage{margin-bottom:6px}} @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.plate{box-shadow:inset 0 0 0 1px #aa8b6150,0 12px 36px #0c09075c}.tile:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}@media(prefers-reduced-motion:reduce){.hit{animation:none!important}}
+
+.repair-stages{display:flex;list-style:none;gap:.38rem;margin:0;padding:0;flex-wrap:wrap}
+.repair-stages li{padding:.25rem .48rem;border:1px solid #9f805851;border-radius:3px;color:#d1c5ad;font-size:.86rem}
+.repair-stages li[aria-current="step"]{border-color:#eec486;background:#443624;color:#ffe4ad;font-weight:740}
+.repair-stages li.done{border-color:#8aa69678;color:#b2d5bf}
+.status{margin:.63rem 0;font-size:.96rem;min-height:0}
+.live-cue{stroke:#ffe8aa;fill:none;stroke-width:2.6;pointer-events:none}
+.cue-disc{fill:#ffe2a1;stroke:#624b30;stroke-width:1.5}
+.cue-num{font:700 20px system-ui;fill:#302210;text-anchor:middle;pointer-events:none}
+.fault.inactive{opacity:.42}
+#lamp{background:#2b251c;color:#e7d4b2}
+
+/* The same photo, set into a felt-lined darkroom tray. */
+body{background:radial-gradient(ellipse at 20% 0%,#39291b 0%,#211b15 38%,#11110f 78%);background-attachment:fixed}
+.desk{background:linear-gradient(125deg,#3b3023,#251f19 55%,#1c1915);border-color:#746049;box-shadow:inset 0 1px #b692664f,0 12px 24px #0b09075c;border-radius:6px}
+.notes{background:linear-gradient(155deg,#2e2920,#211f19);box-shadow:inset 0 1px #bea57c26,0 8px 22px #0b090736;border-radius:5px}
+.plate,.grid{outline:1px solid #100d0a;outline-offset:2px;background:#101713}
+.plate::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #fff1cf29,inset 0 0 16px #0907036b}
+.desk .row button:not(.go){background:linear-gradient(#44362a,#2b241b);box-shadow:inset 0 1px #c2a37d38,0 2px 3px #110c0869}
+.desk .row button[aria-pressed=true],.desk .row button:not(.go):hover{background:#503c28}
+.status{background:linear-gradient(90deg,#483722,#31281d)}
+
+.lesson{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .7rem;margin:.45rem 0 .65rem}.lesson .status{flex:1 1 12rem;margin:0}.lesson .go{white-space:normal}.lesson .go[hidden]{display:none}
+.repair-stages li.done{color:#d7f3df}.repair-stages li.done::after{content:' ✓'}
+.live-cue{filter:drop-shadow(0 0 3px #efbb66)}.glint{animation:glint .48s ease-out both;transform-box:fill-box;transform-origin:center}
+@keyframes glint{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.8)}}
+.grid.complete{gap:0;background:url('plate.webp') center/100% 100% no-repeat;animation:develop .66s ease-out}
+.grid.complete .tile{visibility:hidden}
+@keyframes develop{from{filter:brightness(1.28) sepia(.27)}to{filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.glint,.grid.complete{animation:none}}
+</style><link rel="stylesheet" href="../immersive.css?v=1"><script defer src="../immersive.js?v=1" data-immersive="main"></script></head>
+<body>
+<header><a href="../">回月光遊戲館</a><span>喵叔原創・暗房版</span></header>
+<main>
+  <section class="intro"><p class="tag">北岸舊相館｜深夜修復台</p><h1>月光修復室</h1><p class="blurb">這張渡口老照片沾了灰，也裂開了。把它清乾淨、拼回完整的一張。</p></section>
+  <div class="layout">
+    <section class="desk" aria-label="修復台">
+      <div class="stage"><h2 id="heading" tabindex="-1">檢視舊底片</h2><span class="count" id="counts"></span></div>
+      <ol class="repair-stages" aria-label="修照片的步驟"><li id="step-dust">1. 去灰</li><li id="step-crack">2. 補裂痕</li><li id="step-piece">3. 拼照片</li></ol>
+      <div class="lesson"><p class="status" id="notice" role="status" aria-live="polite">幫渡口救回一張老照片。先點照片上發亮的灰點。</p><button type="button" id="first-clean" class="go">示範：清第一個灰點</button></div>
+      <div class="plate" id="plate">
+      <svg viewBox="0 0 720 480" id="inspection" aria-label="受損的渡口照片">
+       <defs>
+        <linearGradient id="rake" x1="0" y1=".13" x2="1" y2=".68" gradientUnits="objectBoundingBox"><stop stop-color="#ffd08d" stop-opacity=".45"/><stop offset=".65" stop-color="#f0c896" stop-opacity="0"/></linearGradient>
+        <radialGradient id="shade"><stop offset=".60" stop-color="#110c07" stop-opacity="0"/><stop offset="1" stop-color="#0d0b09" stop-opacity=".64"/></radialGradient>
+       </defs>
+       <image href="plate.webp" width="720" height="480" preserveAspectRatio="xMidYMid slice"/>
+       <rect width="720" height="480" fill="url(#shade)" pointer-events="none"/>
+       <rect class="beam" width="720" height="480" fill="url(#rake)" pointer-events="none"/>
+       <g id="defects"></g><g id="spark" pointer-events="none"></g>
+      </svg>
+      <div id="board" class="grid" aria-label="照片拼圖" hidden></div>
+      </div>
+      <div class="row" id="tools" aria-label="暗房工具">
+        <button id="lamp" aria-pressed="true">切換斜光</button>
+        <button id="blower" aria-pressed="true" disabled>去灰</button>
+        <button id="pencil" aria-pressed="false" disabled>補裂痕</button>
+        <button id="assemble" class="go" hidden>開始拼照片</button>
+      </div>
+      <div class="row" id="puzzleTools" hidden><button id="hint">找接縫提示</button><button id="undo" disabled>撤銷</button></div>
+      <div class="finish" id="finish" hidden><h2>渡口的老照片救回來了</h2><p>岸燈的倒影重新接上海面。看一眼修復前，找找哪裡變了。</p><div class="row"><button id="compare" aria-pressed="false">看修復前</button><button id="again">再修一次</button></div></div>
+    </section>
+    <aside class="notes">
+      <p class="tag">修復單｜暴風雨後的渡口</p>
+      <p>先點灰點，再沿著裂痕塗過或逐點輕按。拼圖時，點兩塊就能交換；看岸邊的燈和海平線在哪裡接起來。</p>
+      <p>不限時間。鍵盤可用 <kbd>Tab</kbd> 選擇，按 <kbd>Enter</kbd> 操作。</p>
+      <details id="reference" hidden><summary>打開沖印對照照</summary><img class="ref" loading="lazy" decoding="async" src="plate.webp" alt="暴風雨後的渡口原照"></details>
+    </aside>
+  </div>
+</main>
+<footer><span>Moonlit Stories</span><span>不需登入・無計時壓力</span></footer>
+<script src="game.js?v=repair3" defer></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111910">
+<title>鐵道回聲｜月光遊戲館</title><meta name="description" content="雨夜末班車。用兩支訊號桿，準時接住短號和長號。">
+<link rel="stylesheet" href="rail.css?v=firstplay1"><link rel="stylesheet" href="../immersive.css?v=1"><script defer src="../immersive.js?v=1" data-immersive="main"></script></head><body>
+<header><a href="../">回遊戲館</a><span>喵叔原創・節奏</span></header>
+<main>
+<section class="intro"><div><p class="small">北岸新站・雨夜最後一班</p><h1>鐵道回聲</h1><p class="sub">雨夜末班車，等你點亮月臺和側線的號誌。</p></div><button type="button" class="gold start" id="try">試接一班</button></section>
+<section class="cab" aria-label="遊戲訊號台">
+<div class="meta"><p><i id="lamp"></i><b id="state">訊號台待命</b><span id="count">0 / 5</span></p><div class="toggles"><button id="pause" disabled type="button">暫停</button><button id="audio" aria-pressed="false" type="button">聲音關</button></div></div>
+<div class="window"><canvas id="scene" width="960" height="450" aria-hidden="true"></canvas><div class="tracknames" aria-hidden="true"><span>● 月臺</span><span>■ 側線</span></div><div class="gate" aria-hidden="true"><span>交接線</span></div><div id="signals" aria-hidden="true"></div>
+<div id="guide-layer" hidden aria-hidden="true"><i id="guide-beacon"><b id="guide-stop">●</b><i></i></i></div><div id="veil" hidden><b>列車暫停</b><button id="resume" class="gold" type="button">繼續接班</button></div></div>
+<div class="power" aria-hidden="true"><i id="progress"></i></div>
+<p id="message" class="message" aria-live="polite">先按「試接一班」。燈號從右方進站。</p>
+<aside id="rail-guide" hidden aria-label="兩步試操作"><span id="guide-step">1 / 2</span><strong id="guide-label" aria-live="polite">● 點一下月臺</strong><div><button id="guide-start" class="gold" type="button" hidden>試接一班</button><button id="guide-skip" type="button">略過</button></div></aside>
+<div class="pads" aria-label="接收燈號">
+<button type="button" data-pad="0" disabled><strong>● 月臺</strong><span>按或按住 <kbd>F</kbd></span></button>
+<button type="button" data-pad="1" disabled><strong>■ 側線</strong><span>按或按住 <kbd>J</kbd></span></button></div>
+<div class="record"><span>得分 <strong id="score">0</strong></span><span>連接 <strong id="combo">0</strong></span><span>準點 <strong id="exact">0</strong></span><span>最佳 <strong id="best">0</strong></span></div>
+</section>
+<div class="board"><p><b>短號</b>：進金線時按一下。 <b>長號</b>：車頭進線就按住，直到車尾通過。<br><small>鍵盤也能用左右方向鍵。試接班次不列入紀錄。</small></p><div><button id="guide-replay" type="button">再看操作示範</button><button id="slow" type="button">接雨夜慢車</button><button id="fast" type="button" disabled>北岸快車・接到 10／14 開放</button><button id="assist" type="button" aria-pressed="false">容錯輔助：關</button></div></div>
+<p class="small rail-unlocks">容錯輔助：早按或晚按一點也算。雨夜慢車接到 14 盞中的 10 盞，就能玩北岸快車。</p>
+<section id="result" class="result" hidden aria-live="polite"><p class="small">交班紀錄</p><h2 id="outcome" tabindex="-1"></h2><p id="detail"></p><button id="retry" class="gold" type="button">同一班再接一次</button></section>
+<noscript>請開啟 JavaScript 就能接班。</noscript></main>
+<script type="module" src="rail.mjs?v=firstplay2"></script></body></html>

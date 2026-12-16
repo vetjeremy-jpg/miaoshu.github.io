@@ -65,15 +65,19 @@ function start(i){
  $("case-title").textContent=c.title;$("premise").textContent=c.intro;
  $("case-title").focus({preventScroll:true});window.scrollTo(0,0);loud("");render();
 }
-function back(){
- if(enabled){enabled=false;ambience?.stop();ambience=null;$("sound").textContent="環境音：關";$("sound").setAttribute("aria-pressed","false");}
+function back(toGames=false){
+ if(enabled){enabled=false;stopAmbience();$("sound").textContent="環境音：關";$("sound").setAttribute("aria-pressed","false");}
  c=null;s=null;
  $("game").hidden=true;$("home").hidden=false;renderHome();
- $("case-link").focus({preventScroll:true});$("cases").scrollIntoView({block:"start"});
+ if(toGames===true){
+  const target=$("more-games");target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:"start"});
+ }else{$("case-link").focus({preventScroll:true});$("cases").scrollIntoView({block:"start"});}
 }
-$("back").onclick=back;
+$("back").onclick=()=>back(false);
 $("case-link").onclick=e=>{e.preventDefault();start(0);};
-$("games-link").onclick=e=>{if($("game").hidden)return;e.preventDefault();back();$("more-games").scrollIntoView({block:"start"});};
+function exitToGames(e){if($("game").hidden)return;e.preventDefault();back(true);}
+$("games-link").onclick=exitToGames;
+$("back-to-games").onclick=exitToGames;
 $("reset").onclick=()=>{
  spotReturn=null;
  openDialog("確認","重開這宗案件？",p=>{
@@ -87,6 +91,7 @@ $("tabs").onclick=e=>{
 function render(){
  if(!c)return;
  content.replaceChildren();
+ syncAmbience();
  $("tabs").hidden=opening;
  $("progress").hidden=opening;
  $("premise").parentElement.hidden=opening;
@@ -106,7 +111,7 @@ function storyCard(parent,eyebrow,title,body,cls="story-card"){
 function prologue(){
  const item=field[c.id];
  const frame=block(content,"prologue");
- const plate=block(frame,"scene opening-art");plate.dataset.room=c.id==="letter"?0:3;plate.setAttribute("aria-hidden","true");
+ const plate=block(frame,"scene opening-art");plate.dataset.room=c.id==="letter"?0:3;plate.setAttribute("aria-hidden","true");decorate(plate,Number(plate.dataset.room));
  const scene=storyCard(frame,item.place,c.id==="letter"?"門外有人":"燈還沒亮",item.opening);
  const row=block(scene,"decision");
  item.options.forEach(([label,response,lead],i)=>button(label,()=>{
@@ -164,12 +169,37 @@ function room(){
  const board=block(content,"investigation");
  const stage=block(board,"stage");
  const head=block(stage,"scene-head");head.append(text("h3",c.room[s.room]),text("p",c.moment[s.room]));
- const scene=block(stage,"scene");scene.dataset.room=s.room;scene.setAttribute("aria-label",c.room[s.room]+"場景");
- const spots=c.spots[s.room];
+ const scene=block(stage,"scene");scene.dataset.room=s.room;scene.setAttribute("aria-label",c.room[s.room]+"場景");decorate(scene,s.room);
+ const spots=c.spots[s.room], markers=[];let scanFrame=0,latestScan=null;
+ const workbench=block(stage,"pavilion-clue");stage.insertBefore(workbench,scene);
+ const control=button("開啟手電筒",()=>toggle(!scene.classList.contains("field-on")),workbench);
+ control.setAttribute("aria-pressed","false");
+ const help=text("p","用手電筒慢慢掃過現場，也可以直接點線索。");workbench.append(help);
+ function beam(x,y){
+   scene.style.setProperty("--field-x",x+"%");scene.style.setProperty("--field-y",y+"%");
+   for(const {b,x:mx,y:my} of markers){
+     const dx=(mx-x)*1.25,dy=my-y;
+     const hit=dx*dx+dy*dy<18*18,was=b.classList.contains("field-lit");
+     b.classList.toggle("field-lit",hit);if(hit&&!was)found=true;
+   }
+   if(found&&help.textContent!=="照到線索了。可以直接點亮起的記號查閱。")help.textContent="照到線索了。可以直接點亮起的記號查閱。";
+ }
+ let found=false;
+ function toggle(on){
+   scene.classList.toggle("field-on",on);control.setAttribute("aria-pressed",String(on));control.textContent=on?"收起手電筒":"開啟手電筒";
+   help.textContent=on?"用手指或滑鼠掃過畫面；鍵盤仍可直接查閱。":"用手電筒慢慢掃過現場，也可以直接點線索。";
+   if(on){found=false;beam(50,50);}else{if(scanFrame)cancelAnimationFrame(scanFrame);scanFrame=0;latestScan=null;}
+ }
+ function scan(e){
+   if(!scene.isConnected||!scene.classList.contains("field-on"))return;
+   const b=scene.getBoundingClientRect();if(!b.width||!b.height)return;beam(Math.max(0,Math.min(100,(e.clientX-b.left)/b.width*100)),Math.max(0,Math.min(100,(e.clientY-b.top)/b.height*100)));
+ }
+ scene.addEventListener("pointerdown",scan);scene.addEventListener("pointermove",e=>{if(!scene.classList.contains("field-on"))return;latestScan={clientX:e.clientX,clientY:e.clientY};if(!scanFrame)scanFrame=requestAnimationFrame(()=>{scanFrame=0;if(latestScan)scan(latestScan);});});
+
  spots.forEach(([id,label,x,y],i)=>{
   const checked=s.finds.includes(id==="safe"?"sealed":id);
   const b=button(checked?"✓":String(i+1),()=>{spotReturn={id,source:"spot"};inspectSpot(id);},scene,"hotspot"+(checked?" done":""));
-  b.style.left=x+"%";b.style.top=y+"%";b.dataset.spot=id;b.setAttribute("aria-label",label+(checked?"（已調查）":""));
+  b.style.left=x+"%";b.style.top=y+"%";markers.push({b,x,y});b.dataset.spot=id;b.setAttribute("aria-label",label+(checked?"（已調查）":""));
  });
  const list=block(board,"scene-key");
  list.append(text("h4","現場筆錄"),text("p","點選畫面上的標記，或從這裡查看。","scene-tip"));
@@ -222,29 +252,76 @@ function chooseEnding(head){
 }
 function ending(head){
  const [label,prose]=c.choices[s.ending];head.append(text("p",c.why),text("h3",label),text("p",prose));
- const i=cases.indexOf(c);button(i===0?"調查第二宗案件":"回到卷宗",()=>i===0?start(1):back(),head,"primary");
+ const i=cases.indexOf(c);button(i===0?"調查第二宗案件":"回案件清單",()=>i===0?start(1):back(),head,"primary");
 }
-let audio=null,ambience=null,enabled=false;
+function decorate(scene,room){
+ const fx=block(scene,"scene-ambience");fx.setAttribute("aria-hidden","true");
+ if(room!==3){const rain=block(fx,"harbor-rain");block(rain,"harbor-rain-sheet");block(rain,"harbor-rain-sheet fine");}
+ if(room===1){block(fx,"harbor-lamp boat");block(fx,"harbor-lamp pier");}
+ if(room===3){for(const part of ["upper","lower"]){const reel=block(fx,"harbor-reel "+part);block(reel,"harbor-reel-face");}}
+}
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
+const pauseManaged=()=>{document.documentElement.classList.toggle("harbor-inactive",document.hidden);syncAmbience();};
+document.addEventListener("visibilitychange",pauseManaged);
+reduce.addEventListener?.("change",pauseManaged);
+window.addEventListener("pagehide",()=>{stopAmbience();document.documentElement.classList.add("harbor-inactive");});
+window.addEventListener("pageshow",pauseManaged);
+let audio=null,ambience=null,enabled=false,rainBuffer=null;const machineBuffers=new Map();
 function pulse(hz){
  if(!enabled||!audio||audio.state!=="running")return;
  const t=audio.currentTime,g=audio.createGain(),o=audio.createOscillator();o.type="sine";o.frequency.value=hz;g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.24);
 }
+let audioRequest=0;
 $("sound").onclick=async ()=>{
- const b=$("sound");const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){loud("此瀏覽器無法播放環境音，遊戲仍可操作。");return;}
- if(enabled){enabled=false;ambience?.stop();ambience=null;}else{
-  try{
-   audio??=new Audio();await audio.resume();
-   const noise=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate),f=noise.getChannelData(0);
-   let smooth=0;for(let i=0;i<f.length;i++){smooth=(smooth+.13*(Math.random()*2-1))*.96;f[i]=smooth;}
-   ambiance(noise);enabled=true;
-  }catch{loud("環境音尚未啟動，遊戲仍可操作。");}
- }
+ const b=$("sound"),Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio){loud("此瀏覽器無法播放環境音，遊戲仍可操作。");return;}
+ const request=++audioRequest;enabled=!enabled;
  b.setAttribute("aria-pressed",String(enabled));b.textContent=enabled?"環境音：開":"環境音：關";
+ if(!enabled){stopAmbience();return;}
+ try{
+  audio??=new Audio();await audio.resume();
+  if(request===audioRequest&&enabled)syncAmbience();
+ }catch{
+  if(request!==audioRequest)return;
+  enabled=false;b.setAttribute("aria-pressed","false");b.textContent="環境音：關";loud("環境音尚未啟動，遊戲仍可操作。");
+ }
 };
-function ambiance(noise){
- const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),vol=audio.createGain();
- filter.type="lowpass";filter.frequency.value=430;vol.gain.value=.15;
- src.buffer=noise;src.loop=true;src.connect(filter);filter.connect(vol);vol.connect(audio.destination);src.start();ambience=src;
+function stopAmbience(){
+ if(!ambience)return;
+ const layers=ambience.layers;ambience=null;
+ for(const [src,...nodes] of layers){try{src.stop();}catch{}src.disconnect();for(const n of nodes)n.disconnect();}
+}
+function syncAmbience(){
+ const room=opening?(c?.id==="letter"?0:3):s?.view==="room"?s.room:-1;
+ if(!enabled||!audio||audio.state!=="running"||document.hidden||reduce.matches||!c||(room<0||room>3)){stopAmbience();return;}
+ if(ambience?.room===room)return;stopAmbience();
+ if(room!==3&&!rainBuffer){
+  const size=audio.sampleRate*2;rainBuffer=audio.createBuffer(1,size,audio.sampleRate);const f=rainBuffer.getChannelData(0);
+  let smooth=0;
+  for(let i=0;i<f.length;i++){const w=Math.random()*2-1;smooth=smooth*.78+w*.22;f[i]=smooth*.58+w*.42;}
+ }
+ if(room>=2&&!machineBuffers.has(room)){
+  const rate=audio.sampleRate,size=rate*2,m=audio.createBuffer(1,size,rate),f=m.getChannelData(0);
+  let smooth=0;
+  for(let i=0;i<size;i++){
+   const t=i/rate,w=Math.random()*2-1;smooth=.82*smooth+.18*w;
+   if(room===2){
+    const motor=Math.sin(2*Math.PI*55*t)*.45+Math.sin(2*Math.PI*110*t)*.17+Math.sin(2*Math.PI*165*t)*.08;
+    f[i]=motor*(.72+.21*Math.cos(Math.PI*2*t))+smooth*.07;
+   }else{
+    const gate=Math.pow(Math.max(0,Math.sin(Math.PI*2*18*t)),9);
+    const motor=Math.sin(2*Math.PI*83*t)*.13+Math.sin(2*Math.PI*166*t)*.07;
+    f[i]=motor+gate*(smooth*.62+Math.sin(2*Math.PI*530*t)*.16);
+   }
+  }
+  machineBuffers.set(room,m);
+ }
+ const mixes=room===0?[[rainBuffer,310,985,.06]]:room===1?[[rainBuffer,225,1980,.10]]:room===2?[[machineBuffers.get(2),37,240,.041],[rainBuffer,180,895,.047]]:[[machineBuffers.get(3),62,1550,.059]];
+ const layers=mixes.map(([buffer,hp,lp,gain])=>{
+  const src=audio.createBufferSource(),high=audio.createBiquadFilter(),lo=audio.createBiquadFilter(),vol=audio.createGain();
+  high.type="highpass";high.frequency.value=hp;lo.type="lowpass";lo.frequency.value=lp;vol.gain.value=gain;
+  src.buffer=buffer;src.loop=true;src.connect(high);high.connect(lo);lo.connect(vol);vol.connect(audio.destination);src.start();return [src,high,lo,vol];
+ });ambience={room,layers};
 }
 renderHome();
 

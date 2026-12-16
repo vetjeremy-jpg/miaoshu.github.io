@@ -1,0 +1,337 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>逆潮渡口｜一般與濃霧航次</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101a1e;color:#efe5d2;font:16px/1.5 system-ui,sans-serif}main{max-width:680px;margin:auto;padding:12px}header{display:flex;justify-content:space-between;align-items:center}h1{font:600 1.7rem Georgia,serif;margin:0}a{color:#dfc196}p{margin:6px 0}canvas{display:block;width:100%;height:clamp(260px,48dvh,450px);background:#15282e;border:1px solid #506369;border-radius:8px}button{font:inherit;color:inherit;background:#25353b;border:1px solid #748384;border-radius:6px;min-height:48px;touch-action:none;padding:4px}button:focus-visible{outline:2px solid #f7d68f}button[data-active=true]{background:#ead0a3;color:#17242b}.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.controls button{font-weight:650}#note{min-height:2.25em;color:#f6d4a3}small{color:#bccacc}#start{padding-inline:12px;background:#ddc197;color:#14232a;font-weight:700}
+ .mission{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:10px 0}.mission p{margin:0}.mission strong{display:block;color:#f4ddb0}.mission small{display:block;color:#d1d9ce}.mission button{background:#e5c998;color:#252018;min-width:85px;padding:0 .75rem;font-weight:760;white-space:nowrap}.controls [data-k="go"]{border-color:#bb9e69}.controls [data-k="go"].cue{box-shadow:0 0 0 2px #eed4a1;color:#fff1c9}.controls [data-k="brake"].cue{box-shadow:0 0 0 2px #bceab7;color:#d2f5ce}
+.sail-tools{display:flex;gap:.65rem;align-items:center}.sail-tools button{font-size:.86rem;min-height:44px;padding:.35rem .58rem;white-space:nowrap}.sail-tools a{white-space:nowrap}
+.voyage-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:.52rem 0}.voyage-select button{min-height:46px;padding:.42rem .65rem;color:#e3e9e4;font-weight:650}.voyage-select button[aria-pressed=true]{background:#e6cd9e;color:#17292c;border-color:#eddbb7;box-shadow:inset 0 1px #fff0c666}.helmsman{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.45rem 0 .15rem;font-size:.88rem}.helmsman span{background:#1c2a30;border:1px solid #3e555c;padding:.25rem .45rem;border-radius:.34rem}.helmsman .active{color:#b9ecc7;border-color:#62896d}
+.fog-tools{display:flex;gap:.55rem;align-items:center;margin-top:.6rem}.fog-tools[hidden]{display:none}.fog-tools button{padding-inline:.8rem;color:#fff0cf;border-color:#af9571;min-width:115px}.fog-tools button:disabled{opacity:.65}.fog-tools small{flex:1}.guide-copy{min-width:0}</style><link rel="stylesheet" href="../immersive.css?v=1"><script defer src="../immersive.js?v=1" data-immersive="main"></script><main><header><h1>逆潮渡口</h1><div class="sail-tools"><button id="sail-sound" type="button" aria-pressed="false">聲音：關</button><a href="../">回遊戲館</a></div></header><input type="hidden" id="voyage" value="regular"><div class="voyage-select" role="group" aria-label="航次"><button type="button" data-voyage="regular" aria-pressed="true">一般航次</button><button type="button" data-voyage="fog" aria-pressed="false">濃霧航次</button></div>
+<div class="mission"><p class="guide-copy"><strong id="mission-title">沿航道開到上方的綠燈渡口</strong><small id="mission-intro">按住推進，輕點左右舵。接近綠燈時放開推進並減速。</small></p><button id="start">開船</button></div>
+<canvas id="sea" width="520" height="430" aria-label="水路圖：從南端駛往北岸亮燈渡口"></canvas>
+<div class="helmsman"><span id="telemetry"></span><span id="drift"></span><span id="berth" class="active" hidden>低速進港</span></div><p id="note" role="status">點「開船」，再按住亮框的「推進」。</p>
+<div class="controls"><button data-k="left" aria-label="左舵">左舵</button><button data-k="right" aria-label="右舵">右舵</button><button data-k="go" aria-label="按住推進">推進</button><button data-k="brake">減速</button></div>
+<div class="fog-tools" id="fog-tools" hidden><button type="button" id="beam">探照燈　3／3</button><small>燈會掃亮前方 4 秒。船邊始終看得見，黃色浮標是轉向提示。</small></div><p><small>方向鍵也能掌舵。放開推進後船還會滑一小段。</small></p></main>
+<script>
+const W=520,H=430,banks=[40,480],dock=[215,305];
+const regularReefs=[[146,300,36],[374,238,34],[185,193,31],[337,131,33],[121,78,25]];
+const fogReefs=[[293,315,38],[135,307,33],[181,203,36],[364,212,37],[332,109,36],[147,100,29]];
+const fogRoute=[[263,395],[220,315],[222,275],[271,218],[274,171],[258,111],[260,40]];
+let reefs=regularReefs;
+let s,keys=new Set(),tracks=[],last=0,clock=0,raf=0,arrival=performance.now();
+const voyage=document.querySelector('#voyage'),driftLabel=document.querySelector('#drift'),berthLabel=document.querySelector('#berth');
+const fogTools=document.querySelector('#fog-tools'),beamButton=document.querySelector('#beam'),missionTitle=document.querySelector('#mission-title'),missionIntro=document.querySelector('#mission-intro');
+let fog=false;
+const lightDuration=4;
+function slowZone(){return s.y<138&&Math.abs(s.x-260)<63;}
+function routeX(y){
+ for(let i=1;i<fogRoute.length;i++){const [x1,y1]=fogRoute[i-1],[x2,y2]=fogRoute[i];if(y>=y2)return x1+(x2-x1)*Math.max(0,(y1-y)/(y1-y2));}
+ return 260;
+}
+function setVoyage(){
+ fog=voyage.value==='fog';reefs=fog?fogReefs:regularReefs;fogTools.hidden=!fog;
+ missionTitle.textContent=fog?'穿過濃霧，找兩盞綠燈靠岸':'沿航道開到上方的綠燈渡口';
+ missionIntro.textContent=fog?'先往左段浮標走，過第一片礁群再轉右。必要時開探照燈。':'按住推進，輕點左右舵。接近綠燈時放開推進並減速。';
+}
+function useBeam(){
+ if(!fog||s.mode!=='running'||!s.lights||s.beamUntil>clock)return;
+ s.lights--;s.beamStart=clock;s.beamUntil=clock+lightDuration;updateBeam();
+}
+function updateBeam(){
+ if(!fog)return;const live=s.beamUntil>clock;
+ const value=live?'掃燈中…':`探照燈　${s.lights}／3`;
+ if(beamButton.textContent!==value)beamButton.textContent=value;
+ beamButton.disabled=s.mode!=='running'||live||!s.lights;
+}
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function reset(){s={x:263,y:395,a:0,v:0,hp:3,mode:'ready',lastHit:-1e3,notice:'',steer:0,lights:3,beamStart:0,beamUntil:0};tracks=[];keys.clear();}
+function hit(t,what){if(t-s.lastHit<.75)return;s.lastHit=t;s.v*=.52;s.hp--;s.notice=what;if(!s.hp)s.mode='lost';}
+function tide(y,t){return 15*Math.sin(y*.021+t*.55)+8*Math.cos(t*.8+y*.015);}
+function step(dt,t){
+if(s.mode!=='running')return;
+const steer=+keys.has('right')-+keys.has('left');
+s.steer+=(steer-s.steer)*Math.min(1,dt*5);
+const harbor=slowZone();
+const thrust=keys.has('go')?(harbor?22:fog?42:52):0;
+const drag=harbor?1.0:.58;
+s.v=clamp(s.v+(thrust-(keys.has('brake')?100:0)-s.v*drag)*dt,0,harbor?32:fog?60:76);
+s.a=clamp(s.a+s.steer*(.45+s.v*.012)*(fog?.74:.66)*dt,-1.28,1.28);
+const drift=tide(s.y,t)*(harbor?.21:fog?.58:.43),x=s.x+(Math.sin(s.a)*s.v+drift)*dt,y=s.y-Math.cos(s.a)*s.v*dt;
+s.x=clamp(x,banks[0]+12,banks[1]-12);s.y=y;
+if(s.x!==x)hit(t,'船側擦到岸壁，放開油門，輕打一點舵。');
+for(const [rx,ry,rr] of reefs){const dx=s.x-rx,dy=s.y-ry,dist=Math.hypot(dx,dy);if(dist<rr+10){const push=(rr+10)/Math.max(1,dist);s.x=rx+dx*push;s.y=ry+dy*push;hit(t,'船底擦礁，速度掉了。先穩住，再繞過去。');}}
+if(s.y<38){
+ if(s.x>dock[0]+8&&s.x<dock[1]-8&&s.v<=36&&Math.abs(s.a)<.46){s.mode='won';s.v=0;s.notice='守夜人接住纜繩。你把渡船送到了對岸。';}
+ else {s.y=38;s.v=0;if(s.x<=dock[0]+8||s.x>=dock[1]-8)hit(t,'碰到防波堤。沿著亮燈的缺口進港。');else s.notice='進港要慢，船頭也要朝北。左、右舵可以調整。';}
+}
+if(s.mode==='running'&&s.v>8&&(!tracks.length||t-tracks.at(-1).t>.09)){tracks.push({x:s.x,y:s.y,a:s.a,t});if(tracks.length>66)tracks.shift();}
+}
+const sea=document.querySelector('canvas'),c=sea.getContext('2d'),note=document.querySelector('#note'),tele=document.querySelector('#telemetry'),start=document.querySelector('#start');
+// The deck is seen from above and the starboard hull projects down onto the water.
+const ferry=document.createElement('canvas');ferry.width=156;ferry.height=210;
+const f=ferry.getContext('2d');f.translate(78,101);f.scale(3,3);
+function poly(ctx,pts,fill,stroke){ctx.beginPath();pts.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](x,y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}}
+function line(ctx,pts,col,w=.65){ctx.beginPath();pts.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](x,y));ctx.lineWidth=w;ctx.strokeStyle=col;ctx.stroke();}
+function boatOutline(ctx){
+ ctx.moveTo(1,-34);ctx.bezierCurveTo(6,-29,16,-16,16,-3);ctx.bezierCurveTo(17,9,13,21,8,24);ctx.quadraticCurveTo(-2,28,-9,23);ctx.bezierCurveTo(-14,19,-17,8,-16,-3);ctx.bezierCurveTo(-15,-17,-7,-28,1,-34);
+}
+function boatPath(ctx){ctx.beginPath();boatOutline(ctx);ctx.closePath();}
+f.save();f.translate(4,5);boatPath(f);f.fillStyle='#030e12b0';f.fill();f.restore();
+f.beginPath();f.moveTo(1,-34);f.bezierCurveTo(13,-28,23,-12,22,2);f.bezierCurveTo(22,16,16,25,10,28);
+f.quadraticCurveTo(1,31,-9,23);f.bezierCurveTo(6,26,15,15,16,-3);f.bezierCurveTo(16,-16,6,-29,1,-34);f.closePath();
+const side=f.createLinearGradient(11,-8,20,18);side.addColorStop(0,'#53463d');side.addColorStop(.48,'#7f4834');side.addColorStop(1,'#312725');f.fillStyle=side;f.fill();
+f.beginPath();f.moveTo(5,-28);f.bezierCurveTo(20,-13,24,4,17,17);f.quadraticCurveTo(14,25,7,26);f.strokeStyle='#be7861';f.lineWidth=1.15;f.stroke();
+boatPath(f);const deck=f.createLinearGradient(-15,3,15,-7);deck.addColorStop(0,'#6b5340');deck.addColorStop(.50,'#b89363');deck.addColorStop(1,'#8b6d4d');f.fillStyle=deck;f.fill();f.lineWidth=1.1;f.strokeStyle='#d4bea0';f.stroke();
+f.save();boatPath(f);f.clip();for(let x=-13;x<=14;x+=3.15){line(f,[[x,-33],[x+.6,-9],[x+.3,26]],'#5f44348c',.49);line(f,[[x+.65,-33],[x+1.25,-9],[x+.95,26]],'#e7bf8955',.42);}
+f.restore();
+f.beginPath();f.moveTo(1,-31);f.bezierCurveTo(13,-20,16,-7,14,3);f.moveTo(1,-31);f.bezierCurveTo(-12,-18,-16,-8,-14,4);f.strokeStyle='#e9d3ad';f.lineWidth=.78;f.stroke();
+for(const [x,y] of [[1,-29],[-5,-23],[6,-23],[-10,-16],[11,-16],[-13,-8],[14,-8],[-14,0],[15,0],[-13,7],[14,7]]){
+ line(f,[[x,y+1.55],[x-.2,y-1.5]],'#55483b',1.1);line(f,[[x-.7,y-1.6],[x+.55,y-1.6]],'#e6d5b0',.92);
+}
+// Open benches and coiled mooring line leave the foredeck visibly empty.
+for(const y of [-12,-6,1]){
+ poly(f,[[-9,y],[-6,y+.2],[-6,y+2],[-9,y+2.2]],'#5e4030');line(f,[[-9,y],[ -6,y+.2]],'#d3a070');
+ poly(f,[[6,y+.2],[9,y],[9,y+2.2],[6,y+2]],'#5e4030');line(f,[[6,y+.2],[9,y]],'#d3a070');
+}
+f.beginPath();f.ellipse(1,-22,2.5,1.8,.12,0,Math.PI*2);f.ellipse(1,-22,1.55,.95,.12,0,Math.PI*2);f.strokeStyle='#755e42';f.lineWidth=.65;f.stroke();
+f.fillStyle='#e0a577';f.fillRect(-12,-5,2.3,1.6);f.fillStyle='#83c5a1';f.fillRect(12.1,-5,2.2,1.6);
+// Aft deckhouse, side cabin windows only. The timber-covered roof is not a windshield.
+poly(f,[[-8,8],[6,6],[11,10],[10,21],[8,24],[-7,23]],'#442f25');
+poly(f,[[6,6],[11,10],[10,21],[9,23],[7,23],[6,18]],'#634633','#4b362a');
+for(const y of [11,15,19]){poly(f,[[8,y],[10,y-.3],[10,y+2.05],[8,y+2.55]],'#ffd598','#5d4632');}
+poly(f,[[-7,17],[1,17],[2,23],[-6,23]],'#7d5b3e');line(f,[[-4,20],[-4,21]],'#ccac71');
+poly(f,[[-10,8],[-6,4],[5,4],[9,7],[8,17],[5,19],[-8,17]],'#756a54','#453e32');
+poly(f,[[-10,8],[-6,4],[5,4],[9,7],[6,8],[-8,9]],'#b5a07b');
+for(let y=9;y<=16;y+=2){line(f,[[-8,y],[7,y+.2]],'#493d326e',.45);}
+f.fillStyle='#5c5141';f.fillRect(-3,7,2.8,4);f.fillStyle='#bb9a6b';f.fillRect(-3.3,6.6,3.3,1.2);
+f.beginPath();f.arc(0,23,2.4,0,Math.PI*2);f.strokeStyle='#df9c70';f.lineWidth=1.04;f.stroke();
+const makeRocks=items=>items.map(([x,y,r],j)=>{
+ const points=Array.from({length:10},(_,i)=>{const a=i*Math.PI*2/10,k=r*(.76+((i*7+j*3)%5)*.047);return [x+Math.cos(a)*k,y+Math.sin(a)*k];});
+ const crest=points.map(([px,py],i)=>[x+(px-x)*(.48+(i%3)*.115)-r*.12,y+(py-y)*.56-r*.18]);
+ return {x,y,r,points,crest};
+});
+const regularArt=makeRocks(regularReefs),fogArt=makeRocks(fogReefs);
+const base=document.createElement('canvas');base.width=W;base.height=H;
+const b=base.getContext('2d');
+const water=b.createLinearGradient(0,0,0,H);water.addColorStop(0,'#19353b');water.addColorStop(.53,'#122a31');water.addColorStop(1,'#091a20');b.fillStyle=water;b.fillRect(0,0,W,H);
+b.fillStyle='#283233';b.fillRect(0,0,40,H);b.fillRect(480,0,40,H);b.fillRect(0,0,215,35);b.fillRect(305,0,215,35);
+for(const edge of [40,480]){
+ const side=edge===40?-1:1;
+ for(let i=0;i<26;i++){
+  const y=30+i*16,w=8+(i*9)%13,d=3+(i*7)%6;
+  poly(b,[[edge+side*39,y-5],[edge+side*w,y-3],[edge-side*d*.26,y+3],[edge+side*d,y+14],[edge+side*39,y+15]],i%3===0?'#333c39':'#283433');
+  poly(b,[[edge+side*w,y-3],[edge-side*d*.26,y+3],[edge+side*d,y+14],[edge+side*(w+3),y+9]],i%2?'#44504a':'#3f4842');
+ }
+}
+for(const x of [0,305]){b.fillStyle='#202a29';b.fillRect(x,26,215,9);for(let i=0;i<215;i+=15){b.fillStyle=(i%4)?'#41463d':'#4f5447';b.fillRect(x+i,21,11,4);}}
+b.fillStyle='#23483d';b.fillRect(215,0,90,36);
+for(let y=5;y<35;y+=6){b.fillStyle='#4f635148';b.fillRect(215,y,90,1);}
+b.fillStyle='#e1f3d2';b.font='15px system-ui';b.textAlign='center';b.fillText('北岸渡口',W/2,21);
+const swellArt=Array.from({length:49},(_,i)=>[46+(i*137)%419,41+(i*83)%380,14+(i*19)%30,.64+(i%6)*.077,i*.78]);
+function swell(x,y,len,a,bend){
+ const streak=c.createLinearGradient(x,y,x+len,y);
+ streak.addColorStop(0,'#bed9ce00');streak.addColorStop(.38,'rgba(157,206,198,'+a*.74+')');
+ streak.addColorStop(.62,'rgba(176,221,208,'+a+')');streak.addColorStop(1,'#bed9ce00');
+ c.beginPath();c.moveTo(x,y+1);c.bezierCurveTo(x+len*.31,y-bend*.85,x+len*.65,y-bend,x+len,y-.25);
+ c.strokeStyle=streak;c.stroke();
+}
+function shoreFoam(edge,y,t,i){
+ const side=edge===40?1:-1,x=edge+side*(1+1.7*Math.sin(t*1.4+i)),l=9+((i*7)%14),fade=.28+.13*Math.sin(t*2.4+i);
+ c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+side*4,y+l*.22,x+side*5,y+l*.64,x+side*.45,y+l);
+ c.strokeStyle='rgba(176,221,207,'+fade+')';c.stroke();
+ c.fillStyle='rgba(185,227,213,'+fade*.72+')';
+ for(let j=0;j<4;j++){const z=(j+1)/5;c.beginPath();c.ellipse(x+side*(2.4+Math.sin(z*Math.PI)*3+j%2),y+l*z,.48+j%2*.43,.7+j%3*.31,.3,0,Math.PI*2);c.fill();}
+}
+const foam=(x,y,len,a,bend)=>swell(x,y,len,a,bend);
+function channelGuide(t){
+ if(fog||s.mode==='lost'||s.mode==='won')return;
+ c.save();
+ // The narrow lane between the existing reef fields, not a change to collision geometry.
+ c.setLineDash([3,8]);c.strokeStyle='#99d8b26a';c.lineWidth=1;
+ for(const x of [233,287]){c.beginPath();c.moveTo(x,39);c.lineTo(x,381);c.stroke();}
+ c.setLineDash([]);
+ if(s.mode==='running'&&s.v>5){
+  const vx=Math.sin(s.a)*s.v+tide(s.y,t)*(slowZone()?.21:.43),vy=-Math.cos(s.a)*s.v;
+  const f=Math.min(.9,34/Math.max(1,Math.hypot(vx,vy)));
+  const x=s.x+vx*f,y=s.y+vy*f;
+  if(y>41){c.strokeStyle='#eaf1cc91';c.lineWidth=1.1;c.beginPath();c.moveTo(s.x+vx*f*.55,s.y+vy*f*.55);c.lineTo(x,y);c.stroke();c.fillStyle='#f0edd3';c.beginPath();c.arc(x,y,2.2,0,Math.PI*2);c.fill();}
+ }
+ c.restore();
+}
+const hazeCanvas=document.createElement('canvas');hazeCanvas.width=W;hazeCanvas.height=H;
+const haze=hazeCanvas.getContext('2d');
+const banksOfFog=[[60,80,125],[344,98,148],[167,201,148],[405,242,108],[97,340,122],[388,401,141]];
+function drawFog(t){
+ if(!fog||s.mode==='won')return;
+ haze.globalCompositeOperation='source-over';haze.clearRect(0,0,W,H);
+ haze.fillStyle='#5b6b72';haze.fillRect(0,0,W,H);
+ for(let i=0;i<banksOfFog.length;i++){
+  const [x0,y0,r]=banksOfFog[i],x=x0+Math.sin(i+t*.19)*31,y=y0+Math.cos(i+t*.13)*20;
+  const p=haze.createRadialGradient(x,y,2,x,y,r);
+  p.addColorStop(0,i%2?'#bec1bb86':'#90a2ab8f');p.addColorStop(.48,i%2?'#adb5b45d':'#91a7ad60');p.addColorStop(1,'#9ba8ad00');
+  haze.fillStyle=p;haze.fillRect(x-r,y-r,r*2,r*2);
+ }
+ haze.globalCompositeOperation='destination-out';
+ const near=haze.createRadialGradient(s.x,s.y,28,s.x,s.y,91);
+ near.addColorStop(0,'#000');near.addColorStop(.48,'#000d');near.addColorStop(1,'#0000');
+ haze.fillStyle=near;haze.fillRect(0,0,W,H);
+ if(s.beamUntil>t){
+  const progress=(t-s.beamStart)/lightDuration;
+  const sweep=s.a+Math.sin(progress*Math.PI*3.4)*.56-Math.PI/2,r=190,half=.36;
+  const edge=(offset)=>[s.x+Math.cos(sweep+offset)*r,s.y+Math.sin(sweep+offset)*r];
+  const beam=haze.createRadialGradient(s.x,s.y,31,s.x,s.y,r);
+  beam.addColorStop(0,'#000');beam.addColorStop(.64,'#000f');beam.addColorStop(1,'#0000');
+  haze.beginPath();haze.moveTo(s.x,s.y);haze.arc(s.x,s.y,r,sweep-half,sweep+half);haze.closePath();haze.fillStyle=beam;haze.fill();
+  const lamp=c.createRadialGradient(s.x,s.y,13,s.x,s.y,r);
+  lamp.addColorStop(0,'#fff8c64a');lamp.addColorStop(.56,'#ffe6a332');lamp.addColorStop(1,'#ffecad00');
+  c.save();c.beginPath();c.moveTo(s.x,s.y);c.lineTo(...edge(-half));c.arc(s.x,s.y,r,sweep-half,sweep+half);c.closePath();
+  // The clear region is tinted after the fog so the moving cone is legible.
+  c.drawImage(hazeCanvas,0,0);c.fillStyle=lamp;c.fill();c.restore();
+ }else c.drawImage(hazeCanvas,0,0);
+ haze.globalCompositeOperation='source-over';
+}
+function fogMarkers(t){
+ if(!fog)return;
+ const pts=[[220,321],[268,221],[262,128],[219,26],[301,26]];
+ for(let i=0;i<pts.length;i++){
+  const [x,y]=pts[i],end=i>=3,d=Math.hypot(x-s.x,y-s.y);
+  if(d>(end?155:126))continue;
+  const a=.36+.44*Math.max(0,1-d/(end?165:138));
+  c.save();c.globalAlpha=a*(.81+.18*Math.sin(t*2+i));c.strokeStyle=end?'#b8f5bd':'#ffdc96';c.lineWidth=1.1;
+  c.beginPath();c.ellipse(x,y+2,6,3,0,0,Math.PI*2);c.stroke();
+  c.fillStyle=end?'#e0ffd9':'#fff0ae';c.beginPath();c.arc(x,y,2.4,0,Math.PI*2);c.fill();c.restore();
+ }
+}
+function draw(t){
+c.drawImage(base,0,0);
+c.lineWidth=.96;
+for(const [ox,oy,len,speed,phase] of swellArt){
+ const x=ox+Math.sin(t*.57+phase)*13,y=oy+Math.sin(t*speed+phase)*4.7;
+ const a=.26+.17*Math.sin(t*1.46+phase);
+ swell(x,y,len,a,4+Math.sin(phase)*2.3);
+ if(Math.cos(phase)>.05)swell(x-1,y+4.6,len*.78,a*.59,3.1);
+ if(Math.sin(phase)>.5)swell(x+7,y+8.7,len*.61,a*.54,2.8);
+ const breakAt=Math.pow(.5+.5*Math.sin(t*1.16+phase),5);
+ if(breakAt>.25&&Math.cos(phase)>.12){
+  c.lineWidth=1.45;swell(x+len*.30,y-1,len*.42,a*.43+breakAt*.34,3.65);c.lineWidth=.96;
+  c.fillStyle='rgba(199,230,215,'+breakAt*.15+')';
+  for(let j=0;j<3;j++){const X=x+len*(.48+j*.06),Y=y-3.1+Math.sin(phase+j)*1.6;c.fillRect(X,Y,.9+j*.28,.56);}
+ }
+}
+for(const edge of [40,480])for(let i=0;i<17;i++)shoreFoam(edge,45+i*23.5,t,i);
+for(const {x,y,r,points,crest} of (fog?fogArt:regularArt)){
+ c.save();c.translate(3,5);poly(c,points,'#051318cc');c.restore();
+ c.lineWidth=1;poly(c,points,'#302f2a','#2a3833');poly(c,crest,'#6f6655');
+ for(let i=0;i<10;i++){
+  const k=(i+1)%10;
+  poly(c,[points[i],points[k],crest[k],crest[i]],['#493f36','#3e403a','#3c3c34','#4d4940','#4c483b','#625740','#6e6250','#746b58','#5b5549','#4d4b41'][i]);
+  poly(c,[crest[i],crest[k],[x-r*.17,y-r*.25]],i%3===0?'#8c8067':i%3===1?'#776b54':'#625c4e');
+ }
+ c.save();c.beginPath();points.forEach(([px,py],i)=>c[i?'lineTo':'moveTo'](px,py));c.closePath();c.clip();
+ for(let band=0;band<3;band++){
+  const h=y-r*(.34-band*.31),p=.11+band*.028;
+  c.beginPath();c.moveTo(x-r,h+5);c.lineTo(x-r*.37,h-1);c.lineTo(x-r*.18,h+1.5);c.lineTo(x+r*.16,h-r*p);c.lineTo(x+r*.34,h-r*p+2);c.lineTo(x+r,h-r*.23);
+  c.strokeStyle=band%2?'#2c303067':'#d3c0a359';c.lineWidth=.79;c.stroke();
+ }
+ c.restore();
+ c.beginPath();c.ellipse(x,y+1,r*.99,r*.88,0,Math.PI*.12+t*.057,Math.PI*.89+t*.057);c.strokeStyle='#a8d1c0a0';c.stroke();
+ c.lineWidth=.7;foam(x-r*.7,y+r*.87,r*.65,.34,2);
+}
+for(const x of [218.5,301.5]){
+ c.fillStyle='#80b98a42';c.fillRect(x-4,15,8,22);c.fillStyle='#bff0c4';c.fillRect(x-2,16,4,17);
+ for(let i=0;i<4;i++)foam(x-5+Math.sin(t*2+i)*1.8,37+i*3,10-i*1.5,.42-i*.07,1.2);
+}
+for(const p of tracks){
+ const age=t-p.t;if(age>1.5)continue;const a=1-age/1.5,spread=8+age*7,strand=.54+.46*Math.sin(p.t*17);
+ c.save();c.translate(p.x,p.y);c.rotate(p.a);c.lineWidth=1.28;
+ c.beginPath();c.moveTo(-spread,26+age*5);c.quadraticCurveTo(-spread*.49,22,-1,17);c.moveTo(1,17);c.quadraticCurveTo(spread*.49,22,spread,26+age*5);
+ c.strokeStyle='rgba(179,225,211,'+a*.37*strand+')';c.stroke();c.restore();
+}
+channelGuide(t);
+drawFog(t);fogMarkers(t);
+c.save();c.translate(s.x,s.y);c.rotate(s.a);
+if(s.v>5){
+ const roll=Math.sin(t*5),intensity=Math.min(1,s.v/30);
+ c.lineWidth=1.25;foam(-19,10,13,.66*intensity,5);foam(9,12,16,.72*intensity,4);
+ for(let i=0;i<3;i++)foam(-11-i*2+roll,25+i*3,21+i*4,(.70-i*.13)*intensity,4);
+}
+c.drawImage(ferry,-26,-33.66,52,70);c.restore();
+if(s.mode==='ready'){
+ c.font='600 14px system-ui';c.textAlign='center';c.fillStyle='#ffe9bb';c.fillText('你的船',s.x,s.y-41);
+ if(!fog){c.strokeStyle='#e4c99aab';c.lineWidth=.75;c.beginPath();c.moveTo(164,276);c.lineTo(178,265);c.stroke();c.fillStyle='#ecd9b6';c.fillText('暗礁',189,262);}
+}
+}
+// Audio begins only inside a tap; rain, surf and motor need no downloaded asset.
+const soundButton=document.querySelector('#sail-sound');
+let seaAudio=null,seaSound=false,seaChoice=false,nextAudio=0;
+function syncSeaSound(){
+ if(!seaAudio)return;
+ const {ctx,level,motor,motorGain}=seaAudio,now=ctx.currentTime;
+ const active=seaSound&&!document.hidden&&(s.mode==='running'||s.mode==='ready');
+ if(!active){level.gain.setTargetAtTime(0,now,.035);return;}
+ if(now<nextAudio)return;nextAudio=now+.065;
+ const moving=s.mode==='running'&&keys.has('go');
+ level.gain.setTargetAtTime(.72,now,.065);
+ motor.frequency.setTargetAtTime(41+s.v*.38+(moving?11:0),now,.1);
+ motorGain.gain.setTargetAtTime(s.mode==='ready'?0:moving?.06:.024+s.v*.00015,now,.12);
+}
+function setSeaSound(on){
+ seaSound=on;soundButton.textContent=on?'聲音：開':'聲音：關';soundButton.setAttribute('aria-pressed',String(on));
+ if(!on){syncSeaSound();return;}
+ try{
+  if(!seaAudio){
+   const Audio=window.AudioContext||window.webkitAudioContext,ctx=new Audio();
+   const level=ctx.createGain(),shore=ctx.createGain(),filter=ctx.createBiquadFilter(),motor=ctx.createOscillator(),motorGain=ctx.createGain(),surf=ctx.createBufferSource();
+   level.gain.value=0;shore.gain.value=.46;motorGain.gain.value=0;filter.type='lowpass';filter.frequency.value=1340;motor.type='triangle';motor.frequency.value=41;
+   const buf=ctx.createBuffer(1,Math.round(ctx.sampleRate*4.2),ctx.sampleRate),samples=buf.getChannelData(0);
+   let rnd=947,low=0;
+   for(let i=0;i<samples.length;i++){
+    rnd=(Math.imul(rnd,1664525)+1013904223)>>>0;const n=rnd/2147483648-1;low+=.083*(n-low);
+    const phase=i/samples.length, swell=.40+.60*(.5+.5*Math.sin(phase*Math.PI*2-.35))**1.6;
+    samples[i]=(n*.14+low*.78)*swell*Math.min(1,i/(ctx.sampleRate*.03),(samples.length-1-i)/(ctx.sampleRate*.03));
+   }
+   surf.buffer=buf;surf.loop=true;surf.connect(filter).connect(shore).connect(level);
+   motor.connect(motorGain).connect(level).connect(ctx.destination);surf.start();motor.start();
+   seaAudio={ctx,level,motor,motorGain};
+  }
+  nextAudio=0;void seaAudio.ctx.resume().then(syncSeaSound).catch(()=>setSeaSound(false));
+ }catch{setSeaSound(false);}
+}
+soundButton.onclick=()=>{seaChoice=true;setSeaSound(!seaSound);};
+window.addEventListener('pagehide',()=>{void seaAudio?.ctx.suspend().catch(()=>{});});
+window.addEventListener('pageshow',()=>{if(seaSound)setSeaSound(true);});
+function resume(){if(!raf&&s.mode==='running'&&!document.hidden){last=0;raf=requestAnimationFrame(frame);}}
+function begin(){if(!raf)clock=Math.max(clock,(performance.now()-arrival)/1000);setVoyage();reset();s.mode='running';s.notice=fog?'先小幅左轉，找前方第一枚黃色浮標。':'現在按住「推進」。沿著兩排航標，輕點左右舵。';start.textContent='重新出船';if(!seaChoice||seaSound)setSeaSound(true);updateBeam();resume();}
+function frame(ts){raf=0;const dt=Math.min(.045,(ts-(last||ts))/1000);last=ts;clock+=dt;step(dt,clock);syncSeaSound();draw(clock);updateBeam();
+const reading='船速 '+Math.round(s.v)+' ／ 船身 '+s.hp+'／3';if(tele.textContent!==reading)tele.textContent=reading;
+const flow=tide(s.y,clock)*(fog?.58:.43);
+const driftText=Math.abs(flow)<2.2?'側流：弱':flow<0?'側流：往左推':'側流：往右推';
+if(driftLabel.textContent!==driftText)driftLabel.textContent=driftText;
+const approach=s.mode==='running'&&s.y<138,low=approach&&slowZone();
+berthLabel.hidden=!low;
+let msg=s.mode==='lost'?'船身受損。按「重新出船」再試。':s.notice;
+const hazard=reefs.some(([x,y,r])=>s.y>y&&s.y-y<69&&Math.abs(s.x-x)<r+8);
+if(s.mode==='running'&&(clock-s.lastHit>1.1)&&!msg.includes('進港要慢')){
+ if(low)msg=Math.abs(s.a)>.29?'已降到進港速度，輕轉舵讓船頭朝上。':'低速進港：船頭朝上，從兩盞綠燈之間慢慢開進去。';
+ else if(approach)msg='快到渡口了：先放開推進，讓船頭朝兩盞綠燈之間。';
+ else if(fog){
+  const toward=routeX(s.y-55),delta=toward-s.x;
+  msg=hazard?(s.lights||s.beamUntil>clock?'前方有礁影。先鬆開推進，可用探照燈確認突破口。':'前方有礁影。先鬆開推進，依下一枚黃浮標慢慢轉舵。'):delta<-17?'下一個浮標在左前方，輕點左舵。':delta>17?'下一個浮標在右前方，輕點右舵。':s.y>280?'第一段順著左側浮標，先穩住船頭。':'第二段找右側浮標，通過後再轉回綠燈渡口。';
+ }else if(hazard)msg='前方有礁石：先鬆開推進，再輕轉舵繞過去。';
+ else if(s.y<340)msg='沿兩排航標走。船會滑行，偏左就輕點右舵。';
+}
+goButton.classList.toggle('cue',s.mode==='running'&&s.y>377&&s.v<12);
+brakeButton.classList.toggle('cue',approach&&(!low||s.v>26));
+if(msg&&note.textContent!==msg)note.textContent=msg;if(s.mode==='running'&&!document.hidden)raf=requestAnimationFrame(frame);}
+const controls=[...document.querySelectorAll('[data-k]')],goButton=controls.find(b=>b.dataset.k==='go'),brakeButton=controls.find(b=>b.dataset.k==='brake');const keyMap={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'go',ArrowDown:'brake'};
+function toggle(k,on){if(on)keys.add(k);else keys.delete(k);controls.find(b=>b.dataset.k===k).dataset.active=on;}
+for(const b of controls){b.onpointerdown=e=>{if(s.mode!=='running')return;b.setPointerCapture(e.pointerId);toggle(b.dataset.k,true);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>toggle(b.dataset.k,false);}
+const voyageButtons=[...document.querySelectorAll('[data-voyage]')];
+for(const b of voyageButtons)b.onclick=()=>{
+ if(voyage.value===b.dataset.voyage)return;
+ voyage.value=b.dataset.voyage;
+ for(const other of voyageButtons)other.setAttribute('aria-pressed',String(other===b));
+ voyage.onchange();
+};
+onkeydown=e=>{if(keyMap[e.key]&&s.mode==='running'){e.preventDefault();toggle(keyMap[e.key],true);}};onkeyup=e=>{if(keyMap[e.key])toggle(keyMap[e.key],false);};onblur=()=>{for(const b of controls)toggle(b.dataset.k,false);};start.onclick=begin;beamButton.onclick=useBeam;voyage.onchange=()=>{if(raf){cancelAnimationFrame(raf);raf=0;}setVoyage();reset();last=0;start.textContent='開船';note.textContent=fog?'選好濃霧航次了。按「開船」，留意浮標；探照燈有三次。':'點「開船」，再按住亮框的「推進」。';updateBeam();frame(performance.now());};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf){cancelAnimationFrame(raf);raf=0;}for(const b of controls)toggle(b.dataset.k,false);syncSeaSound();}else{nextAudio=0;syncSeaSound();resume();}});
+setVoyage();reset();frame(performance.now());
+</script></html>

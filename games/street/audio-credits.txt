@@ -1,0 +1,6 @@
+Close-range game sound: edited from a field recording in The Free Firearm Sound Library.
+Recordists: Ben Jaszczak, Brian Nelson, Kevin Heras, and Matthew Nanney.
+License: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Original collection: https://opengameart.org/content/the-free-firearm-sound-library
+Intermediate excerpt and source notes: https://github.com/yegors/hard-lines/blob/main/public/audio/README.md
+For this game: shortened, converted to mono, gently compressed, and encoded as MP3.
