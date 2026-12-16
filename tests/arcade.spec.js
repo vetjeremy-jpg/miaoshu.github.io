@@ -82,7 +82,8 @@ for(const width of [320,390,1280]) test(`the cover guides players diagonally to 
  expect(coords[2]-coords[0]).toBeGreaterThan(15);
  if(width<=670){
   const chip=await label.boundingBox(),question=await page.locator('.hall-lead').boundingBox();
-  expect(Math.abs(chip.x-question.x)).toBeLessThan(2);
+  expect(chip.x-question.x).toBeGreaterThan(42);
+  expect(Math.abs(chip.x+chip.width-question.x-question.width)).toBeLessThan(30);
   expect(question.y-chip.y-chip.height).toBeGreaterThan(0);
   expect(question.y-chip.y-chip.height).toBeLessThan(16);
   expect(coords[3]-coords[1]).toBeLessThan(-25);
