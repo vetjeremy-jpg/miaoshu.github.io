@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{if(sessionStorage.getItem('moonlit-hall-unsealed-v1')==='1')document.documentElement.classList.add('hall-resuming')}catch{}</script>
 <meta name="theme-color" content="#090e13">
 <meta name="description" content="喵叔的月光遊戲館。推理、掌舵、攝影與節奏，挑一款開始玩。">
 <title>月光遊戲館｜喵叔 Moonlit Stories</title>
@@ -20,6 +21,25 @@
 
 <link rel="stylesheet" href="./pavilion.css?v=question1">
 <link rel="stylesheet" href="./immersive.css?v=1"><script defer src="./immersive.js?v=1" data-immersive="mystery"></script><style>
+.mast.hall-mast{
+  --hall-safe-top:env(safe-area-inset-top,0px);
+  min-height:calc(62px + var(--hall-safe-top));
+  padding-block-start:var(--hall-safe-top);
+  padding-inline-start:max(clamp(1rem,4vw,2.8rem),calc(env(safe-area-inset-left,0px) + 12px));
+  padding-inline-end:max(clamp(1rem,4vw,2.8rem),calc(env(safe-area-inset-right,0px) + 12px));
+  gap:.6rem
+}
+.hall-home-link{
+  display:inline-flex;align-items:center;gap:.45rem;
+  min-height:44px;padding:.3rem .6rem;border:1px solid #ad956866;border-radius:5px;
+  color:#f1ead8;font-weight:700;line-height:1.25
+}
+.hall-home-link svg{flex:none}
+.hall-home-link:focus-visible{outline:2px solid #ffe5a8;outline-offset:2px}
+@media(max-width:640px){.mast.hall-mast{padding-block-start:max(22px,calc(var(--hall-safe-top) + 10px));min-height:calc(72px + var(--hall-safe-top))}}
+@media(display-mode:standalone) and (max-width:640px) and (orientation:portrait){
+  .mast.hall-mast{padding-block-start:max(54px,calc(var(--hall-safe-top) + 10px));min-height:auto;padding-block-end:10px}
+}
 .hall-gate .play-deck > .play-card{position:relative;isolation:isolate;overflow:hidden;--glass-delay:0ms}
 .hall-gate .play-deck > .play-card:nth-child(2){--glass-delay:34ms}
 .hall-gate .play-deck > .play-card:nth-child(3){--glass-delay:68ms}
@@ -42,9 +62,11 @@
   transition:transform 2.15s cubic-bezier(.40,.04,.36,1) var(--glass-delay),opacity .12s linear calc(var(--glass-delay) + 2.13s)
 }
 .hall-gate[data-sealed] .play-deck > .play-card::after{opacity:1;transform:translateY(0);transition:none}
+.hall-resuming .hall-gate[data-sealed] .play-deck > .play-card::after{opacity:0;transform:translateY(104%)}
+.hall-resuming .hall-gate[data-sealed] .play-deck > .play-card > *{filter:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  .hall-gate .play-deck > .play-card > *{transition:filter .55s ease var(--glass-delay)}
- .hall-gate[data-sealed] .play-deck > .play-card > *{filter:blur(6px) saturate(.88)}
+ :root:not(.hall-resuming) .hall-gate[data-sealed] .play-deck > .play-card > *{filter:blur(6px) saturate(.88)}
 }
 #more-games{scroll-margin-top:1rem}
 #play-menu-title:focus{outline:none}
@@ -53,8 +75,12 @@
 @media(prefers-reduced-motion:reduce){.hall-gate .play-deck > .play-card > *,.hall-gate .play-deck > .play-card::after{transition:none}}
 #cases[hidden]{display:none!important}
 #ring-entrance-label{
+ position:absolute;z-index:1;
+ left:max(39px,calc(var(--ring-x,50%) - clamp(78px,16vw,168px)));
+ top:calc(var(--ring-y,68%) - clamp(80px,12vw,142px));
+ transform:translate(-50%,-50%);
  display:inline-grid;place-items:center;min-height:32px;padding:.15rem .62rem;
- border:1px solid #ba9a61;border-radius:5px;background:#221e16dc;color:#f8ecd0;
+ border:1px solid #ba9a61;border-radius:5px;background:#221e16f2;color:#fff2cf;
  font:550 .83rem/1.25 system-ui;white-space:nowrap;cursor:default;
  animation:entrance-edge 2.15s ease-in-out infinite
 }
@@ -64,13 +90,14 @@
  padding:0;background:transparent;cursor:pointer;touch-action:manipulation
 }
 #hall-entry span{
- width:11px;height:11px;border:1px solid #fff0c7;border-radius:50%;background:#ffe3a1;
+ display:block;width:13px;height:13px;border:1px solid #fff0c7;border-radius:50%;background:#ffe3a1;
  box-shadow:0 0 11px 3px #f1bd69b3;animation:entrance-center 2.15s ease-in-out infinite
 }
 #hall-entry:hover span,#hall-entry:focus-visible span{opacity:1;box-shadow:0 0 17px 5px #ffe9ada8}
 #hall-entry:focus-visible{outline:2px solid #ffe5a8;outline-offset:-7px}
 .clearing-cover .cover-guide{z-index:2}
-.clearing-cover .cover-guide .cover-trace{stroke-width:1.15;animation:entrance-line 2.15s ease-in-out infinite}
+.clearing-cover .cover-guide .cover-trace{stroke-width:1.7;animation:entrance-line 2.15s ease-in-out infinite}
+@media(max-width:670px){.clearing-cover .cover-guide .cover-trace{stroke-width:2}}
  .cover-activation-ring{
  fill:none;stroke:#ffe3a1;stroke-width:1.7;vector-effect:non-scaling-stroke;
  filter:drop-shadow(0 0 4px #f7ba5e);opacity:0
@@ -80,22 +107,24 @@
 }
 @keyframes surface-ring{0%{opacity:0}18%,68%{opacity:.9}100%{opacity:0}}
 @keyframes entrance-edge{0%,100%{color:#e7d0a2;border-color:#a58a5d;box-shadow:0 0 3px #e6bd782a;text-shadow:none}50%{color:#fff9df;border-color:#ffebad;box-shadow:0 0 15px #f6ce7d8c;text-shadow:0 0 4px #fff0bdbf,0 0 10px #ffdb78ba}}
-@keyframes entrance-center{0%,100%{opacity:.61;transform:scale(.87)}50%{opacity:1;transform:scale(1.12)}}
-@keyframes entrance-line{0%,100%{opacity:.43;stroke:#e6c787;filter:none}50%{opacity:1;stroke:#fff2bf;filter:drop-shadow(0 0 4px #ffdc7c) drop-shadow(0 0 8px #eec26e94)}}
+@keyframes entrance-center{0%,100%{opacity:.77;transform:scale(.86)}50%{opacity:1;transform:scale(1.14);box-shadow:0 0 13px 5px #f1bd69be}}
+@keyframes entrance-line{0%,100%{opacity:.68;stroke:#eacb8a;filter:none}50%{opacity:1;stroke:#fff2bf;filter:drop-shadow(0 0 4px #ffdc7c) drop-shadow(0 0 8px #eec26e94)}}
 @media(prefers-reduced-motion:reduce){
  #ring-entrance-label,#hall-entry span,.clearing-cover .cover-guide .cover-trace{animation:none;opacity:1}
+ #ring-entrance-label{border-color:#e9cc8e;box-shadow:0 0 7px #e6bd7855}
  .clearing-cover.rings-lit .cover-activation-ring{animation:none;opacity:.85}
 }
 </style></head>
 <body>
-<header class="mast"><a class="imprint" href="../" aria-label="回喵叔網站"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="13" stroke="currentColor" opacity=".5"/><path d="M16.6 6.6a7.8 7.8 0 1 0 5.1 11.7A7.3 7.3 0 0 1 16.6 6.6Z" fill="currentColor"/></svg><span>喵叔 <small>MOONLIT STORIES</small></span></a><a class="mast-label" id="games-link" href="#more-games">月光遊戲館</a></header>
+<header class="mast hall-mast"><a class="imprint hall-home-link" id="hall-home-top" href="../"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="13" stroke="currentColor" opacity=".5"/><path d="M16.6 6.6a7.8 7.8 0 1 0 5.1 11.7A7.3 7.3 0 0 1 16.6 6.6Z" fill="currentColor"/></svg><span>回喵叔首頁</span></a><a class="mast-label" id="games-link" href="#more-games">月光遊戲館</a></header>
 <main>
 <section id="home">
 <section class="hall-cover clearing-cover" aria-labelledby="pavilion-title">
   <div class="hall-copy">
     <div class="hall-brand"><p class="hall-kicker">喵叔 <span aria-hidden="true">‧</span> MOONLIT STORIES</p></div>
     <h1 id="pavilion-title">月光遊戲館</h1>
-    <div class="hall-selector"><p class="hall-lead">今晚想玩哪一關？</p><span id="ring-entrance-label">入口</span></div>
+    <div class="hall-selector"><p class="hall-lead">今晚想玩哪一關？</p></div>
+    <span id="ring-entrance-label">入口</span>
   </div>
   <div class="hall-picture" aria-hidden="true">
     <div class="hall-scene">
@@ -111,7 +140,7 @@
     </div>
   </div>
   <button type="button" id="hall-entry" aria-label="入口：點同心圓圓心進入遊戲館" aria-controls="more-games cases" aria-expanded="false"><span aria-hidden="true"></span></button>
-  <svg class="cover-guide" aria-hidden="true" focusable="false"><defs><marker id="cover-guide-tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M1 1 L6 3.5 L1 6" fill="none" stroke="#fff0bf" stroke-width="1.14"/></marker></defs><g class="cover-activation-rings"></g><g class="cover-guide-lines"></g></svg>
+  <svg class="cover-guide" aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><marker id="cover-guide-tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M1 1 L6 3.5 L1 6" fill="none" stroke="#fff0bf" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.15"/></marker></defs><g class="cover-activation-rings"></g><g class="cover-guide-lines"><path class="cover-trace" d="M 30 49 L 48 66"/></g></svg>
 </section>
 <section class="wrap play-menu" id="more-games" aria-labelledby="play-menu-title">
   <header><h2 id="play-menu-title" tabindex="-1">選一款，直接開玩</h2><p id="hall-entry-note">請點封面同心圓的亮點進入遊戲</p><p>每款都有第一步提示，不用安裝。</p></header>
@@ -145,8 +174,8 @@
 </main>
 <dialog id="dialog"><form method="dialog" class="dialog"><p class="kicker" id="dialog-tag"></p><h3 id="dialog-title"></h3><div id="dialog-body"></div><button id="dialog-close" class="bare" value="close">關閉</button></form></dialog>
 <footer class="wrap"><span>喵叔 · Moonlit Stories</span><span>架空港城與人物 · 單人遊戲</span></footer>
-<script type="module" src="./hall-entry.js?v=moonrise29"></script>
-<script type="module" src="./cover-guide.mjs?v=ring-center2"></script>
+<script type="module" src="./hall-entry.js?v=stayopen1"></script>
+<script type="module" src="./cover-guide.mjs?v=phone-diagonal1"></script>
 <script type="module" src="./harbor.mjs?v=soundauto1"></script>
 </body>
 </html>
