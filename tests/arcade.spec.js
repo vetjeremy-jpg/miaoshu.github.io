@@ -8,7 +8,7 @@ for(const width of [320,375,390,430,1280])for(const route of ['crystal-vault','n
 test('the revamped hub exposes seven entry cards and links back home', async ({page}) => {
   await page.goto('games/');
   await expect(page.locator('[data-arcade-entry]')).toHaveCount(7);
-  await expect(page.getByRole('link', {name: '回喵叔網站'})).toHaveAttribute('href', '../');
+  await expect(page.locator('#hall-home-top')).toHaveAttribute('href', '../');
   await expect(page.locator('#case-link')).toBeHidden();
   await expect(page.locator('#hall-gate-content')).toHaveAttribute('inert', '');
   await expect(page.locator('#hall-entry-note')).toBeVisible();
@@ -28,6 +28,25 @@ test('the revamped hub exposes seven entry cards and links back home', async ({p
     if (route === 'street') await page.locator('#leave-overlay').click(); else await page.locator('a[href="../"]').first().click();
     await expect(page).toHaveURL(/\/games\/$/);
   }
+});
+for (const width of [320, 390]) test(`the hall has tappable homepage links at ${width}px`, async ({browser, baseURL}) => {
+  const context=await browser.newContext({baseURL,viewport:{width,height:844},hasTouch:true});
+  try {
+    const page=await context.newPage();
+    const home=new URL('./',baseURL).pathname;
+    await page.goto('games/');
+    const top=page.getByRole('banner').getByRole('link',{name:'回喵叔首頁'});
+    const box=await top.boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(22);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    await top.tap();
+    await expect.poll(()=>new URL(page.url()).pathname).toBe(home);
+    await page.goto('games/');
+    await page.locator('#hall-entry').tap();
+    await expect(page.locator('#hall-entry')).toHaveAttribute('aria-expanded','true');
+    await page.locator('#more-games').getByRole('link',{name:'回喵叔首頁'}).tap();
+    await expect.poll(()=>new URL(page.url()).pathname).toBe(home);
+  } finally { await context.close(); }
 });
 test('all new games remain playable when storage is denied',async({page})=>{await page.addInitScript(()=>{Storage.prototype.getItem=()=>{throw Error('blocked')};Storage.prototype.setItem=()=>{throw Error('blocked')};});for(const route of ['crystal-vault','night-train','star-runner','prism-garden']){await page.goto('games/'+route+'/');if(route==='night-train')await page.locator('[data-object="coat"]').click();if(route==='star-runner')await page.locator('#jump').click();if(route==='crystal-vault')await page.locator('[data-move="U"]').click();if(route==='prism-garden')await page.locator('#mirror-0').click();await expect(page.locator('#save-note')).toContainText('無法存檔');}});
 
