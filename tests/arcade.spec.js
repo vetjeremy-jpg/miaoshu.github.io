@@ -80,7 +80,13 @@ for(const width of [320,390,1280]) test(`the cover guides players diagonally to 
  await expect.poll(()=>line.getAttribute('d')).not.toBe('M 30 49 L 48 66');
  const shape=await line.getAttribute('d'),coords=shape.match(/-?\d+(?:\.\d+)?/g).map(Number);
  expect(coords[2]-coords[0]).toBeGreaterThan(15);
- expect(coords[3]-coords[1]).toBeGreaterThan(25);
+ if(width<=670){
+  const chip=await label.boundingBox(),question=await page.locator('.hall-lead').boundingBox();
+  expect(Math.abs(chip.x-question.x)).toBeLessThan(2);
+  expect(question.y-chip.y-chip.height).toBeGreaterThan(0);
+  expect(question.y-chip.y-chip.height).toBeLessThan(16);
+  expect(coords[3]-coords[1]).toBeLessThan(-25);
+ }else expect(coords[3]-coords[1]).toBeGreaterThan(25);
  const dot=await center.boundingBox(),cover=await page.locator('.clearing-cover').boundingBox();
  expect(Math.hypot(coords[2]-(dot.x+dot.width/2-cover.x),coords[3]-(dot.y+dot.height/2-cover.y))).toBeLessThan(12);
  await center.click();
