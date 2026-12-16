@@ -77,6 +77,47 @@
   }
   #book #novel-shelf-grid .book-object { margin-inline: auto; }
 }
+/* The bookshelf opens with two complete rows; the other nine stay behind the toggle. */
+#book:not(.show-all-novels) #novel-shelf-grid>.novel-card:nth-child(-n+6){display:flex!important}
+#book:not(.show-all-novels) #novel-shelf-grid>.novel-card:nth-child(n+7){display:none!important}
+@media (max-width:900px){
+  body:not([data-book-id]) #book #novel-shelf-grid{
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:clamp(16px,4vw,32px) clamp(6px,2vw,15px)!important;
+    padding:2px 2px 12px!important;overflow:visible!important;
+    scroll-snap-type:none!important;align-items:start!important
+  }
+  body:not([data-book-id]) #book #novel-shelf-grid>.novel-card{
+    width:100%!important;min-width:0!important;max-width:none!important;align-items:stretch!important
+  }
+  body:not([data-book-id]) #book #novel-shelf-grid .book-object{
+    width:100%!important;max-width:154px;height:auto!important;min-width:0!important;
+    aspect-ratio:2/3!important;margin:0 auto 7px!important
+  }
+  body:not([data-book-id]) #book .bookshelf-top::after{content:none!important}
+}
+@media (max-width:520px){
+  body:not([data-book-id]) #book #novel-shelf-grid .book-cover{
+    padding:8px 5px!important;gap:3px!important
+  }
+  body:not([data-book-id]) #book #novel-shelf-grid .book-cover::before{inset:5px!important}
+  body:not([data-book-id]) #book #novel-shelf-grid .cover-imprint,
+  body:not([data-book-id]) #book #novel-shelf-grid .cover-author{display:none!important}
+  body:not([data-book-id]) #book #novel-shelf-grid .cover-ornament{font-size:11px!important}
+  body:not([data-book-id]) #book #novel-shelf-grid .cover-title{
+    font-size:clamp(9px,2.8vw,12px)!important;line-height:1.42!important
+  }
+  body:not([data-book-id]) #book #novel-shelf-grid .book-details{
+    min-height:0!important;padding-inline:1px!important
+  }
+  body:not([data-book-id]) #book #novel-shelf-grid .book-details h3{
+    font-size:clamp(10px,3.1vw,13px)!important;line-height:1.45!important;
+    overflow-wrap:anywhere
+  }
+  body:not([data-book-id]) #book #novel-shelf-grid .book-read{
+    min-height:44px!important
+  }
+}
 </style>
 <link rel="stylesheet" href="assets/mobile-safety.css?v=20261004-books1"></head>
 <body id="top">
@@ -153,7 +194,7 @@
 <section class="moonlit-found-line" aria-label="月下拾句"><blockquote>「每個人心中，都有一道尚未醒來的月光。」</blockquote></section><section class="panel novels" id="book" aria-labelledby="novels-title">
   <span class="chapter-kicker">MOONLIT LIBRARY · 小說書房</span>
   <h2 class="section-title" id="novels-title">今晚，先從這幾本開始。</h2>
-  <p class="notice">首頁只替你挑幾本。從封面、名字或一點直覺開始；閱讀進度與書籤會替你記住離開的位置。</p>
+  <p class="notice">書架先擺上六本。從封面、名字或一點直覺開始；閱讀進度與書籤會替你記住離開的位置。</p>
   <div class="bookshelf-scene" aria-label="立體小說書架"><div class="bookshelf-top" aria-hidden="true"><span>喵叔藏書 · THE PRIVATE LIBRARY</span></div><div class="novels-grid" id="novel-shelf-grid">
     <!-- BOOKS:START -->
     <article class="novel-card" data-book-id="fushengsuiyue" style="--cover-top:#293d55;--cover-bottom:#101c30;--cover-ink:#d8b67b"><span class="novel-number">01 / NOVEL</span><a class="book-object" href="books/fushengsuiyue/index.html#toc" aria-label="閱讀《浮生歲月：她與他的五個章節》章節目錄"><span class="book-spine" aria-hidden="true"><span>《浮生歲月：她與他的五個章節》</span></span><span class="book-cover" aria-hidden="true"><span class="cover-ornament">✦</span><span class="cover-imprint">MOONLIT STORIES</span><span class="cover-rule"></span><span class="cover-title">《浮生歲月：<br>她與他的五個章節》</span><span class="cover-rule cover-rule-bottom"></span><span class="cover-author">喵叔 · 著</span></span><span class="book-pages" aria-hidden="true"></span></a><div class="book-details"><h3>《浮生歲月：她與他的五個章節》</h3><p>從楔子到第十四章，沿著歲月與命運讀完一段完整故事。</p><a class="book-read" href="books/fushengsuiyue/index.html#toc" aria-label="閱讀《浮生歲月：她與他的五個章節》章節目錄">閱讀《浮生歲月：她與他的五個章節》 →</a></div></article>
