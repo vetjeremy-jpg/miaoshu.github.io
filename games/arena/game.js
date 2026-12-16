@@ -1,5 +1,5 @@
 'use strict';
-const $=i=>document.getElementById(i),cv=$('arena'),c=cv.getContext('2d'),W=960,H=600, keys=new Set(), hold={fire:false}, opts={passive:false};
+const $=i=>document.getElementById(i),cv=$('arena'),c=cv.getContext('2d'),W=960,H=600, keys=new Set(), hold={fire:null,fireTwo:null}, opts={passive:false};
 const clip=(v,l,h)=>Math.max(l,Math.min(h,v)), hypot=Math.hypot, make=(x,y,col)=>({x,y,col,vx:0,vy:0,hp:100,cool:0,dash:0,boost:0,fx:0,fy:0,face:0,flash:0});let a,b,shot,fx,time,orb,mode='',stage='menu',cursor=null,video=0,last=0,frame=0;
 const sectors=[
  {name:'銀環外緣',blocks:[[279,142,78,137],[603,321,78,137],[423,256,114,88]],crop:[0,0,1],tint:'#13315233',tone:0},
@@ -13,17 +13,18 @@ let bakedFor=-1,artReady=false;
 const mote=Array.from({length:72},(_,i)=>[(i*151.63)%W,(i*119.21)%H,1+(i%4)*.33,i%7]);
 const steerControls=[...document.querySelectorAll('[data-steer]')];
 const gold='#f9ca78',teal='#84e7d5', pad={x:0,y:0}, steering=new Map();
-function init(){a=make(154,352,gold);b=make(806,248,teal);shot=[];fx=[];time=60;orb=0;b.face=Math.PI;pad.x=pad.y=0;cursor=null;hold.fire=false;keys.clear();steering.clear();}
+function init(){a=make(154,352,gold);b=make(806,248,teal);shot=[];fx=[];time=60;orb=0;b.face=Math.PI;pad.x=pad.y=0;cursor=null;hold.fire=hold.fireTwo=null;keys.clear();steering.clear();}
 init(); const hint=s=>$('hint').textContent=s;
-function updateHUD(){for(const [j,u] of [[1,a],[2,b]]){$('hp'+j).textContent=u.hp;$('bar'+j).style.width=u.hp+'%';}$('clock').textContent=Math.ceil(time)+' 秒';$('dash').textContent=a.dash>0?'突進 '+Math.ceil(a.dash)+' 秒':'突進';$('dash').disabled=stage!=='play'||mode==='two'||a.dash>0;$('fire').disabled=stage!=='play'||mode==='two';$('pause').disabled=stage==='menu'||stage==='done';for(const control of steerControls){const disable=stage!=='play'||mode==='two';if(control.disabled!==disable)control.disabled=disable;if(disable&&control.classList.contains('down'))control.classList.remove('down');}}
-function start(m){paintNeeded=true;$('sector-pick').hidden=true;init();mode=m;stage='play';$('overlay').hidden=true;$('pause').textContent='暫停';hint(m==='two'?'同機雙人：金艇 WASD／F／G；青艇方向鍵／K／L。依序是移動、脈衝、突進。':'按住下方方向鍵，或拖曳星空來移動金艇。按住「發射」會朝對手連發。');updateHUD();}
-function pause(){paintNeeded=true;if(stage==='play'){stage='paused';keys.clear();steering.clear();hold.fire=false;pad.x=pad.y=0;cursor=null;$('pause').textContent='繼續';hint('已暫停。')}else if(stage==='paused'){stage='play';$('pause').textContent='暫停';hint('比賽繼續。');}updateHUD();}
-function finish(){paintNeeded=true;$('sector-pick').hidden=false;stage='done';$('overlay').hidden=false;$('title').textContent=a.hp===b.hp?'平手':a.hp>b.hp?'金艇勝出':'青艇勝出';$('intro').textContent='金艇 '+a.hp+' ／ 青艇 '+b.hp+' 護盾。再來一局？';$('help').textContent='';$('solo').textContent='再打一場（單人）';hint('本局結束。');updateHUD();}
+function updateHUD(){for(const [j,u] of [[1,a],[2,b]]){$('hp'+j).textContent=u.hp;$('bar'+j).style.width=u.hp+'%';}$('clock').textContent=Math.ceil(time)+' 秒';$('dash').textContent=a.dash>0?'突進 '+Math.ceil(a.dash)+' 秒':'突進';$('dash').disabled=stage!=='play'||mode==='two'||a.dash>0;$('fire').disabled=stage!=='play';$('fire-two').disabled=stage!=='play'||mode!=='two';$('pause').disabled=stage==='menu'||stage==='done';for(const control of steerControls){const disable=stage!=='play'||mode==='two';if(control.disabled!==disable)control.disabled=disable;if(disable&&control.classList.contains('down'))control.classList.remove('down');}}
+function start(m){paintNeeded=true;$('sector-pick').hidden=true;init();mode=m;stage='play';$('fire').textContent=m==='two'?'金艇發射':'按住發射';$('fire-two').hidden=m!=='two';$('dash').hidden=m==='two';document.querySelector('.steering').hidden=m==='two';arenaSound.scene('play');$('overlay').hidden=true;$('pause').textContent='暫停';hint(m==='two'?'滑鼠按住「金艇發射」或「青艇發射」可連發。鍵盤：金艇 WASD／F／G；青艇方向鍵／K／L（移動／發射／突進）。':'按住下方方向鍵，或拖曳星空來移動金艇。按住「發射」會朝對手連發。');updateHUD();}
+function pause(){paintNeeded=true;if(stage==='play'){stage='paused';arenaSound.scene('paused');keys.clear();steering.clear();hold.fire=hold.fireTwo=null;pad.x=pad.y=0;cursor=null;$('pause').textContent='繼續';hint('已暫停。')}else if(stage==='paused'){stage='play';arenaSound.scene('play');$('pause').textContent='暫停';hint('比賽繼續。');}updateHUD();}
+function finish(){paintNeeded=true;$('sector-pick').hidden=false;stage='done';arenaSound.scene('done');$('overlay').hidden=false;$('title').textContent=a.hp===b.hp?'平手':a.hp>b.hp?'金艇勝出':'青艇勝出';$('intro').textContent='金艇 '+a.hp+' ／ 青艇 '+b.hp+' 護盾。再來一局？';$('help').textContent='';$('solo').textContent='再打一場（單人）';hint('本局結束。');updateHUD();}
 function blocked(x,y,r=0){return x<30+r||x>W-30-r||y<29+r||y>H-29-r||blocks.some(([l,t,w,h])=>{const dx=x-clip(x,l,l+w),dy=y-clip(y,t,t+h);return dx*dx+dy*dy<=r*r;});}
 function visible(u,v){const dx=v.x-u.x,dy=v.y-u.y,n=Math.ceil(hypot(dx,dy)/12);for(let i=1;i<n;i++)if(blocked(u.x+dx*i/n,u.y+dy*i/n))return false;return true;}
 function particles(x,y,col,n){for(let i=0;i<n;i++){const q=Math.random()*6.28,s=22+85*Math.random();fx.push({x,y,vx:Math.cos(q)*s,vy:Math.sin(q)*s,life:.25+Math.random()*.28,col});}}
-function pulse(u,v){if(u.cool>0)return;const q=Math.atan2(v.y-u.y,v.x-u.x);u.cool=.28;shot.push({x:u.x+Math.cos(q)*21,y:u.y+Math.sin(q)*21,dx:Math.cos(q)*490,dy:Math.sin(q)*490,u,v,life:1.55});particles(u.x,u.y,u.col,4);}
-function dash(u,dx,dy){if(u.dash>0)return;const l=hypot(dx,dy);u.fx=l>.1?dx/l:Math.cos(u.face);u.fy=l>.1?dy/l:Math.sin(u.face);u.boost=.23;u.dash=3;particles(u.x,u.y,u.col,15);}
+function pulse(u,v){if(u.cool>0)return;const q=Math.atan2(v.y-u.y,v.x-u.x);u.cool=.28;shot.push({x:u.x+Math.cos(q)*21,y:u.y+Math.sin(q)*21,dx:Math.cos(q)*490,dy:Math.sin(q)*490,u,v,life:1.55});particles(u.x,u.y,u.col,4);arenaSound.fx('shot',u===a,panAt(u.x));}
+function dash(u,dx,dy){if(u.dash>0)return;const l=hypot(dx,dy);u.fx=l>.1?dx/l:Math.cos(u.face);u.fy=l>.1?dy/l:Math.sin(u.face);u.boost=.23;u.dash=3;particles(u.x,u.y,u.col,15);arenaSound.fx('boost',u===a,panAt(u.x));}
+const panAt=x=>clip((x-W/2)/(W/2)*.95,-.9,.9);
 const use=(right,left,down,up)=>[+keys.has(right)-keys.has(left),+keys.has(down)-keys.has(up)];
 function control(u,v,dt,xy,fire,boost){let [x,y]=xy,l=hypot(x,y);if(l>1){x/=l;y/=l;}u.cool=Math.max(0,u.cool-dt);u.dash=Math.max(0,u.dash-dt);u.flash=Math.max(0,u.flash-dt);if(l>.12)u.face=Math.atan2(y,x);else if(fire)u.face=Math.atan2(v.y-u.y,v.x-u.x);
 if(boost)dash(u,x,y);u.boost=Math.max(0,u.boost-dt);u.vx+=(x*191-u.vx)*Math.min(1,dt*9);u.vy+=(y*191-u.vy)*Math.min(1,dt*9);const vx=u.boost?u.fx*375:u.vx,vy=u.boost?u.fy*375:u.vy;
@@ -31,13 +32,14 @@ if(!blocked(u.x+vx*dt,u.y,17))u.x+=vx*dt;else{u.vx=0;u.boost=0;}
 if(!blocked(u.x,u.y+vy*dt,17))u.y+=vy*dt;else{u.vy=0;u.boost=0;}
 if(fire)pulse(u,v);}
 function tick(dt){time=Math.max(0,time-dt);orb=Math.max(0,orb-dt);const m=use('KeyD','KeyA','KeyS','KeyW'), n=use('ArrowRight','ArrowLeft','ArrowDown','ArrowUp');let sx=0,sy=0;for(const v of steering.values()){sx+=v[0];sy+=v[1];}
-if(mode==='two'){control(a,b,dt,m,keys.has('KeyF'),keys.has('KeyG'));control(b,a,dt,n,keys.has('KeyK'),keys.has('KeyL'));}
-else{control(a,b,dt,[m[0]+n[0]+pad.x+sx,m[1]+n[1]+pad.y+sy],hold.fire||keys.has('Space'),keys.has('ShiftLeft')||keys.has('ShiftRight'));
+if(mode==='two'){control(a,b,dt,m,hold.fire!==null||keys.has('KeyF'),keys.has('KeyG'));control(b,a,dt,n,hold.fireTwo!==null||keys.has('KeyK'),keys.has('KeyL'));}
+else{control(a,b,dt,[m[0]+n[0]+pad.x+sx,m[1]+n[1]+pad.y+sy],hold.fire!==null||keys.has('Space'),keys.has('ShiftLeft')||keys.has('ShiftRight'));
 const clear=visible(b,a),dx=a.x-b.x,dy=a.y-b.y,dist=Math.max(1,hypot(dx,dy));let q=clear?Math.atan2(dy,dx)+(dist<195?2.27:dist>395?.45:1.6)*Math.sign(Math.sin(time*.45)||1):Math.atan2(dy,dx);
 for(const k of [0,.55,-.55,1.1,-1.1,1.65,-1.65,2.2,-2.2,Math.PI]){if(!blocked(b.x+Math.cos(q+k)*82,b.y+Math.sin(q+k)*82,19)){q+=k;break;}}
 control(b,a,dt,[Math.cos(q)*.86,Math.sin(q)*.86],clear&&dist<520&&Math.sin(time*3.6)>.03,false);}
-for(const u of [a,b])if(!orb&&u.hp<100&&hypot(u.x-480,u.y-134)<28){u.hp=Math.min(100,u.hp+20);orb=9;particles(480,134,u.col,24);}
-shot=shot.filter(o=>{const px=o.x,py=o.y;o.x+=o.dx*dt;o.y+=o.dy*dt;o.life-=dt;if(o.life<=0||blocked(o.x,o.y,2)){particles(px,py,o.u.col,4);return false;}if(hypot(o.x-o.v.x,o.y-o.v.y)<21){o.v.hp=Math.max(0,o.v.hp-11);o.v.flash=.15;particles(o.x,o.y,o.u.col,12);return false;}return true;});
+for(const u of [a,b])if(!orb&&u.hp<100&&hypot(u.x-480,u.y-134)<28){u.hp=Math.min(100,u.hp+20);orb=9;particles(480,134,u.col,24);arenaSound.fx('shield',u===a,panAt(u.x));}
+shot=shot.filter(o=>{const px=o.x,py=o.y;o.x+=o.dx*dt;o.y+=o.dy*dt;o.life-=dt;if(o.life<=0||blocked(o.x,o.y,2)){particles(px,py,o.u.col,4);return false;}if(hypot(o.x-o.v.x,o.y-o.v.y)<21){const intact=o.v.hp>0;o.v.hp=Math.max(0,o.v.hp-11);o.v.flash=.15;particles(o.x,o.y,o.u.col,12);if(intact)arenaSound.fx(o.v.hp?(o.v===a?'hitSelf':'hit'):'explode',o.u===a,panAt(o.v.x));return false;}return true;});
+arenaSound.drive(hypot(a.vx,a.vy),a.boost>0);
 fx=fx.filter(f=>{f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;return f.life>0;});if(!a.hp||!b.hp||!time)finish();else updateHUD();}
 function circle(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
 // Bake both tiny hulls once. Runtime only rotates a bitmap plus an animated engine wake.
@@ -151,7 +153,16 @@ function point(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left
 cv.addEventListener('pointerdown',e=>{if(stage!=='play'||mode!=='solo'||cursor)return;cursor={...point(e),id:e.pointerId};cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{if(cursor?.id!==e.pointerId)return;const q=point(e);pad.x=clip((q.x-cursor.x)/36,-1,1);pad.y=clip((q.y-cursor.y)/36,-1,1);});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(type,e=>{if(cursor?.id===e.pointerId){cursor=null;pad.x=pad.y=0;}});
-const fire=$('fire');fire.addEventListener('pointerdown',e=>{if(stage!=='play'||mode!=='solo')return;hold.fire=true;fire.setPointerCapture(e.pointerId);});for(const type of ['pointerup','pointercancel','lostpointercapture'])fire.addEventListener(type,()=>hold.fire=false);fire.addEventListener('click',e=>{if(e.detail===0&&stage==='play')pulse(a,b);});
+for(const [el,key,second] of [[$('fire'),'fire',false],[$('fire-two'),'fireTwo',true]]){
+ const allowed=()=>stage==='play'&&(!second||mode==='two');
+ const oneShot=()=>second?pulse(b,a):pulse(a,b);
+ el.addEventListener('pointerdown',e=>{
+  if(!allowed()||e.button!==0||hold[key]!==null)return;
+  e.preventDefault();hold[key]=e.pointerId;el.setPointerCapture(e.pointerId);oneShot();
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,e=>{if(hold[key]===e.pointerId)hold[key]=null;});
+ el.addEventListener('click',e=>{if(e.detail===0&&allowed())oneShot();});
+}
 for(const el of steerControls){
  const v=el.dataset.steer.split(',').map(Number);
  el.addEventListener('pointerdown',e=>{if(stage!=='play'||mode!=='solo')return;e.preventDefault();el.setPointerCapture(e.pointerId);steering.set(e.pointerId,v);el.classList.add('down');});
