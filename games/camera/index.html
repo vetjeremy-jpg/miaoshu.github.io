@@ -1,0 +1,184 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111a1d"><title>月下取景：手動相機｜月光遊戲館</title>
+<style>
+:root{color-scheme:dark;--ink:#111a1d;--pan:#192529;--ivory:#eee8da;--muted:#becac5;--gold:#edc994;--line:#52605d}*{box-sizing:border-box}body{margin:0;color:var(--ivory);background:var(--ink);font:1rem/1.62 system-ui,"Microsoft JhengHei",sans-serif}header,main,footer{width:min(100%,1170px);margin:auto;padding-inline:clamp(.8rem,4vw,2.6rem)}header,footer{display:flex;justify-content:space-between;gap:.5rem;padding-block:1rem;color:var(--muted);font-size:.85rem}a{color:var(--gold);text-underline-offset:4px}h1,h2,p,figure{margin:0}h1,h2{font-family:"Songti TC","PMingLiU",serif;line-height:1.18}h1{font-weight:650;font-size:clamp(2.2rem,7vw,4rem);letter-spacing:.09em;margin:.12em 0 .26em}h2{font-size:1.34rem}button,select{font:inherit;color:inherit;background:#233034;min-height:44px;border:1px solid #647370;padding:.45rem .7rem;border-radius:2px;cursor:pointer;touch-action:manipulation}button:hover{background:#334447}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid #f6d4a3;outline-offset:3px}button.primary{background:var(--gold);border-color:var(--gold);color:#182024;font-weight:760}button.primary:hover{background:#f7d8ac}[hidden]{display:none!important}.eyebrow{font-size:.78rem;color:var(--gold);font-weight:650;letter-spacing:.15em}.story{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:.9rem;margin-bottom:.9rem}.story p:not(.eyebrow){max-width:46ch;color:#e5ded1}.tasknav{display:flex;gap:.45rem;flex-wrap:wrap}.tasknav button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(16.2rem,1fr);gap:1rem;align-items:start}.scene{min-width:0}.camera,.panel,.contact{border:1px solid var(--line);background:var(--pan)}.camera{padding:.45rem}.camera svg{width:100%;display:block;height:auto;background:#121d23;touch-action:none;cursor:crosshair;border:1px solid #78817b}.camera figcaption{padding:.38rem .2rem 0;font-size:.84rem;color:var(--muted)}.panel,.contact{padding:clamp(.8rem,3vw,1.15rem)}.panel h2{margin:.22rem 0 .45rem}.panel p+p{margin-top:.4rem}.subtle{font-size:.88rem;color:var(--muted)}.meter{margin:.65rem 0 .52rem;border-block:1px solid #52605c;padding:.55rem 0}.meter strong{color:#f3cb99}.meter-track{position:relative;height:6px;background:#344547;margin:.45rem 0;border-radius:4px;overflow:hidden}.meter-track i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#9cb4ac,#edc994);width:0}.controls{display:grid;gap:.48rem}.setting{display:flex;gap:.5rem;justify-content:space-between;align-items:center}.setting select{flex:1;min-width:0;max-width:9rem}.row{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}.shutters{margin-top:.67rem}.shutters .primary{flex:1}.printgroup{margin-top:1.1rem}.contact{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);align-items:center}.contact svg{width:100%;display:block;max-height:240px;background:#0c1012;border:5px solid #e0d7c4}.contact p{margin:.48rem 0}.outline-ok{color:#bcdfc5}.contact .row{margin-top:.6rem}.film{font-size:.83rem;color:var(--muted);letter-spacing:.08em}.status-card{min-height:1.58em;padding:.45rem 0 0}
+@media(max-width:780px){.stage{grid-template-columns:minmax(0,1.5fr) minmax(13rem,1fr);gap:.65rem}.panel{padding:.7rem}}@media(max-width:620px){.stage{grid-template-columns:1fr}.camera{padding:.3rem}.contact{grid-template-columns:1fr;gap:.75rem}.contact svg{max-height:none}.story{padding-bottom:.55rem}.story p:not(.eyebrow){font-size:.95rem}.tasknav button{font-size:.88rem}.shutters .primary{min-height:48px}}
+.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.42rem}.settings label{display:grid;gap:.16rem;color:var(--muted);font-size:.84rem}.settings select{width:100%;padding:.25rem .4rem;color:var(--ivory)}.readout{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}.readout>div{background:#101b1e;border-left:2px solid #9cae9c;padding:.3rem .5rem}.readout small,.readout strong{display:block}.readout small{color:var(--muted)}.readout strong{font-variant-numeric:tabular-nums}.scores{display:grid;gap:.2rem;max-width:26rem}.scores div{display:grid;grid-template-columns:4rem minmax(2rem,1fr) 2.4rem;gap:.4rem;align-items:center;font-size:.83rem}.scores progress{width:100%;accent-color:#edc994}.scores b{text-align:right}.row button[aria-pressed=true]{border-color:#bce8d9;color:#bce8d9;background:#213a39}.warning{color:#ffd1a5}.camera.focusmode svg{cursor:cell}@media(max-width:620px){.settings select{font-size:16px}.settings label{font-size:.86rem}.panel{padding:.75rem}.scores div{font-size:.85rem}}
+.quick-shot{display:flex;gap:.6rem;margin:.58rem 0 0}.quick-shot button{min-height:44px;flex:1}.manual-settings{margin:.9rem 0 0}.manual-settings>summary{cursor:pointer;min-height:44px;display:list-item;padding:.58rem 0;color:#e9c992}
+
+/* A quiet camera body with an inset optical viewfinder. */
+body{background:radial-gradient(ellipse at 13% 0%,#26343a 0%,#172328 35%,#0d171a 75%);background-attachment:fixed}
+.camera{background:linear-gradient(152deg,#374449 0%,#202d32 42%,#131e22 100%);border-color:#586866;border-radius:7px;box-shadow:inset 0 1px #bccec841,0 12px 26px #050e1455}
+.camera svg{border-color:#0c1518;border-radius:3px;outline:1px solid #899c9173;outline-offset:-2px;box-shadow:0 1px 3px #0008}
+.camera svg:focus-visible{outline:2px solid #f6d4a3;outline-offset:2px}
+.panel,.contact{background:linear-gradient(150deg,#273639,#172327 72%);border-radius:6px;box-shadow:inset 0 1px #9bada333,0 8px 22px #08101340}
+.quick-shot button{border-radius:4px;box-shadow:inset 0 1px #f1f8ec33,0 2px 3px #07111480}
+.quick-shot .primary{background:linear-gradient(#f9d7a8,#d9b27e);border-color:#efce9d}
+.quick-shot .primary:hover{background:#f7d8ac}
+.contact svg{box-shadow:0 4px 15px #0007}
+</style><link rel="stylesheet" href="../immersive.css?v=1"><script defer src="../immersive.js?v=1" data-immersive="main"></script>
+<body>
+<header><a href="../">月光遊戲館</a><span>喵叔原創 ／ 攝影挑戰</span></header>
+<main>
+<section class="story"><div><p class="eyebrow">北岸夜記・手動相機</p><h1>月下取景</h1><p>把燈塔或雨後碼頭拍進畫面。照片拍下來，會告訴你哪裡拍得好、哪裡還能再試。</p></div><div class="tasknav"><button id="task0" aria-pressed="true">燈塔一瞬</button><button id="task1" aria-pressed="false">雨後碼頭</button></div></section>
+<div class="stage">
+<figure class="camera">
+<svg id="camera" viewBox="0 0 900 600" role="group" tabindex="0" aria-label="取景畫面。拖曳或按鍵盤方向鍵移動取景框。" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ <clipPath id="field"><rect width="900" height="600"/></clipPath>
+ <radialGradient id="light-grad"><stop stop-color="#ffe0a5" stop-opacity=".8"/><stop offset="1" stop-color="#ffc77a" stop-opacity="0"/></radialGradient>
+ </defs>
+ <g clip-path="url(#field)"><image id="photo" href="./cover.webp" x="0" y="0" width="900" height="600"/><ellipse id="glow" fill="url(#light-grad)" style="mix-blend-mode:screen"/></g>
+ <circle id="focus-point" r="13" fill="none" stroke="#bce8d9" stroke-width="2.8" pointer-events="none"/><path id="shade" fill="#05090c" fill-rule="evenodd" opacity=".65" pointer-events="none"/>
+ <g id="overlay" fill="none" pointer-events="none"><rect id="frame" stroke="#f9dca8" stroke-width="2.7"/><path id="guides" stroke="#f5e4ca" stroke-opacity=".52" stroke-width="1.3" stroke-dasharray="6 5"/><circle id="target" r="8" stroke="#fbcc90" stroke-width="2.5"/></g>
+</svg>
+<figcaption id="photoLabel">① 拖動畫面，把想拍的主角放進金框。</figcaption>
+<div class="quick-shot"><button id="focus-mode" aria-pressed="false">② 點按對焦</button><button id="shoot" class="primary">③ 拍下這張</button></div>
+</figure>
+<section class="panel">
+<p class="eyebrow" id="label"></p><h2 id="objective"></h2><p id="brief"></p>
+<div class="meter"><strong id="state"></strong><div class="meter-track" aria-hidden="true"><i id="progress"></i></div><p id="lightHint" class="subtle"></p></div>
+<details class="manual-settings"><summary>想細調？打開手動設定</summary><div class="controls"><label class="setting">鏡頭<select id="lens"><option value=".58">35 mm・廣角</option><option value=".43" selected>50 mm・標準</option><option value=".32">75 mm・近景</option></select></label><div class="settings">
+<label>快門<select id="shutter"><option value="15">1/15 秒</option><option value="30">1/30 秒</option><option value="60" selected>1/60 秒</option><option value="125">1/125 秒</option><option value="250">1/250 秒</option></select></label>
+<label>光圈<select id="aperture"><option value="2">f/2</option><option value="2.8" selected>f/2.8</option><option value="4">f/4</option><option value="5.6">f/5.6</option><option value="8">f/8</option></select></label>
+<label>感光度<select id="iso"><option value="400">ISO 400</option><option value="800">ISO 800</option><option value="1600" selected>ISO 1600</option><option value="3200">ISO 3200</option><option value="6400">ISO 6400</option></select></label>
+<label>穩定方式<select id="steady"><option value="0">手持</option><option value="1">靠欄杆</option></select></label>
+</div><div class="readout"><div><small>測光</small><strong id="ev"></strong></div><div><small>對焦距離</small><strong id="distance"></strong></div></div><p id="cameraHint" class="subtle"></p>
+<div class="row"><button id="focus-reset">重新對焦</button></div><div class="row"><button id="guide" aria-pressed="true">輔助線：開</button><button id="time">光線暫停</button></div></div></details>
+<p class="subtle status-card" id="status" role="status"></p>
+</section>
+</div>
+<section class="printgroup" id="gallery" hidden><div class="contact">
+<svg id="print" viewBox="0 0 900 600" role="img" aria-label="剛才拍下的照片"><image id="printPhoto" href="./cover.webp"/><ellipse id="printGlow" fill="#ffca8a" opacity=".04"/>
+<defs><filter id="grain-f"><feTurbulence baseFrequency=".7" numOctaves="2" seed="8" stitchTiles="stitch"/></filter></defs>
+<rect id="grain" filter="url(#grain-f)" opacity=".0" pointer-events="none" style="mix-blend-mode:screen"/></svg>
+<div><p class="eyebrow">暗房打樣</p><h2 id="grade" tabindex="-1"></h2><p id="feedback"></p><div id="breakdown" class="scores" aria-label="照片評分細項"></div><p class="film" id="best"></p><div class="row"><button id="rep">繼續取景</button><button id="jump">切換拍攝地點</button></div></div></div></section>
+</main>
+<footer><span>Moonlit Stories</span><span>架空港城・模擬相機</span></footer>
+<script>
+"use strict";
+const W=900,H=600;
+const scenes=[
+ {name:"燈塔一瞬",eyebrow:"底片 01 ／ 岬角",objective:"等塔燈掃過霧面",brief:"讓塔燈落在右上格交點附近，等燈光剛好掠過濕霧。亮到快看不見燈罩，就太過了。",target:[827,242],anchor:[.73,.33],center:[639,303],phase:.47,clock:10.6,subjectDistance:90,sceneEV:5.3,file:"./cover.webp",source:[0,0,900,600],glow:[827,242,139,47],period:["燈還在轉過來","光掠過霧面","燈亮得發白","光轉遠了"],hints:["讓燈塔再靠近框內的右上交點。","等到「光掠過霧面」的時候再拍。","光打在霧上時，基準曝光通常最好。"]},
+ {name:"雨後碼頭",eyebrow:"底片 02 ／ 舊碼頭",objective:"把船艙的暖光留在雨後",brief:"讓船上左邊最亮的窗落在左上格交點附近，等雨薄下來、暖光透出時拍。窗框要看得見，不是只拍到一團光。",target:[164,219],anchor:[.33,.33],center:[293,333],phase:.66,clock:12.3,subjectDistance:23,sceneEV:4.75,file:"./rooms.webp",source:[-900,0,1800,1200],glow:[164,219,42,60],period:["雨正密","雨聲鬆了一點","暖光透出","雨霧再合上"],hints:["讓那扇窗再靠近框內的左上交點。","聽不見雨也沒關係：等讀值顯示「暖光透出」。","暖光透出時，把曝光壓暗一格會保住窗框。"]}
+];
+let current=0, center=scenes[0].center.slice(), hold=false,last=performance.now(), drawn=0, elapsed=1.5, show=true, record={}, focusAt=null, focusMode=false;
+try{record=JSON.parse(localStorage.getItem("moonlit-moon-frame-camera-v2")||"{}")||{}}catch{}
+const $=id=>document.getElementById(id), attr=(el,obj)=>Object.entries(obj).forEach(([k,v])=>el.setAttribute(k,v));
+const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+function crop(c,f){const w=W*f,h=H*f;return [lim(c[0]-w/2,0,W-w),lim(c[1]-h/2,0,H-h),w,h]}
+function phase(){return elapsed/scenes[current].clock%1}
+function distance(a,b){return Math.min(Math.abs(a-b),1-Math.abs(a-b))}
+function lightCue(i,p){
+ if(i===0)return p<.34?0:p<.54?1:p<.67?2:3;
+ return p<.29?0:p<.53?1:p<.79?2:3;
+}
+function lightStrength(i,p){return .18+.82*(1-Math.min(1,distance(p,scenes[i].phase)*2.6))**1.6}
+function focusDistanceAt(s,x,y){
+ const r=Math.hypot((x-s.target[0])*1.05,y-s.target[1]);
+ if(r<26)return s.subjectDistance;
+ if(y>375)return 6+18*(1-y/H);
+ return Math.min(180,s.subjectDistance*(r>170?2.1:1.5));
+}
+function settings(){return {f:+$("aperture").value, speed:+$("shutter").value, iso:+$("iso").value, stable:$("steady").value==="1", lens:+$("lens").value}}
+function meter(s,i,p,opt){
+ const light=lightStrength(i,p), ideal=s.sceneEV+Math.log2(.42+light*.82), actual=Math.log2(opt.f**2*opt.speed*100/opt.iso);
+ return ideal-actual;
+}
+function evaluate(i,b,p,opt,point){
+ const s=scenes[i],[x,y,w,h]=b,nx=(s.target[0]-x)/w,ny=(s.target[1]-y)/h;
+ const included=nx>.02&&nx<.98&&ny>.02&&ny<.98;
+ const alignment=included?Math.max(0,1-Math.hypot(nx-s.anchor[0],ny-s.anchor[1])*2.05):0;
+ const timing=Math.max(0,1-distance(p,s.phase)*4.4), ev=meter(s,i,p,opt);
+ const exposure=Math.exp(-.58*ev**2);
+ const focusDist=point?focusDistanceAt(s,...point):focusDistanceAt(s,x+w/2,y+h/2);
+ const depth=(opt.f/2.8)*(.43/opt.lens)**(-1);
+ const focus=Math.exp(-Math.abs(Math.log2(focusDist/s.subjectDistance))*1.32/depth);
+ const safe=(opt.lens===.32?110:opt.lens===.43?80:55)/(opt.stable?2.6:1);
+ const blur=Math.max(0,safe/opt.speed-1);
+ const sharp=focus*Math.exp(-.48*blur);
+ const noise=Math.max(0,1-Math.max(0,Math.log2(opt.iso/800))*.14);
+ const total=included?Math.round(alignment*30+timing*24+exposure*19+sharp*22+noise*5):0;
+ return {included,alignment,timing,exposure,sharp,focus,focusDist,noise,blur,ev,total};
+}
+function source(el,s){const [x,y,width,height]=s.source;attr(el,{href:s.file,x,y,width,height})}
+function redrawn(){
+ const v=crop(center,+$("lens").value),[x,y,w,h]=v,s=scenes[current];
+ attr($("frame"),{x,y,width:w,height:h});attr($("shade"),{d:`M0 0H${W}V${H}H0Z M${x} ${y}h${w}v${h}h${-w}Z`});
+ attr($("guides"),{d:`M${x+w/3} ${y}v${h}M${x+w*2/3} ${y}v${h}M${x} ${y+h/3}h${w}M${x} ${y+h*2/3}h${w}`,visibility:show?"visible":"hidden"});
+ attr($("target"),{cx:x+w*s.anchor[0],cy:y+h*s.anchor[1],visibility:show?"visible":"hidden"});
+ const at=focusAt||[x+w/2,y+h/2];
+ attr($("focus-point"),{cx:at[0],cy:at[1],visibility:at[0]>=x&&at[0]<=x+w&&at[1]>=y&&at[1]<=y+h?"visible":"hidden"});
+}
+function lighting(){
+ const s=scenes[current],p=phase(),strength=lightStrength(current,p),o=settings(),q=evaluate(current,crop(center,o.lens),p,o,focusAt);
+ $("photo").style.filter=`brightness(${lim(.68*(2**(q.ev*.46)),.22,1.8)+strength*.29})`;
+ const evText=(q.ev>=.05?"+":"")+q.ev.toFixed(1)+" EV";if($("ev").textContent!==evText)$("ev").textContent=evText;
+ const fText=(focusAt?"鎖定 ":"中央 ")+Math.round(q.focusDist)+" 公尺";if($("distance").textContent!==fText)$("distance").textContent=fText;
+ const hint=Math.abs(q.ev)<.35?"曝光接近基準。":q.ev>.35?"偏亮：可加快快門、縮小光圈或降低 ISO。":"偏暗：可放慢快門、開大光圈或提高 ISO。";
+ const next=hint+(q.blur>.35?" 手持易晃，可改靠欄杆。":"");
+ if($("cameraHint").textContent!==next)$("cameraHint").textContent=next;
+ const [cx,cy,rx,ry]=s.glow;attr($("glow"),{cx,cy,rx,ry,opacity:strength*(current?.55:.47)});
+ const state=s.period[lightCue(current,p)];if($("state").textContent!==state)$("state").textContent=state;$("progress").style.width=(p*100)+"%";
+}
+function set(i){
+ current=i;let s=scenes[i];center=s.center.slice();elapsed=1.5;hold=false;focusAt=null;setFocusMode(false);last=performance.now();schedule();
+ $("label").textContent=s.eyebrow;$("objective").textContent=s.objective;$("brief").textContent=s.brief;
+ $("lightHint").textContent="光線會慢慢變。想先看結果，也可以直接拍一張。";
+ $("status").textContent=record[i]?"上次最高評分 "+record[i]+"。":"可以無限試拍。先拍一張看看是哪裡失分。";
+ $("gallery").hidden=true;source($("photo"),s);$("time").textContent="光線暫停";
+ for(let j=0;j<2;j++)$("task"+j).setAttribute("aria-pressed",String(i===j));
+ $("photoLabel").textContent="① 拖動畫面，把想拍的主角放進金框。";
+ redrawn();lighting();
+}
+function pointFrom(ev){const r=$("camera").getBoundingClientRect();return [lim((ev.clientX-r.left)/r.width*W,0,W),lim((ev.clientY-r.top)/r.height*H,0,H)]}
+function position(ev){center=pointFrom(ev);if(!focusAt)$("photoLabel").textContent="② 按「點按對焦」，再點一下你想拍清楚的地方。";redrawn();lighting()}
+function setFocusMode(active){
+ focusMode=active;$("focus-mode").textContent=active?"點照片上的主角":"② 點按對焦";$("focus-mode").setAttribute("aria-pressed",String(active));$("camera").closest("figure").classList.toggle("focusmode",active);
+}
+let drag=null;
+$("camera").onpointerdown=e=>{if(e.button!==0)return;if(focusMode){focusAt=pointFrom(e);setFocusMode(false);redrawn();lighting();$("status").textContent="已鎖定對焦。";$("photoLabel").textContent="③ 焦點已鎖定，可以按「拍下這張」。";return}drag=e.pointerId;$("camera").setPointerCapture(drag);position(e)};
+$("camera").onpointermove=e=>{if(e.pointerId===drag)position(e)};
+$("camera").onlostpointercapture=()=>drag=null;
+$("camera").onkeydown=e=>{const step=e.shiftKey?8:23,d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];if(e.key==="Enter"&&focusMode){e.preventDefault();const [x,y,w,h]=crop(center,settings().lens);focusAt=[x+w/2,y+h/2];setFocusMode(false);redrawn();lighting();$("status").textContent="已鎖定框中央。";return}
+ if(!d)return;e.preventDefault();center=[lim(center[0]+d[0],0,W),lim(center[1]+d[1],0,H)];redrawn();lighting()};
+$("guide").onclick=()=>{show=!show;$("guide").textContent=show?"輔助線：開":"輔助線：關";$("guide").setAttribute("aria-pressed",String(show));redrawn()};
+$("time").onclick=()=>{hold=!hold;if(hold)stop();else schedule();$("time").textContent=hold?"光線繼續":"光線暫停";$("status").textContent=hold?"光停住了。你還可以移動取景。":"光線繼續變化。";};
+$("lens").onchange=()=>{redrawn();lighting()};
+["shutter","aperture","iso","steady"].forEach(id=>$(id).onchange=lighting);
+$("focus-mode").onclick=()=>{setFocusMode(!focusMode);if(focusMode){$("status").textContent="點取景畫面的主體鎖焦。鍵盤選框中央可按 Enter。";$("photoLabel").textContent="② 現在點畫面中的主體，對焦圈就會鎖住。";}};
+$("focus-reset").onclick=()=>{focusAt=null;setFocusMode(false);redrawn();lighting();$("status").textContent="已回到中央對焦。";};
+$("task0").onclick=()=>set(0);$("task1").onclick=()=>set(1);
+$("shoot").onclick=()=>{
+ const s=scenes[current],o=settings(),b=crop(center,o.lens),p=phase(),q=evaluate(current,b,p,o,focusAt);
+ const pic=$("printPhoto"),strength=lightStrength(current,p);source(pic,s);
+ const brightness=lim(.68*(2**(q.ev*.46)),.22,1.8)+strength*.29;
+ const soft=(1-q.focus)*2.7+Math.min(q.blur,4)*.68;
+ pic.style.filter=`brightness(${brightness}) blur(${soft.toFixed(2)}px)`;
+ const [cx,cy,rx,ry]=s.glow;attr($("printGlow"),{cx,cy,rx,ry,opacity:strength*lim(.11+q.ev*.034,.03,.24)});
+ const [x,y,w,h]=b;attr($("grain"),{x,y,width:w,height:h,opacity:.02+(1-q.noise)*.25});
+ $("print").setAttribute("viewBox",b.join(" "));const grade=$("grade");grade.textContent=q.total+" 分・"+(q.total>=87?"留在相簿":q.total>=67?"值得再試一張":"回到取景器");
+ grade.className=q.total>=87?"outline-ok":"";
+ const hints=[];
+ if(q.alignment<.78)hints.push(s.hints[0]);if(q.timing<.72)hints.push(s.hints[1]);if(q.exposure<.82)hints.push(q.ev>0?"高光太亮，試快一格快門。":"陰影太暗，試開大一級光圈。");if(q.focus<.79)hints.push("主體不夠銳利，可在窗框或燈罩上鎖焦。");else if(q.blur>.42)hints.push("慢快門手震明顯，扶欄杆或提高快門速度。");
+ $("feedback").textContent=!q.included?"主角沒進到取景框，先移動框線。":hints.length?hints.slice(0,3).join(" "):"光線、構圖和清晰度都到位。試換焦段，再拍一張不同版本。";
+ $("breakdown").replaceChildren();
+ for(const [label,score] of [["構圖",q.alignment],["時機",q.timing],["曝光",q.exposure],["清晰",q.sharp],["低顆粒",q.noise]]){
+ const row=document.createElement("div"),title=document.createElement("span"),scale=document.createElement("progress"),val=document.createElement("b");
+ title.textContent=label;scale.max=100;scale.value=q.included?Math.round(score*100):0;scale.setAttribute("aria-label",label);val.textContent=scale.value;row.append(title,scale,val);$("breakdown").append(row);
+ }
+ record[current]=Math.max(record[current]||0,q.total);try{localStorage.setItem("moonlit-moon-frame-camera-v2",JSON.stringify(record))}catch{}
+ $("best").textContent="本地最高 "+record[current]+" 分 ／ "+s.name;
+ $("gallery").hidden=false;grade.focus();$("status").textContent="已打樣 "+q.total+" 分。";
+};
+$("rep").onclick=()=>$("camera").focus();$("jump").onclick=()=>{set(1-current);$("camera").focus()};
+function tick(t){frameId=0;const dt=Math.min(.2,(t-last)/1000);last=t;if(!hold){elapsed+=Math.max(0,dt);if(t-drawn>=38){drawn=t;lighting();}}schedule(false)}
+let frameId=0;
+function schedule(reset=true){
+ if(frameId||hold||document.hidden)return;
+ if(reset)last=performance.now();frameId=requestAnimationFrame(tick);
+}
+function stop(){if(frameId)cancelAnimationFrame(frameId);frameId=0}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else schedule()});
+set(0);schedule();
+</script>
+</body></html>

@@ -1,0 +1,32 @@
+/* An opt-in canvas with document scrolling: controls never depend on fullscreen support. */
+html.ml-immersive {min-block-size:100%;scroll-padding-block-start:4.6rem;background:#0d151c}
+html.ml-immersive body {min-block-size:100vh;min-block-size:100dvh;margin:0;overflow-x:clip}
+html.ml-immersive .ml-play-surface {
+  box-sizing:border-box;inline-size:100%;max-inline-size:none;
+  min-block-size:100vh;min-block-size:100dvh;margin-inline:auto;
+  padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));
+  padding-block-end:max(18px,env(safe-area-inset-bottom));
+}
+html.ml-immersive .ml-play-surface .ml-playbar {
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+  position:sticky;inset-block-start:0;z-index:12;padding:.36rem 0;padding-block-start:max(.36rem,env(safe-area-inset-top));
+  background:#101b23;color:#f5dfac;border-bottom:1px solid #d2b47855;font:600 .88rem/1.25 system-ui,sans-serif;
+}
+.ml-playbar .ml-play-button {
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  box-sizing:border-box;min-block-size:44px;margin:0;padding:.35rem .65rem;
+  border:1px solid #9a8155;border-radius:6px;background:#1e2930;color:#fff0ca;text-decoration:none;
+  font:600 .86rem/1.2 system-ui,sans-serif;cursor:pointer;
+}
+.ml-playbar .ml-play-button:focus-visible {outline:2px solid #fff0ca;outline-offset:2px}
+.ml-playbar .ml-play-button[hidden] {display:none}
+.ml-play-label {margin-inline:auto;color:#ead7aa}
+html.ml-immersive:has(#game:not([hidden])) [data-ml-outside] {display:none!important}
+html.ml-immersive[data-ml-kind="mystery"] #game .bar {inset-block-start:3.35rem}
+@media (max-width:420px) {.ml-play-label {font-size:0}.ml-play-label::after {content:"遊戲中";font-size:.78rem}}
+/* Game photos, controls and notes share one viewport surface; scroll still works. */
+html.ml-immersive .ml-play-surface .window{height:clamp(210px,52dvh,660px)}
+html.ml-immersive .ml-play-surface #sea{height:clamp(250px,53dvh,690px)}
+html.ml-immersive .ml-play-surface .stage{align-items:start}
+html.ml-immersive .ml-play-surface .camera #camera{max-height:72dvh}
+@media(min-width:850px){html.ml-immersive .ml-play-surface .layout{max-width:1480px;margin-inline:auto}}

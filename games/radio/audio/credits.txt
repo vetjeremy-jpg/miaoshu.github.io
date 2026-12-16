@@ -1,0 +1,3 @@
+Original fictional station scripts and locally produced AM tuning, keyboard, surf and sign-off sounds.
+Narration is synthesized locally using Piper (huayan Mandarin voice), processed to evoke an AM broadcast, not a recording of an actual station.
+Voice model notes: https://huggingface.co/rhasspy/piper-voices/blob/main/zh/zh_CN/huayan/medium/MODEL_CARD
