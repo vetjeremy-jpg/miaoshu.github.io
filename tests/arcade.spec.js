@@ -69,7 +69,7 @@ test('game hall stays open when switching games on a phone and is sealed in a ne
     await expect(other.locator('#hall-gate-content')).toHaveAttribute('inert','');
   } finally { await context.close(); }
 });
-for(const width of [320,390,1280]) test(`the cover guides players diagonally to the glowing center at ${width}px`,async({page})=>{
+for(const width of [320,390,671,1280]) test(`the cover guides players diagonally to the glowing center at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:852});await page.goto('games/');
  const label=page.locator('#ring-entrance-label'),center=page.locator('#hall-entry'),line=page.locator('.cover-trace');
  await expect(label).toBeVisible();
@@ -87,7 +87,16 @@ for(const width of [320,390,1280]) test(`the cover guides players diagonally to 
   expect(question.y-chip.y-chip.height).toBeGreaterThan(0);
   expect(question.y-chip.y-chip.height).toBeLessThan(16);
   expect(coords[3]-coords[1]).toBeLessThan(-25);
- }else expect(coords[3]-coords[1]).toBeGreaterThan(25);
+ }else{
+  const chip=await label.boundingBox(),question=await page.locator('.hall-lead').boundingBox();
+  expect(chip.x-question.x-question.width).toBeGreaterThan(0);
+  expect(chip.x-question.x-question.width).toBeLessThan(18);
+  expect(Math.abs(chip.y+chip.height/2-question.y-question.height/2)).toBeLessThan(2);
+  expect(Math.abs(coords[3]-coords[1])).toBeGreaterThan(25);
+  const artBox=await page.locator('.clearing-cover').boundingBox();
+  expect(Math.abs(coords[0]-(chip.x+chip.width+4-artBox.x))).toBeLessThan(2);
+  expect(Math.abs(coords[1]-(chip.y+chip.height/2-artBox.y))).toBeLessThan(2);
+ }
  const dot=await center.boundingBox(),cover=await page.locator('.clearing-cover').boundingBox();
  expect(Math.hypot(coords[2]-(dot.x+dot.width/2-cover.x),coords[3]-(dot.y+dot.height/2-cover.y))).toBeLessThan(12);
  await center.click();
