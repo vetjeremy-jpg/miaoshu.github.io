@@ -63,10 +63,10 @@ function start(i){
  s=db[c.id]||newState();const diary=normalizeStory(s);opening=diary.choice===null&&!s.finds.length&&s.ending===null;hints=0;spotReturn=null;
  $("home").hidden=true;$("game").hidden=false;$("case-tag").textContent=c.index+" · "+c.tag;
  $("case-title").textContent=c.title;$("premise").textContent=c.intro;
- $("case-title").focus({preventScroll:true});window.scrollTo(0,0);loud("");render();
+ $("case-title").focus({preventScroll:true});window.scrollTo(0,0);loud("");render();void startAmbience();
 }
 function back(toGames=false){
- if(enabled){enabled=false;stopAmbience();$("sound").textContent="環境音：關";$("sound").setAttribute("aria-pressed","false");}
+ enabled=false;audioRequest++;stopAmbience();
  c=null;s=null;
  $("game").hidden=true;$("home").hidden=false;renderHome();
  if(toGames===true){
@@ -272,20 +272,14 @@ function pulse(hz){
  const t=audio.currentTime,g=audio.createGain(),o=audio.createOscillator();o.type="sine";o.frequency.value=hz;g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.24);
 }
 let audioRequest=0;
-$("sound").onclick=async ()=>{
- const b=$("sound"),Audio=window.AudioContext||window.webkitAudioContext;
- if(!Audio){loud("此瀏覽器無法播放環境音，遊戲仍可操作。");return;}
- const request=++audioRequest;enabled=!enabled;
- b.setAttribute("aria-pressed",String(enabled));b.textContent=enabled?"環境音：開":"環境音：關";
- if(!enabled){stopAmbience();return;}
- try{
-  audio??=new Audio();await audio.resume();
-  if(request===audioRequest&&enabled)syncAmbience();
- }catch{
-  if(request!==audioRequest)return;
-  enabled=false;b.setAttribute("aria-pressed","false");b.textContent="環境音：關";loud("環境音尚未啟動，遊戲仍可操作。");
- }
-};
+async function startAmbience(){
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio||!c)return;
+ const request=++audioRequest;enabled=true;
+ try{audio??=new Audio();if(audio.state!=="running")await audio.resume();if(request===audioRequest&&c)syncAmbience();}
+ catch{if(request===audioRequest)enabled=false;}
+}
+document.addEventListener("click",()=>{if(c&&!document.hidden&&audio?.state!=="running")void startAmbience();},{capture:true});
 function stopAmbience(){
  if(!ambience)return;
  const layers=ambience.layers;ambience=null;

@@ -1,13 +1,56 @@
-const {test,expect}=require('@playwright/test');const routes=['cat-island','crystal-vault','night-train','star-runner','prism-garden'];
-async function instrument(page,missing=false){await page.addInitScript(({missing})=>{window.__soundCalls={contexts:0,starts:0,stops:0};if(missing){window.Audio=undefined;window.AudioContext=undefined;window.webkitAudioContext=undefined;return;}const play=HTMLMediaElement.prototype.play,pause=HTMLMediaElement.prototype.pause;HTMLMediaElement.prototype.play=function(){window.__soundCalls.starts++;return play.call(this);};HTMLMediaElement.prototype.pause=function(){window.__soundCalls.stops++;return pause.call(this);};},{missing});}
-for(const route of routes)test(`sound controls, volume, mute and reload work in ${route}`,async({page})=>{await instrument(page);await page.setViewportSize({width:390,height:844});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('games/'+route+'/');if(route==='cat-island')await page.locator('#start').click();await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','true');await page.locator('#sound-volume').fill('20');await page.locator('#sound-toggle').click();await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','false');const count=await page.evaluate(()=>window.__soundCalls.starts);if(route==='crystal-vault')await page.locator('[data-move="U"]').click();if(route==='prism-garden')await page.locator('#mirror-1').click();if(route==='night-train')await page.locator('[data-object="coat"]').click();if(route==='star-runner')await page.locator('#jump').click();expect(await page.evaluate(()=>window.__soundCalls.starts)).toBe(count);await page.reload();if(route==='cat-island')await page.locator('#start').click();await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','false');await expect(page.locator('#sound-volume')).toHaveValue('20');await page.locator('#sound-toggle').click();await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','true');expect(await page.evaluate(()=>window.__soundCalls.starts)).toBeGreaterThan(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);});
-test('vault sound is silent on load and plays PCM clips after interaction',async({page})=>{await instrument(page);await page.goto('games/crystal-vault/');expect(await page.evaluate(()=>window.__soundCalls.starts)).toBe(0);await page.locator('[data-move="U"]').click();expect(await page.evaluate(()=>window.__soundCalls.starts)).toBeGreaterThan(0);});
-test('no AudioContext or localStorage still permits play',async({page})=>{await instrument(page,true);await page.addInitScript(()=>{Storage.prototype.getItem=()=>{throw Error('denied')};Storage.prototype.setItem=()=>{throw Error('denied')};});await page.goto('games/crystal-vault/');await page.locator('[data-move="U"]').click();await expect(page.locator('#score')).toContainText('1 步');await expect(page.locator('#sound-toggle')).toBeDisabled();});
-test('mute is shared between games and keyboard volume does not move a character',async({page})=>{await page.goto('games/crystal-vault/');await page.locator('#sound-toggle').click();await page.goto('games/star-runner/');await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','false');await page.locator('#start').click();const x=await page.locator('#platform').getAttribute('data-x');await page.locator('#sound-volume').press('ArrowRight');await page.waitForTimeout(180);await expect(page.locator('#platform')).toHaveAttribute('data-x',x);});
-test('explicit test sound restores audible settings after saved mute and zero volume',async({page})=>{await instrument(page);await page.addInitScript(()=>localStorage.setItem('moonlit-game-sound-v1',JSON.stringify({muted:true,volume:0})));await page.goto('games/crystal-vault/');await page.locator('#sound-test').click();await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','true');expect(Number(await page.locator('#sound-volume').inputValue())).toBeGreaterThanOrEqual(50);expect(await page.evaluate(()=>window.__soundCalls.starts)).toBeGreaterThan(0);});
-
-test('test sound uses a decodable media clip and reports playback, even without AudioContext',async({page})=>{await page.addInitScript(()=>{window.AudioContext=undefined;window.webkitAudioContext=undefined;});await page.goto('games/crystal-vault/');await page.locator('#sound-test').click();await expect(page.locator('.sound-status')).toContainText('播放器已啟動');});
-test('rejected media playback is visible and retry works',async({page})=>{await page.addInitScript(()=>{const play=HTMLMediaElement.prototype.play;window.__rejectAudio=true;HTMLMediaElement.prototype.play=function(){return window.__rejectAudio?Promise.reject(new DOMException('Blocked','NotAllowedError')):play.call(this);};});await page.goto('games/crystal-vault/');await page.locator('#sound-test').click();await expect(page.locator('.sound-status')).toContainText('播放被阻擋');await page.evaluate(()=>window.__rejectAudio=false);await page.locator('#sound-test').click();await expect(page.locator('.sound-status')).toContainText('播放器已啟動');});
+const {test,expect}=require('@playwright/test');
+const routes={'cat-island':'#start','crystal-vault':'[data-move="U"]','night-train':'[data-object="coat"]','star-runner':'#jump','prism-garden':'#mirror-1'};
+async function instrument(page,missing=false){
+ await page.addInitScript(({missing})=>{
+  window.__soundCalls={starts:0,stops:0};
+  if(missing){window.Audio=undefined;window.AudioContext=undefined;window.webkitAudioContext=undefined;return;}
+  const play=HTMLMediaElement.prototype.play,pause=HTMLMediaElement.prototype.pause;
+  HTMLMediaElement.prototype.play=function(){window.__soundCalls.starts++;return play.call(this);};
+  HTMLMediaElement.prototype.pause=function(){window.__soundCalls.stops++;return pause.call(this);};
+ },{missing});
+}
+for(const [route,selector] of Object.entries(routes))test(`sound follows the first game action in ${route}`,async({page})=>{
+ await instrument(page);await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>localStorage.setItem('moonlit-game-sound-v1',JSON.stringify({muted:true,volume:0})));
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('games/'+route+'/');
+ await expect(page.locator('#sound-toggle,#sound-volume,#sound-test')).toHaveCount(0);
+ expect(await page.evaluate(()=>window.__soundCalls.starts)).toBe(0);
+ await page.locator(selector).click();
+ await expect.poll(()=>page.evaluate(()=>window.__soundCalls.starts)).toBeGreaterThan(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect(errors).toEqual([]);
+});
+test('no AudioContext or localStorage still permits play',async({page})=>{
+ await instrument(page,true);
+ await page.addInitScript(()=>{Storage.prototype.getItem=()=>{throw Error('denied')};Storage.prototype.setItem=()=>{throw Error('denied')};});
+ await page.goto('games/crystal-vault/');await page.locator('[data-move="U"]').click();
+ await expect(page.locator('#score')).toContainText('1 步');
+});
+test('long entrance flourish is silent until the circle is activated',async({page})=>{
+ await page.addInitScript(()=>{
+  window.__chime={starts:[],ends:[]};
+  const start=OscillatorNode.prototype.start, stop=OscillatorNode.prototype.stop;
+  OscillatorNode.prototype.start=function(t,...args){window.__chime.starts.push(t);return start.apply(this,[t,...args]);};
+  OscillatorNode.prototype.stop=function(t,...args){window.__chime.ends.push(t);return stop.apply(this,[t,...args]);};
+ });
+ await page.goto('games/');
+ expect(await page.evaluate(()=>window.__chime.starts.length)).toBe(0);
+ await page.locator('#ring-entrance-label').click();
+ expect(await page.evaluate(()=>window.__chime.starts.length)).toBe(0);
+ await page.locator('#hall-entry').click();
+ await expect.poll(()=>page.evaluate(()=>window.__chime.starts.length)).toBe(9);
+ expect(await page.evaluate(()=>Math.max(...window.__chime.ends)-Math.min(...window.__chime.starts))).toBeGreaterThan(2.7);
+ await expect(page.locator('.cover-activation-ring')).toHaveCount(4);
+ await expect(page.locator('#hall-entry')).toHaveAttribute('aria-expanded','true');
+});
+test('radio plays the opening clip from the first tape action',async({page})=>{
+ await instrument(page);await page.goto('games/radio/');
+ expect(await page.evaluate(()=>window.__soundCalls.starts)).toBe(0);
+ await expect(page.locator('#sound,#native-check')).toHaveCount(0);
+ await page.locator('#first-tape').click();
+ await expect.poll(()=>page.evaluate(()=>window.__soundCalls.starts)).toBeGreaterThan(0);
+ await expect(page.locator('#tape-audio')).toHaveAttribute('src',/call[.]mp3/);
+});
 for(const route of ['cat-island/','cat-island/relaxed.html','crystal-vault/','night-train/','star-runner/','prism-garden/','moonlight-island/','mist-island/','classic.html'])test(`exit and restart execute in ${route}`,async({page})=>{
  await page.setViewportSize({width:390,height:700});await page.goto('games/'+route);
  // Dismiss initial onboarding so the persistent in-game controls are exercised.

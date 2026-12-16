@@ -1,4 +1,4 @@
-'use strict';
+import {cue as playCue} from '../action-audio.mjs?v=1';
 const $=id=>document.getElementById(id);
 const svg=$('inspection');
 const svgNS='http://www.w3.org/2000/svg';
@@ -66,7 +66,7 @@ function badges(){
 function apply(kind,i,paint=true){
  if(!lamp||phase!=='inspection'||cleared.has(key(kind,i)))return false;
  if((kind==='dust'&&tool!=='blower')||(kind==='crack'&&tool!=='pencil')){say(kind==='dust'?'這是灰點，請換吹球。':'這是摺痕，請換補痕筆。');return false}
- cleared.add(key(kind,i));const pt=kind==='dust'?dirt[i]:crack[i];flash(...pt);
+ cleared.add(key(kind,i));playCue(kind==='dust'?'clean':'mend');const pt=kind==='dust'?dirt[i]:crack[i];flash(...pt);
  const d=left('dust'),c=left('crack');
  if(!d&&!c){$('heading').textContent='底片清好了';say('灰點和裂痕都處理好了。按「開始拼照片」，把碎片拼回去。');}
  else if(kind==='dust'&&!d){tool='pencil';$('heading').textContent='第二步：補裂痕';say('灰點都清掉了！已換成補裂痕工具。沿著亮起來的裂痕拖過去，也可一點一點按。');}
@@ -110,8 +110,8 @@ function choose(i){
  if(selected===i){selected=null;say('取消選取。從一片碎片開始。')}
  else if(selected===null){selected=i;say('已選一片。再點另一片交換。')}
  else {history.push(tiles.slice());[tiles[i],tiles[selected]]=[tiles[selected],tiles[i]];selected=null;cue=null;
-  if(solved()){phase='done';$('board').classList.add('complete');$('board').setAttribute('aria-label','修復完成的渡口照片');$('finish').hidden=false;$('heading').textContent='再次見光';say('修復完成：灰點、折痕和破損接縫都處理好了。');$('again').focus()}
-  else {cue=firstMismatch();say('又接好一段。可以接著點金框和虛線框，或自己找對得上的岸燈和海平線。');}
+  if(solved()){playCue('done');phase='done';$('board').classList.add('complete');$('board').setAttribute('aria-label','修復完成的渡口照片');$('finish').hidden=false;$('heading').textContent='再次見光';say('修復完成：灰點、折痕和破損接縫都處理好了。');$('again').focus()}
+  else {playCue('tile');cue=firstMismatch();say('又接好一段。可以接著點金框和虛線框，或自己找對得上的岸燈和海平線。');}
  }
  tileView();
 }

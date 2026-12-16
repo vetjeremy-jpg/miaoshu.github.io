@@ -5,7 +5,8 @@
 <main><section class="intro"><p class="eyebrow">北岸．舊相館．深夜值班</p><h1>月光修復室</h1><p>雨把底片裂成碎片。點兩片就會交換，把照片接回原樣。</p></section>
 <div class="layout"><section class="desk"><p id="stage" class="eyebrow"></p><h2 id="title" tabindex="-1"></h2><p id="score" class="sub"></p><p class="status" id="status" role="status"></p><div id="board" class="board" role="group" aria-label="照片碎片"></div><div class="actions"><button id="rotate" class="controls" hidden>翻轉選中的碎片</button><button id="hint" class="controls">提示一對</button><button id="undo" class="controls">撤銷</button><button id="reset" class="controls">重新拼接</button></div><div id="done" class="done" hidden><p id="ending"></p><button id="next" class="controls primary"></button></div></section>
 <aside class="note"><div id="ref" class="ref" role="img"></div><div><p class="eyebrow">底片對照樣本</p><h2>沿著光找接縫</h2><p>看水平線、窗框和光源。不限時間，錯了可撤銷。</p></div></aside></div></main>
-<script>
+<script type="module">
+import {cue as playCue} from "../action-audio.mjs?v=1";
 const levels=[{title:'暴風雨後的渡口',note:'窗燈又連成了一線。還有一張在電報所撿到的相片。',image:'cover',n:3,start:[1,0,2,4,7,5,6,3,8],rot:[]},{title:'電報所失落的底片',note:'電報員擦過玻璃上的霧，窗後的影子終於完整。兩張照片都修好了。',image:'rooms',n:4,start:[6,0,10,7,4,9,1,15,2,5,11,14,12,3,13,8],rot:[0,2,3,5,10,13]}];
 const $=s=>document.getElementById(s);let index=0,pieces=[],history=[],buttons=[],selected=null,guide=null,done=false;const level=()=>levels[index],correctly=i=>pieces[i].id===i&&pieces[i].r===0;
 function clue(){let a=pieces.findIndex((p,i)=>p.id!==i);if(a!==-1){let b=pieces.findIndex(p=>p.id===a);return{a,b}}a=pieces.findIndex(p=>p.r);return a<0?null:{a,b:a}}
@@ -15,9 +16,9 @@ $('score').textContent=found+' ／ '+n*n+' 片已復位　·　'+history.length+
 $('undo').disabled=!history.length;$('rotate').disabled=selected===null||done;$('rotate').hidden=!index;$('hint').disabled=done;
 $('done').hidden=!done;$('ending').textContent=l.note;$('next').textContent=index?'再修一次第一張':'修復下一張底片';
 buttons.forEach((b,i)=>{const p=pieces[i],unit=100/((l.image==='rooms'?2:1)*n-1);b.firstChild.style.setProperty('--xy',(p.id%n*unit)+'% '+(Math.floor(p.id/n)*unit)+'%');b.firstChild.style.setProperty('--angle',(p.r?'180':'0')+'deg');b.className='tile'+(i===selected?' chosen':'')+(guide?.a===i?' guided':'')+(guide?.b===i&&guide.b!==guide.a?' target':'')+(flash.includes(i)&&correctly(i)?' snap':'');b.setAttribute('aria-pressed',String(i===selected));b.setAttribute('aria-label','第 '+(1+Math.floor(i/n))+' 排第 '+(i%n+1)+' 片'+(p.r?'，倒轉':'')+(guide?.a===i?'，金框提示起點':'')+(guide?.b===i&&guide.b!==guide.a?'，虛線交換位置':''));});
-if(done){say('照片修復完成。');$('next').focus()}}
+if(done){playCue('done');say('照片修復完成。');$('next').focus()}}
 function choose(i){if(done)return;if(selected===i){selected=null;say('已取消。點一片，再點另一片交換。');show();return}if(selected===null){selected=i;say(guide?.a===i&&guide.b!==i?'已選好。現在點虛線框裡的碎片。':guide?.a===i&&guide.b===i?'已選好倒轉的碎片。按「翻轉選中的碎片」。':'再點另一片，兩片會交換。');show();return}
-const j=selected;save();[pieces[j],pieces[i]]=[pieces[i],pieces[j]];selected=null;guide=null;say(correctly(i)||correctly(j)?'接回去了。沿著窗框或水平線找下一處。':'兩片已交換。可繼續找接縫，也可撤銷。');show([i,j])}
+const j=selected;playCue("tile");save();[pieces[j],pieces[i]]=[pieces[i],pieces[j]];selected=null;guide=null;say(correctly(i)||correctly(j)?'接回去了。沿著窗框或水平線找下一處。':'兩片已交換。可繼續找接縫，也可撤銷。');show([i,j])}
 function save(){history.push(pieces.map(p=>({...p})))}
 function reset(autoguide){const l=level(),pic='url(../'+l.image+'.webp)';pieces=l.start.map(id=>({id,r:l.rot.includes(id)?2:0}));history=[];selected=null;guide=autoguide&&!index?clue():null;const board=$('board');board.replaceChildren();board.style.setProperty('--n',l.n);board.style.setProperty('--size',(l.image==='rooms'?2:1)*l.n*100+'%');board.style.setProperty('--photo',pic);$('ref').style.setProperty('--photo',pic);$('ref').classList.toggle('rooms',l.image==='rooms');$('ref').setAttribute('aria-label',l.title+'的完整底片');$('stage').textContent=index?'第二張・四乘四 ／ 可翻轉':'第一張・三乘三 ／ 交換';$('title').textContent=l.title;
 buttons=pieces.map((_,i)=>{const b=document.createElement('button');b.type='button';const p=document.createElement('span');p.className='piece';b.append(p);b.onclick=()=>choose(i);board.append(b);return b});say(guide?'跟著做一次：先點金框，再點虛線框。兩片會交換。':index?'點兩片可以交換，倒著的碎片要翻轉。':'點兩片交換，把照片接回對照樣本的模樣。');show()}

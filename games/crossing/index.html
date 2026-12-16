@@ -2,9 +2,10 @@
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101a1e;color:#efe5d2;font:16px/1.5 system-ui,sans-serif}main{max-width:680px;margin:auto;padding:12px}header{display:flex;justify-content:space-between;align-items:center}h1{font:600 1.7rem Georgia,serif;margin:0}a{color:#dfc196}p{margin:6px 0}canvas{display:block;width:100%;height:clamp(260px,48dvh,450px);background:#15282e;border:1px solid #506369;border-radius:8px}button{font:inherit;color:inherit;background:#25353b;border:1px solid #748384;border-radius:6px;min-height:48px;touch-action:none;padding:4px}button:focus-visible{outline:2px solid #f7d68f}button[data-active=true]{background:#ead0a3;color:#17242b}.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.controls button{font-weight:650}#note{min-height:2.25em;color:#f6d4a3}small{color:#bccacc}#start{padding-inline:12px;background:#ddc197;color:#14232a;font-weight:700}
  .mission{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:10px 0}.mission p{margin:0}.mission strong{display:block;color:#f4ddb0}.mission small{display:block;color:#d1d9ce}.mission button{background:#e5c998;color:#252018;min-width:85px;padding:0 .75rem;font-weight:760;white-space:nowrap}.controls [data-k="go"]{border-color:#bb9e69}.controls [data-k="go"].cue{box-shadow:0 0 0 2px #eed4a1;color:#fff1c9}.controls [data-k="brake"].cue{box-shadow:0 0 0 2px #bceab7;color:#d2f5ce}
+#sea{object-fit:contain;background:#0c2026}
 .sail-tools{display:flex;gap:.65rem;align-items:center}.sail-tools button{font-size:.86rem;min-height:44px;padding:.35rem .58rem;white-space:nowrap}.sail-tools a{white-space:nowrap}
 .voyage-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:.52rem 0}.voyage-select button{min-height:46px;padding:.42rem .65rem;color:#e3e9e4;font-weight:650}.voyage-select button[aria-pressed=true]{background:#e6cd9e;color:#17292c;border-color:#eddbb7;box-shadow:inset 0 1px #fff0c666}.helmsman{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.45rem 0 .15rem;font-size:.88rem}.helmsman span{background:#1c2a30;border:1px solid #3e555c;padding:.25rem .45rem;border-radius:.34rem}.helmsman .active{color:#b9ecc7;border-color:#62896d}
-.fog-tools{display:flex;gap:.55rem;align-items:center;margin-top:.6rem}.fog-tools[hidden]{display:none}.fog-tools button{padding-inline:.8rem;color:#fff0cf;border-color:#af9571;min-width:115px}.fog-tools button:disabled{opacity:.65}.fog-tools small{flex:1}.guide-copy{min-width:0}</style><link rel="stylesheet" href="../immersive.css?v=1"><script defer src="../immersive.js?v=1" data-immersive="main"></script><main><header><h1>逆潮渡口</h1><div class="sail-tools"><button id="sail-sound" type="button" aria-pressed="false">聲音：關</button><a href="../">回遊戲館</a></div></header><input type="hidden" id="voyage" value="regular"><div class="voyage-select" role="group" aria-label="航次"><button type="button" data-voyage="regular" aria-pressed="true">一般航次</button><button type="button" data-voyage="fog" aria-pressed="false">濃霧航次</button></div>
+.fog-tools{display:flex;gap:.55rem;align-items:center;margin-top:.6rem}.fog-tools[hidden]{display:none}.fog-tools button{padding-inline:.8rem;color:#fff0cf;border-color:#af9571;min-width:115px}.fog-tools button:disabled{opacity:.65}.fog-tools small{flex:1}.guide-copy{min-width:0}</style><link rel="stylesheet" href="../immersive.css?v=1"><script defer src="../immersive.js?v=1" data-immersive="main"></script><main><header><h1>逆潮渡口</h1><div class="sail-tools"><a href="../">回遊戲館</a></div></header><input type="hidden" id="voyage" value="regular"><div class="voyage-select" role="group" aria-label="航次"><button type="button" data-voyage="regular" aria-pressed="true">一般航次</button><button type="button" data-voyage="fog" aria-pressed="false">濃霧航次</button></div>
 <div class="mission"><p class="guide-copy"><strong id="mission-title">沿航道開到上方的綠燈渡口</strong><small id="mission-intro">按住推進，輕點左右舵。接近綠燈時放開推進並減速。</small></p><button id="start">開船</button></div>
 <canvas id="sea" width="520" height="430" aria-label="水路圖：從南端駛往北岸亮燈渡口"></canvas>
 <div class="helmsman"><span id="telemetry"></span><span id="drift"></span><span id="berth" class="active" hidden>低速進港</span></div><p id="note" role="status">點「開船」，再按住亮框的「推進」。</p>
@@ -70,39 +71,31 @@ const ferry=document.createElement('canvas');ferry.width=156;ferry.height=210;
 const f=ferry.getContext('2d');f.translate(78,101);f.scale(3,3);
 function poly(ctx,pts,fill,stroke){ctx.beginPath();pts.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](x,y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}}
 function line(ctx,pts,col,w=.65){ctx.beginPath();pts.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](x,y));ctx.lineWidth=w;ctx.strokeStyle=col;ctx.stroke();}
-function boatOutline(ctx){
- ctx.moveTo(1,-34);ctx.bezierCurveTo(6,-29,16,-16,16,-3);ctx.bezierCurveTo(17,9,13,21,8,24);ctx.quadraticCurveTo(-2,28,-9,23);ctx.bezierCurveTo(-14,19,-17,8,-16,-3);ctx.bezierCurveTo(-15,-17,-7,-28,1,-34);
-}
-function boatPath(ctx){ctx.beginPath();boatOutline(ctx);ctx.closePath();}
-f.save();f.translate(4,5);boatPath(f);f.fillStyle='#030e12b0';f.fill();f.restore();
-f.beginPath();f.moveTo(1,-34);f.bezierCurveTo(13,-28,23,-12,22,2);f.bezierCurveTo(22,16,16,25,10,28);
-f.quadraticCurveTo(1,31,-9,23);f.bezierCurveTo(6,26,15,15,16,-3);f.bezierCurveTo(16,-16,6,-29,1,-34);f.closePath();
-const side=f.createLinearGradient(11,-8,20,18);side.addColorStop(0,'#53463d');side.addColorStop(.48,'#7f4834');side.addColorStop(1,'#312725');f.fillStyle=side;f.fill();
-f.beginPath();f.moveTo(5,-28);f.bezierCurveTo(20,-13,24,4,17,17);f.quadraticCurveTo(14,25,7,26);f.strokeStyle='#be7861';f.lineWidth=1.15;f.stroke();
-boatPath(f);const deck=f.createLinearGradient(-15,3,15,-7);deck.addColorStop(0,'#6b5340');deck.addColorStop(.50,'#b89363');deck.addColorStop(1,'#8b6d4d');f.fillStyle=deck;f.fill();f.lineWidth=1.1;f.strokeStyle='#d4bea0';f.stroke();
-f.save();boatPath(f);f.clip();for(let x=-13;x<=14;x+=3.15){line(f,[[x,-33],[x+.6,-9],[x+.3,26]],'#5f44348c',.49);line(f,[[x+.65,-33],[x+1.25,-9],[x+.95,26]],'#e7bf8955',.42);}
-f.restore();
-f.beginPath();f.moveTo(1,-31);f.bezierCurveTo(13,-20,16,-7,14,3);f.moveTo(1,-31);f.bezierCurveTo(-12,-18,-16,-8,-14,4);f.strokeStyle='#e9d3ad';f.lineWidth=.78;f.stroke();
-for(const [x,y] of [[1,-29],[-5,-23],[6,-23],[-10,-16],[11,-16],[-13,-8],[14,-8],[-14,0],[15,0],[-13,7],[14,7]]){
- line(f,[[x,y+1.55],[x-.2,y-1.5]],'#55483b',1.1);line(f,[[x-.7,y-1.6],[x+.55,y-1.6]],'#e6d5b0',.92);
-}
-// Open benches and coiled mooring line leave the foredeck visibly empty.
-for(const y of [-12,-6,1]){
- poly(f,[[-9,y],[-6,y+.2],[-6,y+2],[-9,y+2.2]],'#5e4030');line(f,[[-9,y],[ -6,y+.2]],'#d3a070');
- poly(f,[[6,y+.2],[9,y],[9,y+2.2],[6,y+2]],'#5e4030');line(f,[[6,y+.2],[9,y]],'#d3a070');
-}
-f.beginPath();f.ellipse(1,-22,2.5,1.8,.12,0,Math.PI*2);f.ellipse(1,-22,1.55,.95,.12,0,Math.PI*2);f.strokeStyle='#755e42';f.lineWidth=.65;f.stroke();
-f.fillStyle='#e0a577';f.fillRect(-12,-5,2.3,1.6);f.fillStyle='#83c5a1';f.fillRect(12.1,-5,2.2,1.6);
-// Aft deckhouse, side cabin windows only. The timber-covered roof is not a windshield.
-poly(f,[[-8,8],[6,6],[11,10],[10,21],[8,24],[-7,23]],'#442f25');
-poly(f,[[6,6],[11,10],[10,21],[9,23],[7,23],[6,18]],'#634633','#4b362a');
-for(const y of [11,15,19]){poly(f,[[8,y],[10,y-.3],[10,y+2.05],[8,y+2.55]],'#ffd598','#5d4632');}
-poly(f,[[-7,17],[1,17],[2,23],[-6,23]],'#7d5b3e');line(f,[[-4,20],[-4,21]],'#ccac71');
-poly(f,[[-10,8],[-6,4],[5,4],[9,7],[8,17],[5,19],[-8,17]],'#756a54','#453e32');
-poly(f,[[-10,8],[-6,4],[5,4],[9,7],[6,8],[-8,9]],'#b5a07b');
-for(let y=9;y<=16;y+=2){line(f,[[-8,y],[7,y+.2]],'#493d326e',.45);}
-f.fillStyle='#5c5141';f.fillRect(-3,7,2.8,4);f.fillStyle='#bb9a6b';f.fillRect(-3.3,6.6,3.3,1.2);
-f.beginPath();f.arc(0,23,2.4,0,Math.PI*2);f.strokeStyle='#df9c70';f.lineWidth=1.04;f.stroke();
+function outline(ctx){ctx.moveTo(-3,-35);ctx.bezierCurveTo(9,-28,16,-17,17,-6);ctx.bezierCurveTo(18,4,16,15,13,22);ctx.lineTo(7,26);ctx.quadraticCurveTo(-1,27,-11,24);ctx.bezierCurveTo(-17,18,-19,5,-18,-5);ctx.bezierCurveTo(-17,-17,-13,-28,-3,-35);}
+function boatPath(ctx){ctx.beginPath();outline(ctx);ctx.closePath();}
+f.save();f.translate(3,4);boatPath(f);f.fillStyle='#030e12b0';f.fill();f.restore();
+// Draw the high flared prow, overhanging plank side and flat transom separately.
+f.beginPath();f.moveTo(-3,-35);f.bezierCurveTo(9,-25,24,-12,23,5);f.bezierCurveTo(23,16,20,25,15,29);f.lineTo(7,30);f.quadraticCurveTo(-2,30,-11,24);f.quadraticCurveTo(6,23,11,14);f.bezierCurveTo(19,-8,7,-27,-3,-35);f.closePath();
+const hull=f.createLinearGradient(10,-22,22,19);hull.addColorStop(0,'#563b33');hull.addColorStop(.42,'#895246');hull.addColorStop(1,'#342926');f.fillStyle=hull;f.fill();
+f.beginPath();f.moveTo(1,-30);f.bezierCurveTo(18,-14,25,-1,20,17);f.quadraticCurveTo(18,27,10,28);f.strokeStyle='#bc7764';f.lineWidth=1;f.stroke();
+boatPath(f);const deck=f.createLinearGradient(-15,3,15,-7);deck.addColorStop(0,'#7b6248');deck.addColorStop(.43,'#b6946a');deck.addColorStop(1,'#77634e');f.fillStyle=deck;f.fill();f.lineWidth=1.05;f.strokeStyle='#e5d8ba';f.stroke();
+f.save();boatPath(f);f.clip();for(let x=-16;x<=16;x+=2.65){line(f,[[x,-34],[x+.85,-2],[x+.25,27]],'#543e3090',.42);line(f,[[x+.65,-34],[x+1.5,-2],[x+.9,27]],'#e4c79964',.38);}f.restore();
+f.beginPath();f.moveTo(-3,-32);f.bezierCurveTo(8,-24,15,-14,15,-2);f.lineTo(14,7);f.moveTo(-3,-32);f.bezierCurveTo(-14,-23,-17,-12,-16,-1);f.lineTo(-15,7);f.strokeStyle='#efe7d2';f.lineWidth=.89;f.stroke();
+for(const [x,y] of [[-3,-32],[-9,-25],[4,-25],[-13,-18],[9,-18],[-16,-10],[13,-10],[-16,-2],[15,-2],[-15,5],[14,5]])line(f,[[x,y+1.2],[x-.2,y-1.8]],'#d3c4a4',.77);
+for(const [x,y] of [[-12,-5],[-12,0],[7,-5],[8,0]]){poly(f,[[x,y],[x+4.5,y-.2],[x+4.6,y+2],[x,y+2]],'#644835');line(f,[[x,y],[x+4.5,y-.2]],'#debb86',.75);}
+f.beginPath();f.ellipse(-3,-23,2.5,1.8,.12,0,Math.PI*2);f.ellipse(-3,-23,1.55,.95,.12,0,Math.PI*2);f.strokeStyle='#614a38';f.lineWidth=.73;f.stroke();
+line(f,[[-2,-31],[-1,-33]],'#e7bb7d',1.3);
+f.fillStyle='#d0866b';f.fillRect(-15,-6,1.9,2);f.fillStyle='#a1d1aa';f.fillRect(13,-6,1.85,2);
+// Low painted cabin, visible side windows, vent stack and open stern landing.
+poly(f,[[-10,6],[-6,2],[5,3],[11,7],[12,17],[7,21],[-9,18]],'#453a2c');
+poly(f,[[4,3],[11,7],[12,17],[7,21],[6,16]],'#8c653f','#504536');
+for(const y of [8,12,16]){poly(f,[[7,y],[10,y+.2],[10,y+2.15],[7,y+2]],'#f5cd8d','#594b38');}
+poly(f,[[-10,7],[-6,1],[4,1],[9,5],[9,14],[5,17],[-9,14]],'#64756b','#4b5549');
+poly(f,[[-10,7],[-6,1],[4,1],[9,5],[5,6],[-8,8]],'#9bab9a');
+for(let y=7;y<=13;y+=2)line(f,[[-8,y],[7,y+.6]],'#354d4762',.57);
+poly(f,[[-2,6],[-2,9],[1,9],[1,6]],'#4a4b3e');f.fillStyle='#c7b393';f.fillRect(-2.3,5.65,3.6,1.2);
+f.beginPath();f.arc(-3,21,2.4,0,Math.PI*2);f.strokeStyle='#e8b184';f.lineWidth=1.04;f.stroke();
+line(f,[[-10,22],[-3,25],[7,25],[12,21]],'#ddc5a2',.84);
 const makeRocks=items=>items.map(([x,y,r],j)=>{
  const points=Array.from({length:10},(_,i)=>{const a=i*Math.PI*2/10,k=r*(.76+((i*7+j*3)%5)*.047);return [x+Math.cos(a)*k,y+Math.sin(a)*k];});
  const crest=points.map(([px,py],i)=>[x+(px-x)*(.48+(i%3)*.115)-r*.12,y+(py-y)*.56-r*.18]);
@@ -124,7 +117,15 @@ for(const edge of [40,480]){
 for(const x of [0,305]){b.fillStyle='#202a29';b.fillRect(x,26,215,9);for(let i=0;i<215;i+=15){b.fillStyle=(i%4)?'#41463d':'#4f5447';b.fillRect(x+i,21,11,4);}}
 b.fillStyle='#23483d';b.fillRect(215,0,90,36);
 for(let y=5;y<35;y+=6){b.fillStyle='#4f635148';b.fillRect(215,y,90,1);}
-b.fillStyle='#e1f3d2';b.font='15px system-ui';b.textAlign='center';b.fillText('北岸渡口',W/2,21);
+// Wooden quay nameboard, tucked between the existing green navigation lights.
+const sign=b.createLinearGradient(0,4,0,29);sign.addColorStop(0,'#4d392d');sign.addColorStop(.48,'#30261e');sign.addColorStop(1,'#241d18');
+poly(b,[[227,6],[293,6],[298,11],[298,24],[293,29],[227,29],[222,24],[222,11]],'#131b17a8');
+b.lineWidth=.85;poly(b,[[228,4],[292,4],[297,9],[297,22],[292,27],[228,27],[223,22],[223,9]],sign,'#b79a67');
+b.strokeStyle='#695439';b.lineWidth=.55;b.strokeRect(226.5,6.5,67,18);
+b.fillStyle='#b58a5c';for(const x of [228,292]){b.beginPath();b.arc(x,15.75,1.05,0,Math.PI*2);b.fill();}
+b.save();b.fillStyle='#f6e7bd';b.font='600 15px "Songti TC","Noto Serif CJK TC","PMingLiU",serif';b.textAlign='center';b.textBaseline='middle';
+b.shadowColor='#16120e';b.shadowBlur=1.3;
+[...'北岸渡口'].forEach((c,i)=>b.fillText(c,236.8+i*15.45,16.25));b.restore();
 const swellArt=Array.from({length:49},(_,i)=>[46+(i*137)%419,41+(i*83)%380,14+(i*19)%30,.64+(i%6)*.077,i*.78]);
 function swell(x,y,len,a,bend){
  const streak=c.createLinearGradient(x,y,x+len,y);
@@ -253,19 +254,18 @@ if(s.v>5){
  c.lineWidth=1.25;foam(-19,10,13,.66*intensity,5);foam(9,12,16,.72*intensity,4);
  for(let i=0;i<3;i++)foam(-11-i*2+roll,25+i*3,21+i*4,(.70-i*.13)*intensity,4);
 }
-c.drawImage(ferry,-26,-33.66,52,70);c.restore();
+c.drawImage(ferry,-21,-33.66,42,70);c.restore();
 if(s.mode==='ready'){
  c.font='600 14px system-ui';c.textAlign='center';c.fillStyle='#ffe9bb';c.fillText('你的船',s.x,s.y-41);
  if(!fog){c.strokeStyle='#e4c99aab';c.lineWidth=.75;c.beginPath();c.moveTo(164,276);c.lineTo(178,265);c.stroke();c.fillStyle='#ecd9b6';c.fillText('暗礁',189,262);}
 }
 }
 // Audio begins only inside a tap; rain, surf and motor need no downloaded asset.
-const soundButton=document.querySelector('#sail-sound');
-let seaAudio=null,seaSound=false,seaChoice=false,nextAudio=0;
+let seaAudio=null,nextAudio=0;
 function syncSeaSound(){
  if(!seaAudio)return;
  const {ctx,level,motor,motorGain}=seaAudio,now=ctx.currentTime;
- const active=seaSound&&!document.hidden&&(s.mode==='running'||s.mode==='ready');
+ const active=!document.hidden&&s.mode==='running';
  if(!active){level.gain.setTargetAtTime(0,now,.035);return;}
  if(now<nextAudio)return;nextAudio=now+.065;
  const moving=s.mode==='running'&&keys.has('go');
@@ -273,9 +273,8 @@ function syncSeaSound(){
  motor.frequency.setTargetAtTime(41+s.v*.38+(moving?11:0),now,.1);
  motorGain.gain.setTargetAtTime(s.mode==='ready'?0:moving?.06:.024+s.v*.00015,now,.12);
 }
-function setSeaSound(on){
- seaSound=on;soundButton.textContent=on?'聲音：開':'聲音：關';soundButton.setAttribute('aria-pressed',String(on));
- if(!on){syncSeaSound();return;}
+function startSeaSound(){
+ if(document.hidden||s.mode!=='running')return;
  try{
   if(!seaAudio){
    const Audio=window.AudioContext||window.webkitAudioContext,ctx=new Audio();
@@ -292,14 +291,14 @@ function setSeaSound(on){
    motor.connect(motorGain).connect(level).connect(ctx.destination);surf.start();motor.start();
    seaAudio={ctx,level,motor,motorGain};
   }
-  nextAudio=0;void seaAudio.ctx.resume().then(syncSeaSound).catch(()=>setSeaSound(false));
- }catch{setSeaSound(false);}
+  nextAudio=0;void seaAudio.ctx.resume().then(syncSeaSound).catch(()=>{});
+ }catch{}
 }
-soundButton.onclick=()=>{seaChoice=true;setSeaSound(!seaSound);};
+document.addEventListener("click",()=>{if(seaAudio?.ctx.state!=="running")startSeaSound();},{capture:true});
 window.addEventListener('pagehide',()=>{void seaAudio?.ctx.suspend().catch(()=>{});});
-window.addEventListener('pageshow',()=>{if(seaSound)setSeaSound(true);});
+window.addEventListener('pageshow',startSeaSound);
 function resume(){if(!raf&&s.mode==='running'&&!document.hidden){last=0;raf=requestAnimationFrame(frame);}}
-function begin(){if(!raf)clock=Math.max(clock,(performance.now()-arrival)/1000);setVoyage();reset();s.mode='running';s.notice=fog?'先小幅左轉，找前方第一枚黃色浮標。':'現在按住「推進」。沿著兩排航標，輕點左右舵。';start.textContent='重新出船';if(!seaChoice||seaSound)setSeaSound(true);updateBeam();resume();}
+function begin(){if(!raf)clock=Math.max(clock,(performance.now()-arrival)/1000);setVoyage();reset();s.mode='running';s.notice=fog?'先小幅左轉，找前方第一枚黃色浮標。':'現在按住「推進」。沿著兩排航標，輕點左右舵。';start.textContent='重新出船';startSeaSound();updateBeam();resume();}
 function frame(ts){raf=0;const dt=Math.min(.045,(ts-(last||ts))/1000);last=ts;clock+=dt;step(dt,clock);syncSeaSound();draw(clock);updateBeam();
 const reading='船速 '+Math.round(s.v)+' ／ 船身 '+s.hp+'／3';if(tele.textContent!==reading)tele.textContent=reading;
 const flow=tide(s.y,clock)*(fog?.58:.43);

@@ -9,7 +9,7 @@
 <main>
 <section id="landing" class="hero"><div class="hero-copy"><p class="eyebrow">一九六五年・北岸・零時四十七分</p><h1>凌晨電台</h1><p>颱風過後，港口的電台只剩最後六格磁帶。人們仍守在收音機旁。你得決定，今晚哪一句先播出去，哪一段留到燈熄以前。</p><div class="row"><button class="major" id="start">坐進直播間</button></div><p id="saved" class="muted" hidden></p></div></section>
 <div class="studio" id="studio" hidden>
-<section class="sheet"><p class="eyebrow">值班手記</p><h2 id="title" tabindex="-1"></h2><p id="scene"></p><p class="mast-status" id="mandate"></p><div class="row"><button id="sound" aria-pressed="false">聲音：關</button><button id="home">離開直播間</button></div></section>
+<section class="sheet"><p class="eyebrow">值班手記</p><h2 id="title" tabindex="-1"></h2><p id="scene"></p><p class="mast-status" id="mandate"></p><div class="row"><button id="home">離開直播間</button></div></section>
 <section class="meters"><div id="tape-coach" class="tape-coach"><p id="tape-goal"></p><button class="primary" id="first-tape">把「此地呼號」放進第一格</button></div><div class="meter-head"><h2>磁帶的六個空格</h2><span id="power" class="eyebrow"></span></div><div id="sequence" class="sequence" aria-label="播出順序"></div><p id="live" aria-live="polite" class="notice"></p></section>
 <section class="tape-room"><p class="eyebrow">桌上的六卷磁帶</p><h2>挑下一段要播的聲音</h2><p class="muted">點一下就排進下一格。聲音只在播出或試聽時播放，六段都可以只看文字。</p><div id="clips" class="mix"></div><div class="row"><button id="undo">抽回最後一段</button><button id="preview">試聽最後一段</button><button class="major" id="air">開始播出</button></div><p class="wide-note muted">收音機旁的人會照你排的順序聽。至少留一小段安靜，讓重要的話落地。</p></section>
 <section id="result" class="outcome" hidden><p class="eyebrow">播出後 ／ 來電</p><h2 id="verdict" tabindex="-1"></h2><p id="epilogue"></p><ul id="evaluation"></ul><div class="row"><button id="again">重排這一班</button><button id="next" class="major">換下一班</button></div></section>
@@ -44,9 +44,8 @@ function render(){
  for(let i=0;i<6;i++){const el=build("div","slot"+(queue[i]?" filled":"")+(i===liveSlot?" air":i===queue.length&&!busy?" now":""));el.append(build("small","",i===liveSlot?"播出中":`第 ${i+1} 格`),build("span","",queue[i]?tape[queue[i]].title:"未排入"));seq.append(el)}
  for(const b of $("clips").children)b.disabled=busy||done||queue.length>=6||tape[b.dataset.key].c>remaining();
  $("undo").disabled=busy||done||!queue.length;$("preview").disabled=busy||done||!queue.length;$("air").disabled=busy||done||queue.length!==6;
- $("sound").setAttribute("aria-pressed",String(sound));$("sound").textContent=sound?"聲音：開":"聲音：關";
 }
-function start(i){cancelAir();chosen=i;queue=[];done=false;$("landing").hidden=true;$("studio").hidden=false;$("result").hidden=true;
+function start(i){cancelAir();void wake().then(ok=>{if(ok&&!busy&&!$("studio").hidden){sound=true;play("call");}});chosen=i;queue=[];done=false;$("landing").hidden=true;$("studio").hidden=false;$("result").hidden=true;
  const info=shifts[i];$("title").textContent=info.name;$("scene").textContent=info.scene;$("mandate").textContent=info.rule;$("live").textContent="從桌上挑第一卷。";render();$("title").focus();}
 function fromStudio(){cancelAir();$("studio").hidden=true;$("landing").hidden=false;$("saved").hidden=!Object.keys(record).length;$("saved").textContent=Object.keys(record).length?"已收到來電："+Object.keys(record).length+" ／ 2 班":"";$("start").focus()}
 function cancelAir(){token++;busy=false;liveSlot=-1;stopNotes()}
@@ -62,9 +61,8 @@ function play(k){
 Object.entries(tape).forEach(([id,t])=>{const b=build("button","clip "+t.kind);b.dataset.key=id;b.append(build("strong","",t.title),build("small","",t.hint));b.onclick=()=>{if(b.disabled)return;queue.push(id);$("live").textContent=`第 ${queue.length} 格排入「${t.title}」。`;render();if(b.disabled){const n=[...$("clips").children].find(x=>!x.disabled);(n||($("air").disabled?$("undo"):$("air"))).focus()}};$("clips").append(b)});
 $("first-tape").onclick=()=>{if(!queue.length){const clip=$("clips").querySelector('[data-key="call"]');clip.click();$("sequence").setAttribute("tabindex","-1");$("sequence").focus({preventScroll:true});}};
 $("start").onclick=()=>start(0);$("home").onclick=fromStudio;$("again").onclick=()=>start(chosen);$("next").onclick=()=>start(1-chosen);
-$("sound").onclick=async()=>{if(sound){sound=false;stopNotes()}else{sound=await wake();if(!sound)$("live").textContent="這個瀏覽器沒有開啟聲音，仍可用畫面接收所有提示。"}render()};
 $("undo").onclick=()=>{queue.pop();$("live").textContent="最後一卷已抽回。";render()};
-$("preview").onclick=()=>{const k=queue.at(-1);if(!k)return;play(k);$("live").textContent=tape[k].visual};
+$("preview").onclick=async()=>{const k=queue.at(-1);if(!k)return;sound=await wake();if(!busy&&!$("studio").hidden)play(k);$("live").textContent=tape[k].visual};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 function evaluate(){const s=shifts[chosen];return s.checks.map(([label,test])=>({label,pass:test(queue)}))}
 function conclude(){
@@ -75,9 +73,11 @@ function conclude(){
  if(success){record[chosen]=1;try{localStorage.setItem("moonlit-midnight-log",JSON.stringify(record))}catch{}}
  $("verdict").textContent=outcome;$("epilogue").textContent=end;$("evaluation").replaceChildren(...scores.map(x=>build("li",x.pass?"good":"",`${x.pass?"符合":"待調整"}：${x.label}`)));
  $("result").hidden=false;$("live").textContent="本班播出結束。";render();$("verdict").focus();}
-$("air").onclick=async()=>{if(queue.length!==6||busy||done)return;const my=++token;busy=true;render();
+$("air").onclick=async()=>{if(queue.length!==6||busy||done)return;const my=++token;busy=true;render();sound=await wake();
  for(let i=0;i<6;i++){if(my!==token)return;const k=queue[i];liveSlot=i;render();$("live").textContent=tape[k].title+"："+tape[k].visual;play(k);await pause(sound?1330:790);}
  if(my===token)conclude();
 };
+window.addEventListener("pagehide",cancelAir);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAir();render();}});
 </script>
 </body></html>
