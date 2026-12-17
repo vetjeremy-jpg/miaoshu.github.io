@@ -1,18 +1,88 @@
 import {GUIDE_KEY,HOLD_MS,step} from './rail-guide.mjs';
 import {drawStation,drawTrain} from './rail-art.mjs?v=modern2';
-import {levels,LEAD,create,press,release,tick} from './rail-model.mjs';
+import {levels,create,press,release,tick} from './rail-model.mjs';
 const $=id=>document.getElementById(id), pads=[...document.querySelectorAll('[data-pad]')], c=$('scene'), x=c.getContext('2d'), reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let lastPaint=-Infinity;
 const station=document.createElement("canvas");let artW=0,artH=0;
 const view=c.parentElement, el=()=>performance.now(), visible=1450, gate=.23, slope=.74;
 let storage={best:0,fast:false};try{storage={...storage,...JSON.parse(localStorage.getItem('moonlit-rail-console-v2')||'{}')}}catch{}
-let g=null, t0=0, frameId=0, paused=null, sounds=false, ctx, photo=0, active=new Map(), nodes=new Map(), pulses=[null,null], nextBeat=LEAD;
+let g=null, t0=0, frameId=0, paused=null, sounds=false, ctx, photo=0, active=new Map(), nodes=new Map(), pulses=[null,null], nextSignal=0;
 const now=()=>paused??Math.max(0,el()-t0);
 const noteX=(t,n)=>gate+(n-t)*slope/visible;
+// Short signal bells and a separate, much quieter wheel/rail bed.
+const railCues={
+ signal:[[523,.116,.13],[784,.021,.1]],
+ hit:[[659,.154,.17],[988,.026,.14]],
+ hold:[[392,.125,.23],[587,.032,.21]],
+ miss:[[293,.108,.15],[196,.034,.13]]
+};
 function sound(kind,lane=0){
- if(!sounds||ctx?.state!=='running')return;
- const start=ctx.currentTime,o=ctx.createOscillator(),v=ctx.createGain();o.type=kind==='miss'?'triangle':'sine';o.frequency.value=kind==='miss'?92:kind==='beat'?110:kind==='hold'?242:[395,575][lane];o.frequency.exponentialRampToValueAtTime(o.frequency.value*.87,start+.14);
- v.gain.setValueAtTime(0,start);v.gain.linearRampToValueAtTime(kind==='beat'?.068:kind==='miss'?.098:.12,start+.011);v.gain.exponentialRampToValueAtTime(.0005,start+.18);o.connect(v).connect(ctx.destination);o.start(start);o.stop(start+.19);
+ const tones=railCues[kind];
+ if(!tones||!sounds||ctx?.state!=='running'||document.hidden)return;
+ const t=ctx.currentTime;
+ for(const [hz,peak,tail] of tones){
+  const o=ctx.createOscillator(),v=ctx.createGain();
+  o.type='sine';o.frequency.value=hz*(lane&&kind!=='miss'?1.122:1);
+  const delay=kind==='hit'&&hz>900?.032:0,at=t+delay;
+  v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(peak,at+.009);
+  v.gain.exponentialRampToValueAtTime(.0004,at+tail);
+  o.connect(v);v.connect(ctx.destination);o.start(at);o.stop(at+tail+.02);
+  o.onended=()=>{o.disconnect();v.disconnect();};
+ }
+}
+// A seamless four-second synthesized loop: wheel flange texture plus soft rail joints.
+let rolling=null,rollSample=null;
+function makeRollSample(){
+ const rate=ctx.sampleRate,buffer=ctx.createBuffer(1,rate*4,rate),data=buffer.getChannelData(0);
+ let seed=428161;const noise=new Float32Array(data.length);
+ for(let i=0;i<noise.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;noise[i]=seed/2147483648-1;}
+ for(let i=0;i<data.length;i++){
+  const t=i/rate,n=noise[i],smooth=(n+noise[(i+data.length-1)%data.length]+noise[(i+data.length-2)%data.length])/3;
+  const p=(t*3)%1, joints=Math.exp(-34*p)+.57*Math.exp(-37*((p+.63)%1));
+  const body=Math.sin(2*Math.PI*82*t)*.17+Math.sin(2*Math.PI*164*t)*.12+Math.sin(2*Math.PI*246*t)*.048;
+  data[i]=body*(.80+.15*Math.cos(2*Math.PI*3*t))+.095*smooth+joints*(smooth*.29+Math.sin(2*Math.PI*335*t)*.075);
+ }
+ return buffer;
+}
+function stopRoll(immediate=false){
+ if(!rolling)return;
+ const {src,vol}=rolling;rolling=null;
+ try{
+  if(immediate||ctx.state!=='running'||document.hidden){src.stop();return;}
+  const t=ctx.currentTime;vol.gain.cancelScheduledValues(t);
+  vol.gain.setTargetAtTime(.0001,t,.023);src.stop(t+.115);
+ }catch{}
+}
+function syncRoll(t){
+ if(!g||g.done||paused!==null||document.hidden||!sounds||ctx?.state!=='running'){stopRoll();return;}
+ const w=view.clientWidth;
+ // Use the same culling geometry as paintRail: no motor sound when no train is on screen.
+ let level=0;
+ if(w>0)for(const n of g.notes){
+  const percent=noteX(t,n.at),start=percent*w;
+  const width=n.hold?(noteX(t,n.end)-percent)*w+20:Math.max(48,w*.12);
+  if(start>w+30||start+width< -30)continue;
+  // Rise as each train nears the gold line, then recede as it rolls out.
+  const distance=(percent-gate)/(percent>gate?.39:.21);
+  level=Math.max(level,.085*Math.exp(-distance*distance));
+ }
+ if(level<.002){stopRoll();return;}
+ if(rolling){
+  if(Math.abs(rolling.level-level)>=.0015){
+   const t=ctx.currentTime;
+   rolling.vol.gain.cancelScheduledValues(t);
+   rolling.vol.gain.setTargetAtTime(level,t,.057);
+   rolling.level=level;
+  }
+  return;
+ }
+ const src=ctx.createBufferSource(),high=ctx.createBiquadFilter(),low=ctx.createBiquadFilter(),vol=ctx.createGain(),at=ctx.currentTime;
+ src.buffer=rollSample??=makeRollSample();src.loop=true;src.playbackRate.value=[.86,1,1.22][g.level];
+ high.type='highpass';high.frequency.value=93;low.type='lowpass';low.frequency.value=1150;
+ vol.gain.setValueAtTime(.0001,at);vol.gain.setTargetAtTime(level,at,.055);
+ src.connect(high);high.connect(low);low.connect(vol);vol.connect(ctx.destination);
+ src.onended=()=>{if(rolling?.src===src)rolling=null;for(const n of [src,high,low,vol])n.disconnect();};
+ rolling={src,vol,level};src.start(at);
 }
 function status(s){$('message').textContent=s}
 function updates(){
@@ -87,19 +157,26 @@ $('guide-replay').onclick=()=>{void enableRailSound();openGuide();guidePanel.scr
 function drive(){
  if(!g||g.done||paused!==null)return;
  const t=now();
- if(t>=nextBeat){nextBeat+=levels[g.level].time;if(t-nextBeat>levels[g.level].time)nextBeat=t+levels[g.level].time;sound('beat');}
+ // Chart times include half-beats and other fractions. The cue follows the
+ // actual light crossing the gold line, not a separate fixed-speed click.
+ while(nextSignal<g.notes.length&&g.notes[nextSignal].at<=t){
+  const n=g.notes[nextSignal++];
+  if(n.status==='wait'&&t-n.at<115)sound('signal',n.lane);
+ }
+ syncRoll(t);
  tick(g,t).forEach(event);updates();
  if(t-lastPaint>=30){lastPaint=t;render(t)}
  if(g.done){finish();return;}
  frameId=requestAnimationFrame(drive);
 }
 function start(level){
+ stopRoll();closeGuide();cancelAnimationFrame(frameId);g=create(level,$('assist').getAttribute('aria-pressed')==='true');t0=el();nextSignal=0;paused=null;$('veil').hidden=true;
  void enableRailSound(true);
- closeGuide();cancelAnimationFrame(frameId);g=create(level,$('assist').getAttribute('aria-pressed')==='true');t0=el();nextBeat=LEAD;paused=null;$('veil').hidden=true;
  lastPaint=-Infinity;nodes.clear();$('signals').replaceChildren();pulses=[null,null];setMode(true);$('result').hidden=true;$('state').textContent=levels[level].name;
  status('燈進金線時再按：短號點一下，長號按住。');updates();render(0);frameId=requestAnimationFrame(drive);
 }
 function finish(){
+ stopRoll();
  if(g.level>0&&g.score>storage.best)storage.best=g.score;
  const pct=g.hits/g.notes.length;
  if(g.level===1&&pct>=.65)storage.fast=true;
@@ -112,7 +189,7 @@ function finish(){
  $('outcome').focus({preventScroll:true});
 }
 function pauseGame(){
- if(!g||g.done||paused!==null)return;paused=now();cancelAnimationFrame(frameId);
+ if(!g||g.done||paused!==null)return;paused=now();cancelAnimationFrame(frameId);stopRoll();
  for (const [lane] of active){ pads[lane].classList.remove('down');const n=g.states[lane];if(n){n.status='wait';n.at=paused;n.end=Math.max(n.end,paused+230);g.states[lane]=null;} }
  active.clear();render(paused);$('veil').hidden=false;$('resume').focus({preventScroll:true});
 }
@@ -137,11 +214,11 @@ async function enableRailSound(chime=false){
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
   ctx??=new Audio();if(ctx.state!=='running')await ctx.resume();
-  if(request!==soundRequest||document.hidden)return;sounds=ctx.state==='running';if(sounds&&chime)sound('hit');
+  if(request!==soundRequest||document.hidden)return;sounds=ctx.state==='running';if(sounds&&chime)sound('hit');if(sounds&&g&&!g.done&&paused===null)syncRoll(now());
  }catch{if(request===soundRequest)sounds=false;}
 }
 document.addEventListener('click',()=>{if(g&&!g.done&&paused===null&&ctx?.state!=='running')void enableRailSound();},{capture:true});
-window.addEventListener('pagehide',()=>{soundRequest++;sounds=false;void ctx?.suspend().catch(()=>{});});
+window.addEventListener('pagehide',()=>{soundRequest++;sounds=false;stopRoll(true);void ctx?.suspend().catch(()=>{});});
 
 function render(time){
  const w=view.clientWidth,h=view.clientHeight, d=Math.min(1.5,devicePixelRatio||1);
