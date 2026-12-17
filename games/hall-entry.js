@@ -9,6 +9,21 @@ import {cue} from './action-audio.mjs?v=moonrise29';
   const cases=document.getElementById('cases');
   const cover=entrance.closest('.clearing-cover');
   const key='moonlit-hall-unsealed-v4';
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const motionButtons=[...document.querySelectorAll('.hall-motion-choice')];
+  let fullMotion=false;
+  const updateMotion=()=>{
+    document.documentElement.classList.toggle('hall-full-motion',motion.matches&&fullMotion);
+    for(const button of motionButtons){
+      button.hidden=!motion.matches;
+      button.textContent=fullMotion?'改回減少動態':'播放完整動態';
+    }
+  };
+  for(const button of motionButtons)button.addEventListener('click',()=>{
+    fullMotion=!fullMotion;updateMotion();
+  });
+  motion.addEventListener?.('change',()=>{fullMotion=false;updateMotion();});
+  updateMotion();
   let opened=false,opening=false,scroll=0;
   const unlock=()=>{
     opened=true;opening=false;
@@ -62,7 +77,7 @@ import {cue} from './action-audio.mjs?v=moonrise29';
   entrance.addEventListener('click',()=>{
     if(opening)return;
     clearTimeout(scroll);
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced=motion.matches&&!fullMotion;
     const behavior=reduced?'instant':'smooth';
     if(opened){showList(behavior);return;}
     opening=true;

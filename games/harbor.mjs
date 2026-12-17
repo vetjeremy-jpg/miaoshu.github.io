@@ -260,10 +260,8 @@ function decorate(scene,room){
  if(room===1){block(fx,"harbor-lamp boat");block(fx,"harbor-lamp pier");}
  if(room===3){for(const part of ["upper","lower"]){const reel=block(fx,"harbor-reel "+part);block(reel,"harbor-reel-face");}}
 }
-const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
 const pauseManaged=()=>{document.documentElement.classList.toggle("harbor-inactive",document.hidden);syncAmbience();};
 document.addEventListener("visibilitychange",pauseManaged);
-reduce.addEventListener?.("change",pauseManaged);
 window.addEventListener("pagehide",()=>{stopAmbience();document.documentElement.classList.add("harbor-inactive");});
 window.addEventListener("pageshow",pauseManaged);
 let audio=null,ambience=null,enabled=false,rainBuffer=null;const machineBuffers=new Map();
@@ -287,7 +285,7 @@ function stopAmbience(){
 }
 function syncAmbience(){
  const room=opening?(c?.id==="letter"?0:3):s?.view==="room"?s.room:-1;
- if(!enabled||!audio||audio.state!=="running"||document.hidden||reduce.matches||!c||(room<0||room>3)){stopAmbience();return;}
+ if(!enabled||!audio||audio.state!=="running"||document.hidden||!c||(room<0||room>3)){stopAmbience();return;}
  if(ambience?.room===room)return;stopAmbience();
  if(room!==3&&!rainBuffer){
   const size=audio.sampleRate*2;rainBuffer=audio.createBuffer(1,size,audio.sampleRate);const f=rainBuffer.getChannelData(0);

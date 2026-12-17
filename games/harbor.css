@@ -36,7 +36,9 @@
  to{transform:scaleY(var(--sx)) rotate(1turn) scaleY(var(--sy))}
 }
 .harbor-inactive .scene-ambience *{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){.scene-ambience{display:none}}
+@media(prefers-reduced-motion:reduce){
+ :where(html:not(.hall-full-motion)) .scene-ambience{display:none}
+}
 
 /* Keep both exits easy to distinguish throughout investigation. */
 #game .bar{position:sticky;top:0;z-index:4;background:#11191f;box-shadow:0 8px 15px #080d14b3;padding:.4rem 0}
@@ -67,5 +69,10 @@
 }
 .harbor-inactive #game .scene-ambience::before{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){
- #game .scene[data-room="1"] .scene-ambience::before{animation:none}
+ :where(html:not(.hall-full-motion)) #game .scene[data-room="1"] .scene-ambience::before{animation:none}
 }
+
+/* Keep the original photographs; make the existing overlays easier to see. */
+.scene[data-room="0"] .harbor-rain-sheet,.scene[data-room="1"] .harbor-rain-sheet{opacity:.36}
+.scene[data-room="0"] .harbor-rain-sheet.fine,.scene[data-room="1"] .harbor-rain-sheet.fine{opacity:.22}
+.harbor-reel-face{filter:brightness(1.11) contrast(1.09)}

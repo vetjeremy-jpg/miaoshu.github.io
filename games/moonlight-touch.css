@@ -51,9 +51,9 @@
     animation:none;opacity:0;transform:translateY(104%);
   }
 @media (max-width:670px) and (prefers-reduced-motion:reduce){
-    #ring-entrance-label,
-    #hall-entry span,
-    .clearing-cover .cover-guide .cover-guide-lines{
+    :where(html:not(.hall-full-motion)) #ring-entrance-label,
+    :where(html:not(.hall-full-motion)) #hall-entry span,
+    :where(html:not(.hall-full-motion)) .clearing-cover .cover-guide .cover-guide-lines{
       animation:moon-touch-gentle 3.4s ease-in-out infinite;
     }
 }
