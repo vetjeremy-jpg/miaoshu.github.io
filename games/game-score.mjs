@@ -1,0 +1,86 @@
+// Two original felt-key scores. Deliberately independent of gameplay and action cues.
+const scores={
+ restoration:{beat:.78, bars:[
+  [50,57,62,65,69],[46,53,60,62,65],[41,53,57,60,64],[48,55,60,62,64],
+  [50,57,60,65,67],[46,53,57,60,65],[43,50,58,62,65],[45,52,55,61,64]
+ ]},
+ camera:{beat:.87, bars:[
+  [48,55,59,64,67],[45,52,59,60,64],[41,53,57,62,64],[43,50,55,59,62],
+  [48,55,60,64,69],[40,52,55,59,64],[41,53,57,60,62],[43,50,57,62,67]
+ ]}
+};
+const masterLevel=.52;
+function installScore(score, surface){
+ const Factory=window.AudioContext||window.webkitAudioContext;
+ if(!Factory||!surface)return;
+ let ctx, out, timer, generation=0, starting=false, beat=0, next=0;
+ const voices=new Set();
+ function note(midi, at, level, length){
+  if(voices.size>=24)return;
+  const hz=440*Math.pow(2,(midi-69)/12);
+  const env=ctx.createGain(), parts=[];
+  const voice={env,parts};voices.add(voice);
+  env.gain.setValueAtTime(.0001,at);
+  env.gain.linearRampToValueAtTime(level,at+.034);
+  env.gain.exponentialRampToValueAtTime(Math.max(.0002,level*.37),at+.34);
+  env.gain.exponentialRampToValueAtTime(.0001,at+length);
+  env.connect(out);
+  // The near-octave partial dies away first, like a soft felt-piano strike.
+  for(const [ratio,weight] of [[1,1],[2.003,.16]]){
+   const osc=ctx.createOscillator(), mix=ctx.createGain();
+   osc.type='sine';osc.frequency.value=hz*ratio;
+   mix.gain.setValueAtTime(weight,at);
+   if(ratio!==1)mix.gain.exponentialRampToValueAtTime(.007,at+.30);
+   osc.connect(mix);mix.connect(env);parts.push({osc,mix});
+  }
+  let live=parts.length;
+  for(const {osc,mix} of parts){
+   osc.onended=()=>{osc.disconnect();mix.disconnect();if(--live===0){env.disconnect();voices.delete(voice);}};
+   osc.start(at);osc.stop(at+length+.025);
+  }
+ }
+ function tick(){
+  if(document.hidden||ctx.state!=='running'){pause();return;}
+  const now=ctx.currentTime;
+  // Never replay a backlog after a browser timer stall.
+  if(next<now-.08)next=now+.05;
+  while(next<now+.24){
+   const p=beat%8;
+   const [bass,fifth,middle,colour,top]=score.bars[Math.floor(beat/8)%score.bars.length];
+   if(p===0)note(bass,next,.055,2.45);
+   if(p===1||p===5)note(p===1?middle:fifth,next,.033,1.73);
+   if(p===2||p===6)note(p===2?colour:top,next,.043,1.85);
+   if(p===4)note(fifth,next,.036,2.02);
+   beat++;next+=score.beat/2;
+  }
+ }
+ function pause(){
+  generation++;starting=false;
+  if(timer!==undefined){clearInterval(timer);timer=undefined;}
+  for(const voice of voices){
+   voice.env.disconnect();
+   for(const {osc} of voice.parts){try{osc.stop();}catch{}}
+  }
+  voices.clear();
+ }
+ async function begin(event){
+  if(!event.isTrusted||document.hidden||timer!==undefined||
+     (event.type==='keydown'&&(event.repeat||!['Enter',' '].includes(event.key)))||
+     (event.target instanceof Element&&event.target.closest('a, [disabled]')))return;
+  // Some WebKit versions only unlock on click/touchend, not pointerup.
+  if(starting){if(event.type==='click'||event.type==='touchend')void ctx?.resume().catch(()=>{});return;}
+  const request=++generation;starting=true;
+  try{
+   if(!ctx){ctx=new Factory();out=ctx.createGain();out.gain.value=masterLevel;out.connect(ctx.destination);}
+   if(ctx.state!=='running')await ctx.resume();
+   if(generation!==request||document.hidden||ctx.state!=='running')return;
+   next=ctx.currentTime+.045;timer=setInterval(tick,100);tick();
+  }catch{if(generation===request)pause();}
+  finally{if(generation===request)starting=false;}
+ }
+ for(const type of ['click','touchend','pointerup','keydown'])surface.addEventListener(type,begin,{capture:true,passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+ window.addEventListener('pagehide',pause);
+}
+const score=scores[new URL(import.meta.url).searchParams.get('scene')];
+if(score)installScore(score,document.querySelector('main'));
