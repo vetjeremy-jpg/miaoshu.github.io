@@ -16,7 +16,7 @@
 <link rel="icon" href="../assets/icons/favicon.webp" type="image/webp">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<link rel="stylesheet" href="./harbor.css?v=room-depth1">
+<link rel="stylesheet" href="./harbor.css?v=motion-choice1">
 <link rel="stylesheet" href="./archive.css?v=guide7">
 
 <link rel="stylesheet" href="./pavilion.css?v=question1">
@@ -72,7 +72,7 @@
 #play-menu-title:focus{outline:none}
 #hall-entry-note{color:#e6cc98;font-size:.86rem}
 #hall-entry-note[hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.hall-gate .play-deck > .play-card > *,.hall-gate .play-deck > .play-card::after{transition:none}}
+@media(prefers-reduced-motion:reduce){:where(html:not(.hall-full-motion)) .hall-gate .play-deck > .play-card > *,:where(html:not(.hall-full-motion)) .hall-gate .play-deck > .play-card::after{transition:none}}
 #cases[hidden]{display:none!important}
 #ring-entrance-label{
  position:absolute;z-index:1;
@@ -116,9 +116,9 @@
 @keyframes entrance-center{0%,100%{opacity:.77;transform:scale(.86)}50%{opacity:1;transform:scale(1.14);box-shadow:0 0 13px 5px #f1bd69be}}
 @keyframes entrance-line{0%,100%{opacity:.68;stroke:#eacb8a;filter:none}50%{opacity:1;stroke:#fff2bf;filter:drop-shadow(0 0 4px #ffdc7c) drop-shadow(0 0 8px #eec26e94)}}
 @media(prefers-reduced-motion:reduce){
- #ring-entrance-label,#hall-entry span,.clearing-cover .cover-guide .cover-trace{animation:none;opacity:1}
- #ring-entrance-label{border-color:#e9cc8e;box-shadow:0 0 7px #e6bd7855}
- .clearing-cover.rings-lit .cover-activation-ring{animation:none;opacity:.85}
+ :where(html:not(.hall-full-motion)) #ring-entrance-label,:where(html:not(.hall-full-motion)) #hall-entry span,:where(html:not(.hall-full-motion)) .clearing-cover .cover-guide .cover-trace{animation:none;opacity:1}
+ :where(html:not(.hall-full-motion)) #ring-entrance-label{border-color:#e9cc8e;box-shadow:0 0 7px #e6bd7855}
+ :where(html:not(.hall-full-motion)) .clearing-cover.rings-lit .cover-activation-ring{animation:none;opacity:.85}
 }
 .clearing-cover .hall-scene .scene-moon-fill{
  mask-image:radial-gradient(ellipse 3.65% 4.6% at 52.2% 18%,#000 38%,transparent 100%);
@@ -129,12 +129,17 @@
  .clearing-cover .hall-scene .scene-moon-fill{mask-image:radial-gradient(ellipse 4.45% 4.8% at 50% 18.35%,#000 38%,transparent 100%)}
  .scene-moon-fill img{transform:translate(-.40%,-.42%)}
 }
-</style><link rel="stylesheet" href="./moonlight-touch.css?v=moon-glass3"></head>
+.hall-motion-choice[hidden]{display:none!important}
+.hall-cover > .hall-motion-choice{position:absolute;z-index:6;right:max(12px,env(safe-area-inset-right));top:12px;min-height:44px;background:#151b24ed;color:#ffebbf;font-size:.875rem}
+#game .hall-motion-choice{font-size:.875rem}
+@media(max-width:480px){#game .bar{flex-wrap:wrap} #game .hall-motion-choice{margin-left:auto}}
+</style><link rel="stylesheet" href="./moonlight-touch.css?v=motion-choice1"></head>
 <body>
 <header class="mast hall-mast"><a class="imprint hall-home-link" id="hall-home-top" href="../"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="13" stroke="currentColor" opacity=".5"/><path d="M16.6 6.6a7.8 7.8 0 1 0 5.1 11.7A7.3 7.3 0 0 1 16.6 6.6Z" fill="currentColor"/></svg><span>回喵叔首頁</span></a><a class="mast-label" id="games-link" href="#more-games">月光遊戲館</a></header>
 <main>
 <section id="home">
 <section class="hall-cover clearing-cover" aria-labelledby="pavilion-title">
+  <button type="button" class="hall-motion-choice" hidden>播放完整動態</button>
   <div class="hall-copy">
     <div class="hall-brand"><p class="hall-kicker">喵叔 <span aria-hidden="true">‧</span> MOONLIT STORIES</p></div>
     <h1 id="pavilion-title">月光遊戲館</h1>
@@ -180,6 +185,7 @@
   <span class="spacer"></span>
 
   <button id="reset" class="bare">重開案件</button>
+  <button type="button" class="hall-motion-choice" hidden>播放完整動態</button>
  </nav>
  <div class="case-heading"><p class="kicker" id="case-tag"></p><h2 id="case-title" tabindex="-1"></h2><div id="progress" class="progress"></div></div>
  <details class="premise"><summary>案件開場</summary><p id="premise"></p></details>
@@ -192,8 +198,8 @@
 </main>
 <dialog id="dialog"><form method="dialog" class="dialog"><p class="kicker" id="dialog-tag"></p><h3 id="dialog-title"></h3><div id="dialog-body"></div><button id="dialog-close" class="bare" value="close">關閉</button></form></dialog>
 <footer class="wrap"><span>喵叔 · Moonlit Stories</span><span>架空港城與人物 · 單人遊戲</span></footer>
-<script type="module" src="./hall-entry.js?v=moon-glass3"></script>
+<script type="module" src="./hall-entry.js?v=motion-choice1"></script>
 <script type="module" src="./cover-guide.mjs?v=entry-next-to-question1"></script>
-<script type="module" src="./harbor.mjs?v=soundauto1"></script>
+<script type="module" src="./harbor.mjs?v=motion-choice1"></script>
 </body>
 </html>
