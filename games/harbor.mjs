@@ -274,10 +274,17 @@ async function startAmbience(){
  const Audio=window.AudioContext||window.webkitAudioContext;
  if(!Audio||!c)return;
  const request=++audioRequest;enabled=true;
- try{audio??=new Audio();if(audio.state!=="running")await audio.resume();if(request===audioRequest&&c)syncAmbience();}
+ try{
+  if(!audio){
+   audio=new Audio();
+   audio.addEventListener?.("statechange",syncAmbience);
+  }
+  if(audio.state!=="running")await audio.resume();
+  if(request===audioRequest&&c)syncAmbience();
+ }
  catch{if(request===audioRequest)enabled=false;}
 }
-document.addEventListener("click",()=>{if(c&&!document.hidden&&audio?.state!=="running")void startAmbience();},{capture:true});
+document.addEventListener("click",()=>{if(c&&!document.hidden&&(!enabled||audio?.state!=="running"))void startAmbience();},{capture:true});
 function stopAmbience(){
  if(!ambience)return;
  const layers=ambience.layers;ambience=null;
@@ -298,17 +305,23 @@ function syncAmbience(){
   for(let i=0;i<size;i++){
    const t=i/rate,w=Math.random()*2-1;smooth=.82*smooth+.18*w;
    if(room===2){
-    const motor=Math.sin(2*Math.PI*55*t)*.45+Math.sin(2*Math.PI*110*t)*.17+Math.sin(2*Math.PI*165*t)*.08;
-    f[i]=motor*(.72+.21*Math.cos(Math.PI*2*t))+smooth*.07;
+    const motor=Math.sin(2*Math.PI*55*t)*.25+Math.sin(2*Math.PI*110*t)*.19+Math.sin(2*Math.PI*220*t)*.14+Math.sin(2*Math.PI*330*t)*.075+Math.sin(2*Math.PI*660*t)*.032;
+    const relay=Math.pow(Math.max(0,Math.sin(Math.PI*t*6)),12);
+    f[i]=motor*(.78+.18*Math.cos(Math.PI*2*t))+smooth*(.07+.18*relay);
    }else{
     const gate=Math.pow(Math.max(0,Math.sin(Math.PI*2*18*t)),9);
-    const motor=Math.sin(2*Math.PI*83*t)*.13+Math.sin(2*Math.PI*166*t)*.07;
-    f[i]=motor+gate*(smooth*.62+Math.sin(2*Math.PI*530*t)*.16);
+    const motor=Math.sin(2*Math.PI*83*t)*.12+Math.sin(2*Math.PI*166*t)*.07+Math.sin(2*Math.PI*332*t)*.055;
+    f[i]=motor+gate*(smooth*.62+w*.12+Math.sin(2*Math.PI*530*t)*.21);
    }
   }
   machineBuffers.set(room,m);
  }
- const mixes=room===0?[[rainBuffer,310,985,.06]]:room===1?[[rainBuffer,225,1980,.10]]:room===2?[[machineBuffers.get(2),37,240,.041],[rainBuffer,180,895,.047]]:[[machineBuffers.get(3),62,1550,.059]];
+ const mixes=[
+  [[rainBuffer,185,1820,.117]],
+  [[rainBuffer,225,1980,.10]],
+  [[machineBuffers.get(2),42,1320,.14],[rainBuffer,175,1450,.068]],
+  [[machineBuffers.get(3),57,2120,.137]]
+ ][room];
  const layers=mixes.map(([buffer,hp,lp,gain])=>{
   const src=audio.createBufferSource(),high=audio.createBiquadFilter(),lo=audio.createBiquadFilter(),vol=audio.createGain();
   high.type="highpass";high.frequency.value=hp;lo.type="lowpass";lo.frequency.value=lp;vol.gain.value=gain;
