@@ -74,7 +74,11 @@
 }
 .scene[data-room="1"] .harbor-rain{opacity:.88}
 .scene[data-room="1"] .harbor-drop{
- height:calc(var(--h) * 2.2);
- background:linear-gradient(180deg,transparent 0%,#b8ced933 28%,#d3e5ef9e 70%,#e5f0f8 93%,#c5dae9a0 100%);
+ background:linear-gradient(180deg,transparent 0%,#aec2d04a 18%,#cbdce8b0 60%,#e5f0f8 93%,transparent 100%);
+}
+@supports (height:1cqh){
+ .scene[data-room="1"] .harbor-rain{container-type:size}
+ .scene[data-room="1"] .harbor-drop{top:-18%;animation-name:pierStraightRain}
+ @keyframes pierStraightRain{from{transform:translateY(0)}to{transform:translateY(122cqh)}}
 }
 @keyframes harborDrop{from{top:-3%}to{top:103%}}

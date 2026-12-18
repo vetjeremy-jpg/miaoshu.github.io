@@ -258,10 +258,11 @@ function decorate(scene,room){
  const fx=block(scene,"scene-ambience");fx.setAttribute("aria-hidden","true");
  if(room!==3){
   const rain=block(fx,"harbor-rain"),left=[36,0,62][room],right=[69,100,95][room];
-  for(let i=0;i<[24,39,30][room];i++){
+  for(let i=0;i<[24,132,30][room];i++){
    const drop=block(rain,"harbor-drop");
    const rnd=n=>((Math.imul(i+17,n)^Math.imul(i+61,15485863))>>>0)%1009/1009;
-   for(const [key,value] of Object.entries({x:(left+(right-left)*rnd(7152251))+"%",w:(1+rnd(685181)*.65)+"px",h:(7+rnd(1987271)*10)+"px",speed:(1.45+rnd(3305813)*1.15)+"s",delay:-rnd(7830113)*7.3+"s",alpha:.35+rnd(1611011)*.34}))drop.style.setProperty("--"+key,value);
+   const weather=room===1?{x:(i+rnd(7152251)) / 132 * 100+"%",w:(.55+rnd(685181)*.65)+"px",h:(20+rnd(1987271)*34)+"px",speed:(1.32+rnd(3305813)*1.12)+"s",delay:-rnd(7830113)*8.7+"s",alpha:.21+rnd(1611011)*.43}:{x:(left+(right-left)*rnd(7152251))+"%",w:(1+rnd(685181)*.65)+"px",h:(7+rnd(1987271)*10)+"px",speed:(1.45+rnd(3305813)*1.15)+"s",delay:-rnd(7830113)*7.3+"s",alpha:.35+rnd(1611011)*.34};
+   for(const [key,value] of Object.entries(weather))drop.style.setProperty("--"+key,value);
   }
  }
  if(room===1){block(fx,"harbor-lamp boat");block(fx,"harbor-lamp pier");}

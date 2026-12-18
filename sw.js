@@ -78,9 +78,11 @@ self.addEventListener('fetch',event=>{
  // Keep the original request alive so a timeout never cancels the cache refresh.
  if(req.mode==='navigate'){
   url.hash='';
+  const cameraPage=url.pathname===SCOPE+'games/camera/'||url.pathname===SCOPE+'games/camera/index.html';
   const navigate=()=>{
    let timer;
-   const network=fetch(req)
+   const network=cameraPage?fetch(req,{cache:'no-cache'}):fetch(req);
+   const fresh=network
     .then(res=>{
      if(res&&res.ok){
       const copy=res.clone(),key=pageKey(req);
@@ -94,7 +96,8 @@ self.addEventListener('fetch',event=>{
      if(url.pathname===SCOPE||url.pathname===SCOPE+'index.html')return await caches.match(SCOPE).catch(()=>undefined)||Response.error();
      return Response.error();
     });
-   keepAlive(event,network.then(()=>{}));
+   keepAlive(event,fresh.then(()=>{}));
+   if(cameraPage)return fresh;
    const cachedAfterDeadline=new Promise(resolve=>{
     timer=setTimeout(()=>{
      caches.match(pageKey(req)).then(async hit=>{
@@ -103,12 +106,12 @@ self.addEventListener('fetch',event=>{
      }).catch(()=>{});
     },NAVIGATION_TIMEOUT);
    });
-   return Promise.race([network,cachedAfterDeadline]).finally(()=>clearTimeout(timer));
+   return Promise.race([fresh,cachedAfterDeadline]).finally(()=>clearTimeout(timer));
   };
   // Prefetch already revalidated this exact URL. Do not download it again just
   // because the user tapped the link. Explicit reloads still check the network.
   const warm=recentlyWarmed.get(url.href);
-  const useWarm=warm&&Date.now()-warm<30000&&req.cache!=='reload'&&req.cache!=='no-cache'&&req.cache!=='no-store';
+  const useWarm=!cameraPage&&warm&&Date.now()-warm<30000&&req.cache!=='reload'&&req.cache!=='no-cache'&&req.cache!=='no-store';
   event.respondWith(useWarm?caches.match(pageKey(req)).catch(()=>undefined).then(hit=>hit||navigate()):navigate());
   return;
  }
