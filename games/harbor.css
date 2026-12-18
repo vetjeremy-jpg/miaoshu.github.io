@@ -28,7 +28,9 @@
 }
 .harbor-inactive .scene-ambience *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){
- :where(html:not(.hall-full-motion)) .scene-ambience{display:none}
+ :where(html:not(.hall-full-motion)) .scene-ambience :is(.harbor-lamp,.harbor-reel){display:none}
+ :where(html:not(.hall-full-motion)) .harbor-drop{animation-duration:calc(var(--speed) * 1.6)}
+ :where(html:not(.hall-full-motion)) .harbor-drop:nth-child(3n){visibility:hidden}
 }
 
 /* Keep both exits easy to distinguish throughout investigation. */
@@ -66,8 +68,8 @@
 .harbor-reel-face{filter:brightness(1.11) contrast(1.09)}
 #cases{scroll-margin-top:1rem}
 .harbor-drop{
- position:absolute;top:0;left:var(--x);height:var(--h);width:1px;
- background:linear-gradient(180deg,transparent 4%,#c9dce670 50%,#dee9f2 92%,#c2d6e4 100%);
+ position:absolute;top:0;left:var(--x);height:var(--h);width:var(--w);
+ background:linear-gradient(180deg,transparent 2%,#d5e6ef90 52%,#e3eef7 89%,#c2d6e4d0 100%);
  opacity:var(--alpha);animation:harborDrop var(--speed) var(--delay) linear infinite;
 }
 .scene[data-room="1"] .harbor-rain{opacity:.88}
