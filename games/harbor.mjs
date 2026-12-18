@@ -255,7 +255,7 @@ function ending(head){
  const i=cases.indexOf(c);button(i===0?"調查第二宗案件":"回案件清單",()=>i===0?start(1):back(),head,"primary");
 }
 function paintPierRain(rain){
- const canvas=block(rain,"pier-rain-canvas");
+ const canvas=document.createElement("canvas");canvas.className="pier-rain-canvas";rain.append(canvas);
  let pen;try{pen=canvas.getContext("2d");}catch{}
  if(!pen){canvas.remove();return false;}
  const density=216, drops=Array.from({length:density},(_,i)=>({band:i%3}));
