@@ -73,4 +73,8 @@
  opacity:var(--alpha);animation:harborDrop var(--speed) var(--delay) linear infinite;
 }
 .scene[data-room="1"] .harbor-rain{opacity:.88}
+.scene[data-room="1"] .harbor-drop{
+ height:calc(var(--h) * 2.2);
+ background:linear-gradient(180deg,transparent 0%,#b8ced933 28%,#d3e5ef9e 70%,#e5f0f8 93%,#c5dae9a0 100%);
+}
 @keyframes harborDrop{from{top:-3%}to{top:103%}}

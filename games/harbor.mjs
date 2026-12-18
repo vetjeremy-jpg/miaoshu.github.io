@@ -63,7 +63,7 @@ function start(i){
  s=db[c.id]||newState();const diary=normalizeStory(s);opening=diary.choice===null&&!s.finds.length&&s.ending===null;hints=0;spotReturn=null;
  $("home").hidden=true;$("game").hidden=false;$("case-tag").textContent=c.index+" · "+c.tag;
  $("case-title").textContent=c.title;$("premise").textContent=c.intro;
- $("case-title").focus({preventScroll:true});window.scrollTo(0,0);loud("");render();void startAmbience();
+ loud("");render();$("case-title").focus({preventScroll:true});window.scrollTo({top:0,left:0,behavior:"instant"});void startAmbience();
 }
 function back(toGames=false){
  enabled=false;audioRequest++;stopAmbience();
@@ -74,13 +74,6 @@ function back(toGames=false){
  }else{$("case-link").focus({preventScroll:true});$("cases").scrollIntoView({block:"start"});}
 }
 $("back").onclick=()=>back(false);
-$("harbor-picker")?.addEventListener("click",e=>{
- if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
- e.preventDefault();const pane=$("cases");pane.hidden=false;
- if(location.hash!=="#cases")history.pushState(null,"","#cases");
- $("case-picker-title").focus({preventScroll:true});
- pane.scrollIntoView({block:"start",behavior:"instant"});
-});
 $("case-link").onclick=e=>{e.preventDefault();start(0);};
 function exitToGames(e){if($("game").hidden)return;e.preventDefault();back(true);}
 $("games-link").onclick=exitToGames;
