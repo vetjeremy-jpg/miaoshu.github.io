@@ -4,9 +4,12 @@ const scores={
   [50,57,62,65,69],[46,53,60,62,65],[41,53,57,60,64],[48,55,60,62,64],
   [50,57,60,65,67],[46,53,57,60,65],[43,50,58,62,65],[45,52,55,61,64]
  ]},
- camera:{beat:.72, attack:.018, partial:3.001, shimmer:.20, melody:[76,74,76,79,77,76,74,71], bars:[
-  [48,55,59,64,67],[45,52,59,60,64],[41,53,57,62,64],[43,50,55,59,62],
-  [48,55,60,64,69],[40,52,55,59,64],[41,53,57,60,62],[43,50,57,62,67]
+ camera:{beat:.76, steps:6, attack:.013, partial:2.002, shimmer:.25, melody:[
+  [74,76,78],[81,78,76],[74,71,74],[76,73,69],
+  [71,74,78],[76,74,71],[73,76,81],[78,76,73]
+ ], bars:[
+  [50,57,61,66,69],[47,54,61,66,69],[43,50,54,59,62],[45,52,59,61,64],
+  [47,54,57,62,66],[43,50,54,57,62],[45,52,57,61,64],[45,52,55,61,64]
  ]}
 };
 const masterLevel=1.5;
@@ -48,9 +51,19 @@ function installScore(score, surface){
   // Never replay a backlog after a browser timer stall.
   if(next<now-.08)next=now+.05;
   while(next<now+.24){
-   const p=beat%8;
-   const phrase=Math.floor(beat/8)%score.bars.length;
+   const steps=score.steps??8,p=beat%steps;
+   const phrase=Math.floor(beat/steps)%score.bars.length;
    const [bass,fifth,middle,colour,top]=score.bars[phrase];
+   if(score.steps===6){
+    // A small three-beat night waltz: bass, two soft chord pulses and a picked melody.
+    const motif=score.melody[phrase];
+    if(p===0){note(bass,next,.052,2.15);note(motif[0],next+.035,.036,1.7);}
+    if(p===2){note(fifth,next,.023,1.45);note(colour,next+.018,.024,1.23);}
+    if(p===3)note(motif[1],next,.032,1.35);
+    if(p===4){note(middle,next,.024,1.24);note(top,next+.017,.019,1.02);}
+    if(p===5)note(motif[2],next,.026,1.48);
+    beat++;next+=score.beat/2;continue;
+   }
    if(p===0){
     note(bass,next,.055,2.45);
     note(colour-12,next,.022,score.beat*4+.25,true);
