@@ -1,15 +1,15 @@
 // Two original felt-key scores. Deliberately independent of gameplay and action cues.
 const scores={
- restoration:{beat:.78, bars:[
+ restoration:{beat:.9, attack:.034, partial:2.003, shimmer:.13, melody:[69,67,64,67,69,72,67,64], bars:[
   [50,57,62,65,69],[46,53,60,62,65],[41,53,57,60,64],[48,55,60,62,64],
   [50,57,60,65,67],[46,53,57,60,65],[43,50,58,62,65],[45,52,55,61,64]
  ]},
- camera:{beat:.87, bars:[
+ camera:{beat:.72, attack:.018, partial:3.001, shimmer:.20, melody:[76,74,76,79,77,76,74,71], bars:[
   [48,55,59,64,67],[45,52,59,60,64],[41,53,57,62,64],[43,50,55,59,62],
   [48,55,60,64,69],[40,52,55,59,64],[41,53,57,60,62],[43,50,57,62,67]
  ]}
 };
-const masterLevel=1.18;
+const masterLevel=1.5;
 function installScore(score, surface){
  const Factory=window.AudioContext||window.webkitAudioContext;
  if(!Factory||!surface)return;
@@ -18,18 +18,18 @@ function installScore(score, surface){
  const label=on=>{if(control){control.textContent=on?'暫停配樂':'播放配樂';control.setAttribute('aria-pressed',String(on));}};
  if(control)control.hidden=false;
  const voices=new Set();
- function note(midi, at, level, length){
+ function note(midi, at, level, length, sustained=false){
   if(voices.size>=24)return;
   const hz=440*Math.pow(2,(midi-69)/12);
   const env=ctx.createGain(), parts=[];
   const voice={env,parts};voices.add(voice);
   env.gain.setValueAtTime(.0001,at);
-  env.gain.linearRampToValueAtTime(level,at+.034);
-  env.gain.exponentialRampToValueAtTime(Math.max(.0002,level*.37),at+.34);
+  env.gain.linearRampToValueAtTime(level,at+(sustained ? .47 : score.attack));
+  env.gain.exponentialRampToValueAtTime(Math.max(.0002,level*(sustained ? .62 : .37)),at+(sustained?length-.55:.34));
   env.gain.exponentialRampToValueAtTime(.0001,at+length);
   env.connect(out);
   // The near-octave partial dies away first, like a soft felt-piano strike.
-  for(const [ratio,weight] of [[1,1],[2.003,.16]]){
+  for(const [ratio,weight] of [[1,1],[score.partial,sustained ? .04 : score.shimmer]]){
    const osc=ctx.createOscillator(), mix=ctx.createGain();
    osc.type='sine';osc.frequency.value=hz*ratio;
    mix.gain.setValueAtTime(weight,at);
@@ -49,13 +49,24 @@ function installScore(score, surface){
   if(next<now-.08)next=now+.05;
   while(next<now+.24){
    const p=beat%8;
-   const [bass,fifth,middle,colour,top]=score.bars[Math.floor(beat/8)%score.bars.length];
-   if(p===0)note(bass,next,.055,2.45);
+   const phrase=Math.floor(beat/8)%score.bars.length;
+   const [bass,fifth,middle,colour,top]=score.bars[phrase];
+   if(p===0){
+    note(bass,next,.055,2.45);
+    note(colour-12,next,.022,score.beat*4+.25,true);
+   }
    if(p===1||p===5)note(p===1?middle:fifth,next,.033,1.73);
    if(p===2||p===6)note(p===2?colour:top,next,.043,1.85);
    if(p===4)note(fifth,next,.036,2.02);
+   if(p===3 || (p===7 && phrase%2===0)){
+    note(p===3?score.melody[phrase]:top,next,p===3?.028:.018,score.partial>3?1.45:2.25);
+   }
    beat++;next+=score.beat/2;
   }
+ }
+ function startClock(){
+  if(document.hidden||muted||timer!==undefined||ctx?.state!=='running')return;
+  next=ctx.currentTime+.045;timer=setInterval(tick,100);tick();label(true);
  }
  function pause(){
   generation++;starting=false;label(false);
@@ -76,8 +87,7 @@ function installScore(score, surface){
   try{
    if(!ctx){ctx=new Factory();out=ctx.createGain();out.gain.value=masterLevel;out.connect(ctx.destination);}
    if(ctx.state!=='running')await ctx.resume();
-   if(generation!==request||document.hidden||ctx.state!=='running')return;
-   next=ctx.currentTime+.045;timer=setInterval(tick,100);tick();label(true);
+   if(generation===request)startClock();
   }catch{if(generation===request)pause();}
   finally{if(generation===request)starting=false;}
  }
@@ -88,6 +98,12 @@ function installScore(score, surface){
  for(const type of ['click','touchend','pointerup','keydown'])surface.addEventListener(type,e=>{if(e.target!==control)void begin(e);},{capture:true,passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
  window.addEventListener('pagehide',pause);
+ // A context already permitted by the browser may run immediately. Never wait
+ // for a blocked autoplay promise; the first in-game gesture can resume it.
+ if(!document.hidden){
+  try{ctx=new Factory();out=ctx.createGain();out.gain.value=masterLevel;out.connect(ctx.destination);startClock();}
+  catch{void ctx?.close?.().catch(()=>{});ctx=out=undefined;}
+ }
 }
 const score=scores[new URL(import.meta.url).searchParams.get('scene')];
 if(score)installScore(score,document.querySelector('main'));
