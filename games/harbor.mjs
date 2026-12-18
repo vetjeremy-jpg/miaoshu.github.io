@@ -254,11 +254,60 @@ function ending(head){
  const [label,prose]=c.choices[s.ending];head.append(text("p",c.why),text("h3",label),text("p",prose));
  const i=cases.indexOf(c);button(i===0?"調查第二宗案件":"回案件清單",()=>i===0?start(1):back(),head,"primary");
 }
+function paintPierRain(rain){
+ const canvas=block(rain,"pier-rain-canvas");
+ let pen;try{pen=canvas.getContext("2d");}catch{}
+ if(!pen){canvas.remove();return false;}
+ const density=216, drops=Array.from({length:density},(_,i)=>({band:i%3}));
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+ let width=0,height=0,scale=1,last=0,frame=0;
+ const random=(low,high)=>low+Math.random()*(high-low);
+ function respawn(d,initial){
+  // Nearby streaks fall faster, but stay fine; far rain fills the space in between.
+  const depth=d.band+random(0,.85);
+  d.x=initial?((drops.indexOf(d)+Math.random())/density)*width:Math.random()*width;
+  d.length=random(13,27)+depth*random(5,10);
+  d.speed=random(.43,.66)+depth*random(.12,.23);
+  d.drift=random(-.006,.007);
+  d.alpha=random(.10,.26)+depth*.06;
+  d.phase=random(0,7);
+  d.y=initial?random(0,height):-random(0,height*.22)-d.length;
+ }
+ function step(now){
+  if(!canvas.isConnected)return;
+  if(!width||frame++%25===0){
+   const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
+   if(w!==width||h!==height||dpr!==scale){
+    width=w;height=h;scale=dpr;
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    pen.setTransform(dpr,0,0,dpr,0,0);
+    for(const drop of drops)respawn(drop,true);
+   }
+  }
+  const elapsed=Math.min((now-(last||now))/1000,.04);last=now;
+  const calm=reduced.matches&&!document.documentElement.classList.contains("hall-full-motion");
+  pen.clearRect(0,0,width,height);pen.strokeStyle="#bbd1e1";
+  for(const d of drops){
+   if(calm&&d.band===2)continue;
+   const dy=elapsed*height*d.speed*(calm?.56:1);
+   d.y+=dy;d.x+=dy*d.drift;
+   if(d.y-d.length>height){respawn(d,false);continue;}
+   const lean=d.length*d.drift, a=d.alpha*(.86+.14*Math.sin(now*.0017+d.phase));
+   // A dim trailing stroke and a clearer fine tip blend with the drawn rain.
+   pen.lineWidth=.54+d.band*.16;
+   pen.globalAlpha=a*.43;pen.beginPath();pen.moveTo(d.x-lean,d.y-d.length);pen.lineTo(d.x-lean*.38,d.y-d.length*.38);pen.stroke();
+   pen.globalAlpha=a;pen.beginPath();pen.moveTo(d.x-lean*.38,d.y-d.length*.38);pen.lineTo(d.x,d.y);pen.stroke();
+  }
+  pen.globalAlpha=1;requestAnimationFrame(step);
+ }
+ requestAnimationFrame(step);
+ return true;
+}
 function decorate(scene,room){
  const fx=block(scene,"scene-ambience");fx.setAttribute("aria-hidden","true");
  if(room!==3){
   const rain=block(fx,"harbor-rain"),left=[36,0,62][room],right=[69,100,95][room];
-  for(let i=0;i<[24,132,30][room];i++){
+  if(room!==1||!paintPierRain(rain))for(let i=0;i<[24,132,30][room];i++){
    const drop=block(rain,"harbor-drop");
    const rnd=n=>((Math.imul(i+17,n)^Math.imul(i+61,15485863))>>>0)%1009/1009;
    const weather=room===1?{x:(i+rnd(7152251)) / 132 * 100+"%",w:(.55+rnd(685181)*.65)+"px",h:(20+rnd(1987271)*34)+"px",speed:(1.32+rnd(3305813)*1.12)+"s",delay:-rnd(7830113)*8.7+"s",alpha:.21+rnd(1611011)*.43}:{x:(left+(right-left)*rnd(7152251))+"%",w:(1+rnd(685181)*.65)+"px",h:(7+rnd(1987271)*10)+"px",speed:(1.45+rnd(3305813)*1.15)+"s",delay:-rnd(7830113)*7.3+"s",alpha:.35+rnd(1611011)*.34};
