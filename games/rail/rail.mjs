@@ -9,7 +9,7 @@ let storage={best:0,fast:false};try{storage={...storage,...JSON.parse(localStora
 let g=null, t0=0, frameId=0, paused=null, sounds=false, ctx, photo=0, active=new Map(), nodes=new Map(), pulses=[null,null], nextSignal=0;
 const now=()=>paused??Math.max(0,el()-t0);
 const noteX=(t,n)=>gate+(n-t)*slope/visible;
-// Short signal bells and a separate, much quieter wheel/rail bed.
+// Short signal bells and a separate wheel/rail bed.
 const railCues={
  signal:[[523,.116,.13],[784,.021,.1]],
  hit:[[659,.154,.17],[988,.026,.14]],
@@ -40,7 +40,7 @@ function makeRollSample(){
   const t=i/rate,n=noise[i],smooth=(n+noise[(i+data.length-1)%data.length]+noise[(i+data.length-2)%data.length])/3;
   const p=(t*3)%1, joints=Math.exp(-24*p)+.67*Math.exp(-29*((p+.61)%1));
   const body=Math.sin(2*Math.PI*82*t)*.17+Math.sin(2*Math.PI*164*t)*.12+Math.sin(2*Math.PI*246*t)*.048;
-  data[i]=body*(.80+.15*Math.cos(2*Math.PI*3*t))+.095*smooth+joints*(smooth*.43+Math.sin(2*Math.PI*335*t)*.11);
+  data[i]=body*(.80+.15*Math.cos(2*Math.PI*3*t))+.125*smooth+joints*(smooth*.51+Math.sin(2*Math.PI*335*t)*.13);
  }
  return buffer;
 }
@@ -63,8 +63,8 @@ function syncRoll(t){
   const width=n.hold?(noteX(t,n.end)-percent)*w+20:Math.max(48,w*.12);
   if(start>w+30||start+width< -30)continue;
   // Rise as each train nears the gold line, then recede as it rolls out.
-  const distance=(percent-gate)/(percent>gate?.39:.21);
-  level=Math.max(level,.38*Math.exp(-distance*distance));
+  const distance=(percent-gate)/(percent>gate?.43:.24);
+  level=Math.max(level,.51*Math.exp(-distance*distance));
  }
  if(level<.002){stopRoll();return;}
  if(rolling){
@@ -78,7 +78,7 @@ function syncRoll(t){
  }
  const src=ctx.createBufferSource(),high=ctx.createBiquadFilter(),low=ctx.createBiquadFilter(),vol=ctx.createGain(),at=ctx.currentTime;
  src.buffer=rollSample??=makeRollSample();src.loop=true;src.playbackRate.value=[.86,1,1.22][g.level];
- high.type='highpass';high.frequency.value=63;low.type='lowpass';low.frequency.value=1980;
+ high.type='highpass';high.frequency.value=63;low.type='lowpass';low.frequency.value=2250;
  vol.gain.setValueAtTime(.0001,at);vol.gain.setTargetAtTime(level,at,.055);
  src.connect(high);high.connect(low);low.connect(vol);vol.connect(ctx.destination);
  src.onended=()=>{if(rolling?.src===src)rolling=null;for(const n of [src,high,low,vol])n.disconnect();};
