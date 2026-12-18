@@ -9,11 +9,14 @@ const scores={
   [48,55,60,64,69],[40,52,55,59,64],[41,53,57,60,62],[43,50,57,62,67]
  ]}
 };
-const masterLevel=.52;
+const masterLevel=1.18;
 function installScore(score, surface){
  const Factory=window.AudioContext||window.webkitAudioContext;
  if(!Factory||!surface)return;
- let ctx, out, timer, generation=0, starting=false, beat=0, next=0;
+ let ctx, out, timer, generation=0, starting=false, beat=0, next=0, muted=false;
+ const control=document.getElementById('game-music');
+ const label=on=>{if(control){control.textContent=on?'暫停配樂':'播放配樂';control.setAttribute('aria-pressed',String(on));}};
+ if(control)control.hidden=false;
  const voices=new Set();
  function note(midi, at, level, length){
   if(voices.size>=24)return;
@@ -55,7 +58,7 @@ function installScore(score, surface){
   }
  }
  function pause(){
-  generation++;starting=false;
+  generation++;starting=false;label(false);
   if(timer!==undefined){clearInterval(timer);timer=undefined;}
   for(const voice of voices){
    voice.env.disconnect();
@@ -64,7 +67,7 @@ function installScore(score, surface){
   voices.clear();
  }
  async function begin(event){
-  if(!event.isTrusted||document.hidden||timer!==undefined||
+  if(!event.isTrusted||muted||document.hidden||timer!==undefined||
      (event.type==='keydown'&&(event.repeat||!['Enter',' '].includes(event.key)))||
      (event.target instanceof Element&&event.target.closest('a, [disabled]')))return;
   // Some WebKit versions only unlock on click/touchend, not pointerup.
@@ -74,11 +77,15 @@ function installScore(score, surface){
    if(!ctx){ctx=new Factory();out=ctx.createGain();out.gain.value=masterLevel;out.connect(ctx.destination);}
    if(ctx.state!=='running')await ctx.resume();
    if(generation!==request||document.hidden||ctx.state!=='running')return;
-   next=ctx.currentTime+.045;timer=setInterval(tick,100);tick();
+   next=ctx.currentTime+.045;timer=setInterval(tick,100);tick();label(true);
   }catch{if(generation===request)pause();}
   finally{if(generation===request)starting=false;}
  }
- for(const type of ['click','touchend','pointerup','keydown'])surface.addEventListener(type,begin,{capture:true,passive:true});
+ control?.addEventListener('click',e=>{
+  if(timer!==undefined||starting){muted=true;pause();}
+  else{muted=false;void begin(e);}
+ });
+ for(const type of ['click','touchend','pointerup','keydown'])surface.addEventListener(type,e=>{if(e.target!==control)void begin(e);},{capture:true,passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
  window.addEventListener('pagehide',pause);
 }

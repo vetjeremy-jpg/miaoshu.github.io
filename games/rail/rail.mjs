@@ -38,9 +38,9 @@ function makeRollSample(){
  for(let i=0;i<noise.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;noise[i]=seed/2147483648-1;}
  for(let i=0;i<data.length;i++){
   const t=i/rate,n=noise[i],smooth=(n+noise[(i+data.length-1)%data.length]+noise[(i+data.length-2)%data.length])/3;
-  const p=(t*3)%1, joints=Math.exp(-34*p)+.57*Math.exp(-37*((p+.63)%1));
+  const p=(t*3)%1, joints=Math.exp(-24*p)+.67*Math.exp(-29*((p+.61)%1));
   const body=Math.sin(2*Math.PI*82*t)*.17+Math.sin(2*Math.PI*164*t)*.12+Math.sin(2*Math.PI*246*t)*.048;
-  data[i]=body*(.80+.15*Math.cos(2*Math.PI*3*t))+.095*smooth+joints*(smooth*.29+Math.sin(2*Math.PI*335*t)*.075);
+  data[i]=body*(.80+.15*Math.cos(2*Math.PI*3*t))+.095*smooth+joints*(smooth*.43+Math.sin(2*Math.PI*335*t)*.11);
  }
  return buffer;
 }
@@ -64,7 +64,7 @@ function syncRoll(t){
   if(start>w+30||start+width< -30)continue;
   // Rise as each train nears the gold line, then recede as it rolls out.
   const distance=(percent-gate)/(percent>gate?.39:.21);
-  level=Math.max(level,.085*Math.exp(-distance*distance));
+  level=Math.max(level,.38*Math.exp(-distance*distance));
  }
  if(level<.002){stopRoll();return;}
  if(rolling){
@@ -78,7 +78,7 @@ function syncRoll(t){
  }
  const src=ctx.createBufferSource(),high=ctx.createBiquadFilter(),low=ctx.createBiquadFilter(),vol=ctx.createGain(),at=ctx.currentTime;
  src.buffer=rollSample??=makeRollSample();src.loop=true;src.playbackRate.value=[.86,1,1.22][g.level];
- high.type='highpass';high.frequency.value=93;low.type='lowpass';low.frequency.value=1150;
+ high.type='highpass';high.frequency.value=63;low.type='lowpass';low.frequency.value=1980;
  vol.gain.setValueAtTime(.0001,at);vol.gain.setTargetAtTime(level,at,.055);
  src.connect(high);high.connect(low);low.connect(vol);vol.connect(ctx.destination);
  src.onended=()=>{if(rolling?.src===src)rolling=null;for(const n of [src,high,low,vol])n.disconnect();};
