@@ -74,6 +74,13 @@ function back(toGames=false){
  }else{$("case-link").focus({preventScroll:true});$("cases").scrollIntoView({block:"start"});}
 }
 $("back").onclick=()=>back(false);
+$("harbor-picker")?.addEventListener("click",e=>{
+ if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();const pane=$("cases");pane.hidden=false;
+ if(location.hash!=="#cases")history.pushState(null,"","#cases");
+ $("case-picker-title").focus({preventScroll:true});
+ pane.scrollIntoView({block:"start",behavior:"instant"});
+});
 $("case-link").onclick=e=>{e.preventDefault();start(0);};
 function exitToGames(e){if($("game").hidden)return;e.preventDefault();back(true);}
 $("games-link").onclick=exitToGames;
@@ -256,7 +263,14 @@ function ending(head){
 }
 function decorate(scene,room){
  const fx=block(scene,"scene-ambience");fx.setAttribute("aria-hidden","true");
- if(room!==3){const rain=block(fx,"harbor-rain");block(rain,"harbor-rain-sheet");block(rain,"harbor-rain-sheet fine");}
+ if(room!==3){
+  const rain=block(fx,"harbor-rain"),left=[36,0,62][room],right=[69,100,95][room];
+  for(let i=0;i<[12,24,13][room];i++){
+   const drop=block(rain,"harbor-drop");
+   const rnd=n=>((Math.imul(i+17,n)^Math.imul(i+61,15485863))>>>0)%1009/1009;
+   for(const [key,value] of Object.entries({x:(left+(right-left)*rnd(7152251))+"%",h:(4+rnd(1987271)*7)+"px",speed:(1.4+rnd(3305813)*1.1)+"s",delay:-rnd(7830113)*4.1+"s",alpha:.16+rnd(1611011)*.19}))drop.style.setProperty("--"+key,value);
+  }
+ }
  if(room===1){block(fx,"harbor-lamp boat");block(fx,"harbor-lamp pier");}
  if(room===3){for(const part of ["upper","lower"]){const reel=block(fx,"harbor-reel "+part);block(reel,"harbor-reel-face");}}
 }
