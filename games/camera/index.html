@@ -19,7 +19,6 @@ body{background:radial-gradient(ellipse at 13% 0%,#26343a 0%,#172328 35%,#0d171a
 <body>
 <header><a href="../">月光遊戲館</a><span>喵叔原創 ／ 攝影挑戰</span></header>
 <main>
-<button type="button" id="game-music" hidden aria-pressed="false" style="margin-block:.65rem;min-height:44px">播放配樂</button>
 <section class="story"><div><p class="eyebrow">北岸夜記・手動相機</p><h1>月下取景</h1><p>把燈塔或雨後碼頭拍進畫面。照片拍下來，會告訴你哪裡拍得好、哪裡還能再試。</p></div><div class="tasknav"><button id="task0" aria-pressed="true">燈塔一瞬</button><button id="task1" aria-pressed="false">雨後碼頭</button></div></section>
 <div class="stage">
 <figure class="camera">
@@ -183,5 +182,5 @@ function stop(){if(frameId)cancelAnimationFrame(frameId);frameId=0}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else schedule()});
 set(0);schedule();
 </script>
-<script type="module" src="../game-score.mjs?v=moonlit-score3&amp;scene=camera"></script>
+<script type="module" src="../game-score.mjs?v=camera-night-waltz1&amp;scene=camera"></script>
 </body></html>
