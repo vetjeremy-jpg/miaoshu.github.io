@@ -1,16 +1,13 @@
-// Two original felt-key scores. Deliberately independent of gameplay and action cues.
+// Two original night pieces: exposed felt piano indoors; fingerpicked strings by the water.
 const scores={
- restoration:{beat:.9, attack:.034, partial:2.003, shimmer:.13, melody:[69,67,64,67,69,72,67,64], bars:[
-  [50,57,62,65,69],[46,53,60,62,65],[41,53,57,60,64],[48,55,60,62,64],
-  [50,57,60,65,67],[46,53,57,60,65],[43,50,58,62,65],[45,52,55,61,64]
- ]},
- camera:{beat:.76, steps:6, attack:.013, partial:2.002, shimmer:.25, melody:[
-  [74,76,78],[81,78,76],[74,71,74],[76,73,69],
-  [71,74,78],[76,74,71],[73,76,81],[78,76,73]
- ], bars:[
-  [50,57,61,66,69],[47,54,61,66,69],[43,50,54,59,62],[45,52,59,61,64],
-  [47,54,57,62,66],[43,50,54,57,62],[45,52,57,61,64],[45,52,55,61,64]
- ]}
+ restoration:{beat:1.02,steps:10,attack:.025,partials:[[1,1],[2.004,.17],[3.012,.056],[4.024,.024]], decay:.55, bars:[
+  [45,52,59,60,64],[41,48,57,60,64],[48,55,62,64,67],[43,50,57,59,62],
+  [45,52,59,60,69],[38,45,53,57,64],[41,48,55,57,60],[40,47,55,59,62]
+ ], melody:[[69,67,64],[65,69,72],[71,67,64],[62,67,65],[72,71,69],[65,64,62],[64,60,57],[59,62,64]]},
+ camera:{beat:.43,steps:12,attack:.011,partials:[[1,1],[2,.33],[3,.19],[4,.095],[5.002,.053]], decay:.19, bars:[
+  [50,57,64,66,69],[47,54,62,66,71],[43,50,57,62,66],[45,52,59,61,64],
+  [50,57,62,66,69],[42,54,57,64,69],[43,50,57,62,71],[45,52,57,61,64]
+ ], melody:[[76,78],[74,78],[71,74],[73,76],[81,78],[76,73],[74,71],[73,69]]}
 };
 const masterLevel=1.5;
 function installScore(score, surface){
@@ -22,21 +19,21 @@ function installScore(score, surface){
  if(control)control.hidden=false;
  const voices=new Set();
  function note(midi, at, level, length, sustained=false){
-  if(voices.size>=24)return;
+  if(voices.size>=30)return;
   const hz=440*Math.pow(2,(midi-69)/12);
   const env=ctx.createGain(), parts=[];
   const voice={env,parts};voices.add(voice);
   env.gain.setValueAtTime(.0001,at);
   env.gain.linearRampToValueAtTime(level,at+(sustained ? .47 : score.attack));
-  env.gain.exponentialRampToValueAtTime(Math.max(.0002,level*(sustained ? .62 : .37)),at+(sustained?length-.55:.34));
+  env.gain.exponentialRampToValueAtTime(Math.max(.0002,level*(sustained ? .62 : .37)),at+(sustained?length-.55:score.decay));
   env.gain.exponentialRampToValueAtTime(.0001,at+length);
   env.connect(out);
-  // The near-octave partial dies away first, like a soft felt-piano strike.
-  for(const [ratio,weight] of [[1,1],[score.partial,sustained ? .04 : score.shimmer]]){
+  // Upper harmonics decay faster on the picked strings than on the felt piano.
+  for(const [ratio,weight] of score.partials){
    const osc=ctx.createOscillator(), mix=ctx.createGain();
    osc.type='sine';osc.frequency.value=hz*ratio;
    mix.gain.setValueAtTime(weight,at);
-   if(ratio!==1)mix.gain.exponentialRampToValueAtTime(.007,at+.30);
+   if(ratio!==1)mix.gain.exponentialRampToValueAtTime(.003,at+score.decay*(1+1/ratio));
    osc.connect(mix);mix.connect(env);parts.push({osc,mix});
   }
   let live=parts.length;
@@ -51,28 +48,22 @@ function installScore(score, surface){
   // Never replay a backlog after a browser timer stall.
   if(next<now-.08)next=now+.05;
   while(next<now+.24){
-   const steps=score.steps??8,p=beat%steps;
+   const steps=score.steps,p=beat%steps;
    const phrase=Math.floor(beat/steps)%score.bars.length;
    const [bass,fifth,middle,colour,top]=score.bars[phrase];
-   if(score.steps===6){
-    // A small three-beat night waltz: bass, two soft chord pulses and a picked melody.
-    const motif=score.melody[phrase];
-    if(p===0){note(bass,next,.052,2.15);note(motif[0],next+.035,.036,1.7);}
-    if(p===2){note(fifth,next,.023,1.45);note(colour,next+.018,.024,1.23);}
-    if(p===3)note(motif[1],next,.032,1.35);
-    if(p===4){note(middle,next,.024,1.24);note(top,next+.017,.019,1.02);}
-    if(p===5)note(motif[2],next,.026,1.48);
-    beat++;next+=score.beat/2;continue;
-   }
-   if(p===0){
-    note(bass,next,.055,2.45);
-    note(colour-12,next,.022,score.beat*4+.25,true);
-   }
-   if(p===1||p===5)note(p===1?middle:fifth,next,.033,1.73);
-   if(p===2||p===6)note(p===2?colour:top,next,.043,1.85);
-   if(p===4)note(fifth,next,.036,2.02);
-   if(p===3 || (p===7 && phrase%2===0)){
-    note(p===3?score.melody[phrase]:top,next,p===3?.028:.018,score.partial>3?1.45:2.25);
+   const motif=score.melody[phrase];
+   if(steps===10){
+    // Piano rests stay audible: hold broken chords, then leave room after each motif.
+    if(p===0){note(bass,next,.057,4.3);note(middle,next+.065,.028,3.2);note(colour,next+.135,.026,3);note(motif[0],next+.19,.044,2.45);}
+    if(p===3)note(motif[1],next+.09,.041,2.35);
+    if(p===6){note(fifth,next-.025,.025,2.33);note(motif[2],next+.048,.036,2.7);}
+    if(p===8&&phrase%2===1)note(top,next,.026,2.38);
+   }else{
+    // Alternating thumb and upper strings at two rolling six-note accents.
+    const strings=[bass,colour,middle,top,fifth,colour,fifth,top,middle,colour,bass,top];
+    const accent=p===0||p===6?.057:p===3||p===9?.033:.022;
+    note(strings[p],next,accent,p===0||p===6?1.34:.83);
+    if(p===2||p===8)note(motif[p===2?0:1],next+.026,.034,1.08);
    }
    beat++;next+=score.beat/2;
   }
