@@ -74,6 +74,14 @@ import {cue} from './action-audio.mjs?v=moonrise29';
         requestAnimationFrame(()=>showList('instant',true));
     }catch{}
   }
+  // Let this first click jump directly even while the case module is loading.
+  document.getElementById("harbor-picker")?.addEventListener("click",e=>{
+   if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();cases.hidden=false;
+   if(location.hash!=="#cases")history.pushState(null,"","#cases");
+   document.getElementById("case-picker-title").focus({preventScroll:true});
+   cases.scrollIntoView({block:"start",behavior:"instant"});
+  });
   entrance.addEventListener('click',()=>{
     if(opening)return;
     clearTimeout(scroll);
