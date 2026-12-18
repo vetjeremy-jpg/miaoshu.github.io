@@ -1,10 +1,10 @@
 // Two original felt-key scores. Deliberately independent of gameplay and action cues.
 const scores={
- restoration:{beat:.78, bars:[
+ restoration:{beat:.9, attack:.034, partial:2.003, shimmer:.13, melody:[69,67,64,67,69,72,67,64], bars:[
   [50,57,62,65,69],[46,53,60,62,65],[41,53,57,60,64],[48,55,60,62,64],
   [50,57,60,65,67],[46,53,57,60,65],[43,50,58,62,65],[45,52,55,61,64]
  ]},
- camera:{beat:.87, bars:[
+ camera:{beat:.72, attack:.018, partial:3.001, shimmer:.20, melody:[76,74,76,79,77,76,74,71], bars:[
   [48,55,59,64,67],[45,52,59,60,64],[41,53,57,62,64],[43,50,55,59,62],
   [48,55,60,64,69],[40,52,55,59,64],[41,53,57,60,62],[43,50,57,62,67]
  ]}
@@ -24,12 +24,12 @@ function installScore(score, surface){
   const env=ctx.createGain(), parts=[];
   const voice={env,parts};voices.add(voice);
   env.gain.setValueAtTime(.0001,at);
-  env.gain.linearRampToValueAtTime(level,at+(sustained?.47:.034));
-  env.gain.exponentialRampToValueAtTime(Math.max(.0002,level*(sustained?.62:.37)),at+(sustained?length-.55:.34));
+  env.gain.linearRampToValueAtTime(level,at+(sustained ? .47 : score.attack));
+  env.gain.exponentialRampToValueAtTime(Math.max(.0002,level*(sustained ? .62 : .37)),at+(sustained?length-.55:.34));
   env.gain.exponentialRampToValueAtTime(.0001,at+length);
   env.connect(out);
   // The near-octave partial dies away first, like a soft felt-piano strike.
-  for(const [ratio,weight] of [[1,1],[2.003,.16]]){
+  for(const [ratio,weight] of [[1,1],[score.partial,sustained ? .04 : score.shimmer]]){
    const osc=ctx.createOscillator(), mix=ctx.createGain();
    osc.type='sine';osc.frequency.value=hz*ratio;
    mix.gain.setValueAtTime(weight,at);
@@ -49,7 +49,8 @@ function installScore(score, surface){
   if(next<now-.08)next=now+.05;
   while(next<now+.24){
    const p=beat%8;
-   const [bass,fifth,middle,colour,top]=score.bars[Math.floor(beat/8)%score.bars.length];
+   const phrase=Math.floor(beat/8)%score.bars.length;
+   const [bass,fifth,middle,colour,top]=score.bars[phrase];
    if(p===0){
     note(bass,next,.055,2.45);
     note(colour-12,next,.022,score.beat*4+.25,true);
@@ -57,6 +58,9 @@ function installScore(score, surface){
    if(p===1||p===5)note(p===1?middle:fifth,next,.033,1.73);
    if(p===2||p===6)note(p===2?colour:top,next,.043,1.85);
    if(p===4)note(fifth,next,.036,2.02);
+   if(p===3 || (p===7 && phrase%2===0)){
+    note(p===3?score.melody[phrase]:top,next,p===3?.028:.018,score.partial>3?1.45:2.25);
+   }
    beat++;next+=score.beat/2;
   }
  }
