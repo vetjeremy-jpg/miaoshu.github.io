@@ -82,3 +82,5 @@
  @keyframes pierStraightRain{from{transform:translateY(0)}to{transform:translateY(122cqh)}}
 }
 @keyframes harborDrop{from{top:-3%}to{top:103%}}
+
+.pier-rain-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}

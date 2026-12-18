@@ -190,3 +190,34 @@ for (const width of [390, 1280]) test(`playable first moves and legacy entries a
   await expect(page.locator('#score')).toContainText('6 ／ 9');
   expect(errors).toEqual([]);
 });
+
+for(const [width,reducedMotion] of [[390,'reduce'],[1280,'no-preference']]){
+ test(`old pier rain stays active only there in both cases at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:850});
+  await page.emulateMedia({reducedMotion});
+  await page.goto('games/');
+  await page.locator('#hall-entry').click();
+  await page.locator('#harbor-picker').click();
+  for(let i=0;i<2;i++){
+   await page.locator('#cases .case-file button').nth(i).click();
+   await page.locator('.prologue .decision button').first().click();
+   await page.locator('[data-room-button="1"]').click();
+   const rain=page.locator('.scene[data-room="1"] .pier-rain-canvas');
+   await expect(rain).toBeVisible();
+   await expect.poll(()=>rain.evaluate(canvas=>canvas.width>0&&canvas.height>0)).toBe(true);
+   const signature=()=>rain.evaluate(canvas=>{
+    const d=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+    let nonzero=0, weighted=0;
+    for(let p=3;p<d.length;p+=4)if(d[p]){nonzero++;weighted=(weighted+Math.imul(p,d[p]))>>>0;}
+    return [nonzero,weighted];
+   });
+   await expect.poll(async()=>(await signature())[0]).toBeGreaterThan(20);
+   const first=await signature();
+   await expect.poll(async()=>(await signature())[1]).not.toBe(first[1]);
+   await page.locator('[data-room-button="0"]').click();
+   await expect(page.locator('.pier-rain-canvas')).toHaveCount(0);
+   await expect(page.locator('.scene[data-room="0"] .harbor-drop').first()).toBeVisible();
+   if(i===0)await page.locator('#back').click();
+  }
+ });
+}
