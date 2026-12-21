@@ -5,7 +5,7 @@ for(const width of [320,390,1280]){
   await page.setViewportSize({width,height:850});
   await page.route('https://**/*',route=>new URL(route.request().url()).origin===new URL(baseURL).origin?route.continue():route.abort());
   await page.goto('books/liangzhongtiankong/#chapter-1',{waitUntil:'domcontentloaded'});
-  const paragraph=page.locator('#chapter-1 .chapter-body p').filter({hasText:'爆破聲一陣陣傳來'}).first();
+  const paragraph=page.locator('#chapter-1 .chapter-body p').filter({hasText:'爆破聲，一陣一陣地傳來'}).first();
   await paragraph.scrollIntoViewIfNeeded();
   const button=paragraph.locator('.moonlit-line-save');
   const collection=page.locator('.moonlit-bookmarks-link');
@@ -25,6 +25,7 @@ for(const width of [320,390,1280]){
   const saved=await measure();
   expect(saved.lines).toEqual(initial.lines);
   const focus=page.locator('.moonlit-reader-dock [data-act="focus"]');
+  await page.locator('.reader-dock-settings summary').click();
   await focus.click();
   await expect(button).toBeHidden();
   await expect(collection).toBeHidden();

@@ -67,3 +67,44 @@ for(const width of [390,1280]){
   expect(errors).toEqual([]);
  });
 }
+
+for (const width of [320,375,390,430,1280]) {
+ test(`compact reading dock works at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:844});
+  await page.route('https://**/*',r=>r.abort());
+  await page.goto('books/liangzhongtiankong/#chapter-2',{waitUntil:'domcontentloaded'});
+  const dock=page.getByRole('group',{name:'快速閱讀工具'});
+  const settings=dock.getByText('閱讀設定',{exact:true});
+  const next=dock.getByRole('button',{name:'下一章'});
+  const prev=dock.getByRole('button',{name:'上一章'});
+  const toc=dock.getByRole('button',{name:'目錄'});
+  await expect(dock).toBeVisible();
+  for (const control of [prev,toc,settings,next]) {
+   const rect=await control.boundingBox();
+   expect(rect.x).toBeGreaterThanOrEqual(0);
+   expect(rect.x+rect.width).toBeLessThanOrEqual(width+1);
+   expect(rect.height).toBeGreaterThanOrEqual(44);
+  }
+  await next.click();
+  await expect(page).toHaveURL(/#chapter-3$/);
+  await expect(page.locator('#chapter-3 h2')).toBeFocused();
+  await prev.click();
+  await expect(page).toHaveURL(/#chapter-2$/);
+  await settings.click();
+  await dock.getByRole('button',{name:'還原字級'}).click();
+  await dock.getByRole('button',{name:'放大文字'}).click();
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.style.getPropertyValue('--reader-size'))).toBe('19px');
+  await dock.getByRole('button',{name:'切換行距'}).click();
+  await expect(page.locator('body')).toHaveClass(/moonlit-wide-spacing/);
+  await dock.getByRole('button',{name:'啟用專注閱讀'}).click();
+  await expect(page.locator('body')).toHaveClass(/moonlit-focus-mode/);
+  await page.keyboard.press('Escape');
+  await expect(settings).toBeFocused();
+  await expect(dock.getByRole('button',{name:'放大文字'})).toBeHidden();
+  await toc.click();
+  await expect(page).toHaveURL(/#toc$/);
+  await expect(page.locator('#toc h2')).toBeFocused();
+  await expect(page.locator('body')).not.toHaveClass(/moonlit-focus-mode/);
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ });
+}

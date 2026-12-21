@@ -87,7 +87,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  const focus=document.createElement('button');focus.type='button';focus.className='moonlit-focus-toggle';focus.textContent='專注閱讀';
  comfort.append(spacing,focus);(document.querySelector('#continue-reading')||document.querySelector('#toc')||document.querySelector('main'))?.before(comfort);
  let wide=get('wide-spacing')==='1';function applySpacing(){document.body.classList.toggle('moonlit-wide-spacing',wide);spacing.textContent=wide?'行距：寬鬆':'行距：舒適';spacing.setAttribute('aria-pressed',String(wide));spacing.setAttribute('aria-label',wide?'切換為舒適行距；目前寬鬆':'切換為寬鬆行距；目前舒適')}applySpacing();spacing.addEventListener('click',()=>{wide=!wide;set('wide-spacing',wide?'1':'0');applySpacing()});
- let focused=get('focus-mode')==='1';function syncQuickFocus(){const button=document.querySelector('.moonlit-reader-dock [data-act="focus"]');if(!button)return;button.setAttribute('aria-pressed',String(focused));button.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');button.title=focused?'退出專注閱讀':'啟用專注閱讀';button.textContent=focused?'◑':'◐'}function applyFocus(){document.body.classList.toggle('moonlit-focus-mode',focused);focus.textContent=focused?'退出專注閱讀':'專注閱讀';focus.setAttribute('aria-pressed',String(focused));focus.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');syncQuickFocus()}applyFocus();focus.addEventListener('click',()=>{focused=!focused;set('focus-mode',focused?'1':'0');applyFocus()});
+ let focused=get('focus-mode')==='1';function syncQuickFocus(){const button=document.querySelector('.moonlit-reader-dock [data-act="focus"]');if(!button)return;button.setAttribute('aria-pressed',String(focused));button.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');button.title=focused?'退出專注閱讀':'啟用專注閱讀';button.textContent=focused?'退出專注':'專注閱讀'}function applyFocus(){document.body.classList.toggle('moonlit-focus-mode',focused);focus.textContent=focused?'退出專注閱讀':'專注閱讀';focus.setAttribute('aria-pressed',String(focused));focus.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');syncQuickFocus()}applyFocus();focus.addEventListener('click',()=>{focused=!focused;set('focus-mode',focused?'1':'0');applyFocus()});
 
  const searchLink=document.createElement('a');searchLink.href='../../search/';searchLink.className='moonlit-search-link';searchLink.textContent='⌕ 搜尋全站創作';searchLink.setAttribute('aria-label','搜尋小說、章節、攝影及札記');const readerNav=document.querySelector('nav')||document.querySelector('header');readerNav?.append(searchLink);
 
@@ -177,7 +177,12 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  const dock=document.createElement('div');
  dock.className='moonlit-reader-dock';
  dock.setAttribute('role','group');dock.setAttribute('aria-label','快速閱讀工具');
- dock.innerHTML='<button type="button" data-act="prev" aria-label="上一章" title="上一章（[）" aria-keyshortcuts="[">‹</button><button type="button" data-act="smaller" aria-label="縮小文字" title="縮小文字">A−</button><button type="button" data-act="larger" aria-label="放大文字" title="放大文字">A+</button><button type="button" data-act="focus" aria-label="切換專注閱讀" title="切換專注閱讀（F）" aria-keyshortcuts="F">◐</button><button type="button" data-act="next" aria-label="下一章" title="下一章（]）" aria-keyshortcuts="]">›</button><span class="reading-percent" aria-live="off">0%</span>';
+ dock.classList.add('reader-dock-v2');
+ dock.innerHTML=`<button type="button" data-act="prev" aria-label="上一章" title="上一章（[）">‹</button><button type="button" data-act="toc">目錄</button><details class="reader-dock-settings"><summary>閱讀設定</summary><div class="reader-dock-menu"><button type="button" data-act="smaller" aria-label="縮小文字">A−</button><button type="button" data-act="larger" aria-label="放大文字">A＋</button><button type="button" data-act="reset">還原字級</button><button type="button" data-act="spacing">切換行距</button><button type="button" data-act="focus" aria-label="切換專注閱讀">◐</button><button type="button" data-act="shelf">我的書籤</button><button type="button" data-act="audio">有聲閱讀</button></div></details><button type="button" data-act="next" aria-label="下一章" title="下一章（]）">›</button><span class="reading-percent" aria-live="off">0%</span>`;
+ const dockSettings=dock.querySelector('details');
+ function dockJump(target,control){if(!target)return;if(focused)focus.click();dockSettings.open=false;target.scrollIntoView({block:'start'});if(!control)target.setAttribute('tabindex','-1');(control||target).focus({preventScroll:true});}
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&dockSettings.open){event.preventDefault();dockSettings.open=false;dockSettings.querySelector('summary').focus();}});
+ document.addEventListener('pointerdown',event=>{if(dockSettings.open&&!dock.contains(event.target))dockSettings.open=false;});
  document.body.append(dock);
  const prev=dock.querySelector('[data-act="prev"]'),next=dock.querySelector('[data-act="next"]');
  const pct=dock.querySelector('.reading-percent');
@@ -201,6 +206,11 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
    case 'smaller':syncSize();size=Math.max(16,size-1);applySize();break;
    case 'larger':syncSize();size=Math.min(24,size+1);applySize();break;
    case 'focus':focus.click();break;
+   case 'reset':size=18;applySize();break;
+   case 'spacing':spacing.click();break;
+   case 'toc':{const toc=document.getElementById('toc');if(!toc)break;if(focused)focus.click();dockSettings.open=false;if(location.hash!=='#toc')history.pushState(null,'','#toc');jumpToTarget(toc);break;}
+   case 'shelf':dockJump(document.querySelector('.reader-shelf')||document.getElementById('reading-list-title'));break;
+   case 'audio':{const player=document.getElementById('audiobook-player')||document.getElementById('audiobook-launcher');dockJump(player,player?.querySelector('#audio-play,.audiobook-launch-button'));break;}
   }
  });
  document.addEventListener('keydown',event=>{
