@@ -633,5 +633,6 @@ jumpForm.addEventListener('submit',event=>{
 });
 addEventListener('pagehide',()=>idle());
 update();
+startMuted=true;
 idle('',initialPosition);
 })();
