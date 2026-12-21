@@ -69,8 +69,8 @@
  background:radial-gradient(ellipse at 0 0,#eff6ff38,transparent 61%),linear-gradient(145deg,#dbe5f54a,#a7b8cd31 54%,#252e4642);
 }
 .hall-gate.glass-drawing .play-deck > .play-card{contain:paint}
-.hall-gate.glass-drawing .play-deck > .play-card::after{will-change:transform,opacity}
-.hall-gate.glass-drawing.glass-drawing .play-deck > .play-card::before{animation:none;opacity:0}
+.hall-gate.glass-drawing .play-deck > .play-card::after,
+.hall-gate.glass-drawing .play-deck > .play-card::before{will-change:transform,opacity}
 
 .hall-resuming .hall-gate[data-sealed] .play-deck > .play-card::after{opacity:0;transform:translateY(104%)}
 .hall-resuming .hall-gate[data-sealed] .play-deck > .play-card > *{filter:none}
@@ -208,7 +208,7 @@
 </main>
 <dialog id="dialog"><form method="dialog" class="dialog"><p class="kicker" id="dialog-tag"></p><h3 id="dialog-title"></h3><div id="dialog-body"></div><button id="dialog-close" class="bare" value="close">關閉</button></form></dialog>
 <footer class="wrap"><span>喵叔 · Moonlit Stories</span><span>架空港城與人物 · 單人遊戲</span></footer>
-<script type="module" src="./hall-entry.js?v=glass-pulse1"></script>
+<script type="module" src="./hall-entry.js?v=glass-pulse2"></script>
 <script type="module" src="./cover-guide.mjs?v=guide-ready1"></script>
 <script type="module" src="./harbor.mjs?v=old-pier-rain2"></script>
 </body>
