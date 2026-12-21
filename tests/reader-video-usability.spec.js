@@ -386,3 +386,55 @@ test('comic zoom keeps keyboard focus on a usable paging button at either end',a
  await expect(prev).toBeDisabled();
  await expect(next).toBeFocused();
 });
+
+test('both comics initialize and the horizontal comic preserves the last page after zoom and sharing',async({page})=>{
+ await page.route('https://lh3.googleusercontent.com/**',route=>route.fulfill({
+  contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="16"/>'
+ }));
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.copiedComicUrl=value;}}});
+ });
+ const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('comics/',{waitUntil:'domcontentloaded'});
+ const xia=page.locator('article[data-book-id="xia-ke-xing"]');
+ await expect(xia).toContainText('漫畫版全十六回');
+ await xia.locator('.book-read').click();
+ await expect(page.locator('#chapters')).toBeEnabled();
+ await expect(page.locator('#counter')).toHaveText('1 / 16');
+ await page.locator('#next').click();
+ await expect(page.locator('#counter')).toHaveText('2 / 16');
+ await page.locator('#prev').click();
+ await expect(page.locator('#counter')).toHaveText('1 / 16');
+ await page.setViewportSize({width:390,height:844});
+ await page.locator('#chapters').selectOption('14');
+ await page.getByRole('button',{name:'放大閱讀：第十五回',exact:true}).click();
+ await expect(page.locator('#zoom')).toBeVisible();
+ await expect(page.locator('#zoom-counter')).toHaveText('15 / 16');
+ await page.locator('#zoom-next').click();
+ await expect(page.locator('#zoom-counter')).toHaveText('16 / 16');
+ await expect(page.locator('#zoom-next')).toBeDisabled();
+ await expect(page.locator('#zoom-image')).toHaveAttribute('alt','第十六回');
+ await page.locator('#zoom-close').click();
+ await expect(page.locator('#zoom')).toBeHidden();
+ await expect(page.locator('#counter')).toHaveText('16 / 16');
+ await page.locator('#copy-page').click();
+ const copied=await page.evaluate(()=>window.copiedComicUrl);
+ expect(copied).toMatch(/#page-16$/);
+ const reopened=await page.context().newPage();
+ await reopened.goto(copied,{waitUntil:'domcontentloaded'});
+ await expect(reopened.locator('#counter')).toHaveText('16 / 16');
+ await reopened.close();
+ await page.locator('.reader-exits a').last().click();
+ await expect(page.locator('article[data-book-id="xia-ke-xing"]')).toBeVisible();
+ await page.goto('books/jiankangjie-tingquanyin/comic/',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#counter')).toHaveText('1 / 39');
+ await page.locator('#book .page-button').first().click();
+ await expect(page.locator('#zoom-counter')).toHaveText('1 / 39');
+ await page.locator('#zoom-next').click();
+ await expect(page.locator('#zoom-counter')).toHaveText('2 / 39');
+ await page.locator('#zoom-prev').click();
+ await expect(page.locator('#zoom-counter')).toHaveText('1 / 39');
+ await page.locator('#zoom-close').click();
+ await expect(page.locator('#zoom')).toBeHidden();
+ expect(errors).toEqual([]);
+});
