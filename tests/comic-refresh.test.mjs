@@ -22,3 +22,19 @@ test('activation never waits for a remote fetch or a client navigation',async()=
 test('offline activation preserves cached reading pages',async()=>{
  const r=await activate(true);assert.equal(r.pages.get(comic),'old source caption');assert.equal(r.requests.length,0);assert.equal(r.navigations.length,0);
 });
+
+test('both reader templates provide the shared zoom controls and the shelf matches the comic',()=>{
+ const get=path=>fs.readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ for(const slug of ['xia-ke-xing','jiankangjie-tingquanyin']){
+  const html=get('books/'+slug+'/comic/index.html');
+  const zoom=html.match(/<dialog id="zoom"[^>]*>([\s\S]*?)<\/dialog>/)?.[1];
+  assert.ok(zoom,slug+' has a zoom dialog');
+  for(const id of ['zoom-title','zoom-size','zoom-close','zoom-prev','zoom-counter','zoom-next','zoom-scroll','zoom-image'])
+   assert.equal([...zoom.matchAll(new RegExp('id="'+id+'"','g'))].length,1,slug+' has one '+id);
+ }
+ const xia=JSON.parse(get('books/xia-ke-xing/comic/pages.json')).pages;
+ assert.deepEqual(xia.slice(-2).map(({chapter,title})=>[chapter,title]),[[15,'第十五回'],[16,'第十六回']]);
+ assert.equal(xia.length,16);
+ assert.equal(new Set(xia.map(x=>x.imageUrl)).size,16);
+ assert.match(get('comics/index.html'),/data-book-id="xia-ke-xing"[^\n]*漫畫版全十六回/);
+});
