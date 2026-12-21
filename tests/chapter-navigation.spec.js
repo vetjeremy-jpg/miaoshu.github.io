@@ -72,7 +72,7 @@ for (const width of [320,375,390,430,1280]) {
  test(`compact reading dock works at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:844});
   await page.route('https://**/*',r=>r.abort());
-  await page.goto('books/liangzhongtiankong/?chapter=1#chapter-2',{waitUntil:'domcontentloaded'});
+  await page.goto('books/liangzhongtiankong/#chapter-2',{waitUntil:'domcontentloaded'});
   const dock=page.getByRole('group',{name:'快速閱讀工具'});
   const settings=dock.getByText('閱讀設定',{exact:true});
   const next=dock.getByRole('button',{name:'下一章'});
