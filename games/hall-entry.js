@@ -1,4 +1,4 @@
-import {cue,entranceCueMs} from './action-audio.mjs?v=glass-slide2';
+import {cue,entranceCueMs} from './action-audio.mjs?v=glass-slide3';
 (() => {
   const entrance=document.getElementById('hall-entry');
   const gate=document.getElementById('hall-gate');
@@ -44,7 +44,16 @@ import {cue,entranceCueMs} from './action-audio.mjs?v=glass-slide2';
     const draw=()=>{
       gate.classList.add('glass-drawing');
       unlock();
-      cue(behavior==='instant'?'glass-slide-reduced':'glass-slide');
+      const toSeconds=s=>parseFloat(s)/(s.trim().endsWith('ms')?1000:1);
+      const seconds=behavior==='instant' ? .23 : Math.max(.23,...Array.from(
+        gate.querySelectorAll('.play-deck > .play-card'),card=>{
+          const style=getComputedStyle(card,'::after');
+          const index=style.transitionProperty.split(',').findIndex(p=>p.trim()==='transform');
+          if(index<0)return 0;
+          const time=value=>{const parts=value.split(',');return toSeconds(parts[index%parts.length])||0;};
+          return time(style.transitionDuration)+time(style.transitionDelay);
+        }));
+      cue('glass-slide',{slideSeconds:seconds});
       setTimeout(()=>gate.classList.remove('glass-drawing'),5100);
     };
     showList(behavior,true);
