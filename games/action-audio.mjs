@@ -19,13 +19,12 @@ const sounds={
  tile:[[242,0,.048,.078,'triangle'],[330,.041,.066,.05,'sine']],
  done:[[330,0,.13,.061,'sine'],[440,.07,.15,.059,'sine'],[660,.15,.24,.057,'sine']]
 };
-export const entranceCueMs=Math.ceil(1000*Math.max(...sounds.entrance.map(([,delay,length])=>delay+length+.01)));
+const entranceCueMs=Math.ceil(1000*Math.max(...sounds.entrance.map(([,delay,length])=>delay+length+.01)));
 let ctx=null,request=null,serial=0;
 const voices=new Set();
 // The glass rides a rail: filtered friction, followed by a soft, short seat.
 let railBuffer=null;
-function glassSlide(slide){
- const t=ctx.currentTime;
+function glassSlide(slide,t){
  if(!railBuffer){
   railBuffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*5.1),ctx.sampleRate);
   const data=railBuffer.getChannelData(0);
@@ -50,14 +49,15 @@ function glassSlide(slide){
  rail.start(t);rail.stop(t+slide);
  return slide;
 }
-export function cue(name,{slideSeconds=.23}={}){
+export function cue(name,{slideSeconds=.23,delaySeconds=0}={}){
  const glass=name==='glass-slide';
  const notes=glass?[[875,0,.11,.014,'sine',790],[415,.008,.075,.027,'triangle',350]]:sounds[name], Audio=window.AudioContext||window.webkitAudioContext;
  if(!notes||!Audio||document.hidden)return;
  const id=++serial;
  function play(){
   if(id!==serial||document.hidden||ctx?.state!=='running')return;
-  const t=ctx.currentTime+(glass?glassSlide(Math.max(.15,Math.min(5,slideSeconds)))-.008:0);
+  const started=ctx.currentTime;
+  const t=started+(glass?delaySeconds+glassSlide(Math.max(.15,Math.min(5,slideSeconds)),started+delaySeconds)-.008:0);
   for(const [freq,delay,length,gain,shape,end=freq,attack=.008] of notes){
    if(voices.size>=(glass?13:10))break;
    const o=ctx.createOscillator(),v=ctx.createGain(),a=t+delay;
@@ -69,15 +69,32 @@ export function cue(name,{slideSeconds=.23}={}){
    o.onended=()=>{voices.delete(o);o.disconnect();v.disconnect();};
    o.start(a);o.stop(a+length+.01);
   }
+  if(name==='entrance')return {ctx,id,end:started+(entranceCueMs+25)/1000};
  }
  try{
   ctx??=new Audio();
-  if(ctx.state==='running')play();
+  if(ctx.state==='running')return play();
   else{
    if(!request)request=Promise.resolve(ctx.resume()).finally(()=>{request=null;});
-   void request.then(play).catch(()=>{});
+   return request.then(play).catch(()=>{});
   }
  }catch{}
+}
+export async function afterEntrance(start){
+ // A blocked audio device must never block the visual entry.
+ const scheduled=serial;
+ let fallback;
+ const ended=await Promise.race([Promise.resolve(start),new Promise(resolve=>{fallback=setTimeout(resolve,650);})]);
+ clearTimeout(fallback);
+ if(!ended){if(serial===scheduled)serial++;return;}
+ await new Promise(resolve=>{
+  const poll=()=>{
+   const remaining=ended.end-ended.ctx.currentTime;
+   if(remaining<=0||document.hidden||ended.ctx.state!=='running'||serial!==ended.id){resolve();return;}
+   setTimeout(poll,Math.max(10,remaining*1000));
+  };
+  poll();
+ });
 }
 function silence(){
  serial++;for(const o of voices){try{o.stop();}catch{}}
