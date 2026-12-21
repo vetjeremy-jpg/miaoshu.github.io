@@ -24,10 +24,10 @@ let ctx=null,request=null,serial=0;
 const voices=new Set();
 // The glass rides a rail: filtered friction, followed by a soft, short seat.
 let railBuffer=null;
-function glassSlide(reduced){
- const t=ctx.currentTime, slide=reduced ? .23 : 2.15;
+function glassSlide(slide){
+ const t=ctx.currentTime;
  if(!railBuffer){
-  railBuffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*2.2),ctx.sampleRate);
+  railBuffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*5.1),ctx.sampleRate);
   const data=railBuffer.getChannelData(0);
   let low=0;
   for(let i=0;i<data.length;i++){
@@ -50,14 +50,14 @@ function glassSlide(reduced){
  rail.start(t);rail.stop(t+slide);
  return slide;
 }
-export function cue(name){
- const glass=name==='glass-slide'||name==='glass-slide-reduced';
+export function cue(name,{slideSeconds=.23}={}){
+ const glass=name==='glass-slide';
  const notes=glass?[[875,0,.11,.014,'sine',790],[415,.008,.075,.027,'triangle',350]]:sounds[name], Audio=window.AudioContext||window.webkitAudioContext;
  if(!notes||!Audio||document.hidden)return;
  const id=++serial;
  function play(){
   if(id!==serial||document.hidden||ctx?.state!=='running')return;
-  const t=ctx.currentTime+(glass?glassSlide(name==='glass-slide-reduced')-.036:0);
+  const t=ctx.currentTime+(glass?glassSlide(Math.max(.15,Math.min(5,slideSeconds)))-.008:0);
   for(const [freq,delay,length,gain,shape,end=freq,attack=.008] of notes){
    if(voices.size>=(glass?13:10))break;
    const o=ctx.createOscillator(),v=ctx.createGain(),a=t+delay;
