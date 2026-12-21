@@ -89,3 +89,17 @@ html[data-reading-theme="paper"] .chapter-body p.moonlit-saved-line{background:l
 
 /* Reader width safeguards migrated from legacy moonlight responsive QA */
 @media(max-width:650px){:is(.chapter-tools,.reader-controls){max-width:100%}}
+
+/* Compact shared reader controls, no extra network requests. */
+.moonlit-reader-dock.reader-dock-v2{left:50%;right:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);gap:2px;padding:4px 6px;width:max-content;max-width:calc(100vw - 24px)}
+.reader-dock-v2 button,.reader-dock-v2 summary{min-width:44px;min-height:44px;padding:0 10px;border-radius:22px;font:600 14px/1 system-ui,sans-serif;white-space:nowrap}
+.reader-dock-v2 button:disabled{opacity:.35}
+.reader-dock-v2 summary{display:grid;align-items:center;list-style:none;color:#dcc9a6;cursor:pointer}
+.reader-dock-v2 summary::-webkit-details-marker{display:none}
+.reader-dock-v2 .reader-dock-menu{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);box-sizing:border-box;width:min(280px,calc(100vw - 24px));max-height:48dvh;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:8px;background:#102235;border:1px solid #e4d2af55;border-radius:16px;box-shadow:0 10px 24px #0004}
+.reader-dock-v2 details:not([open]) .reader-dock-menu{display:none}
+body:has(.reader-dock-v2) .reader-audio-quick{display:none}
+body:not(:has(#audiobook-player,#audiobook-launcher)) .reader-dock-v2 [data-act="audio"],body:not(:has(.reader-shelf,#reading-list-title)) .reader-dock-v2 [data-act="shelf"]{display:none}
+html[data-reading-theme="paper"] .reader-dock-v2 .reader-dock-menu{background:#faf6ee}
+html[data-reading-theme="paper"] .reader-dock-v2 summary{color:#604824}
+.reader-dock-v2 summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}

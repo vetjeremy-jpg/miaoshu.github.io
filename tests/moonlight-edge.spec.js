@@ -25,6 +25,7 @@ for(const width of [320,390,1280]){
   const saved=await measure();
   expect(saved.lines).toEqual(initial.lines);
   const focus=page.locator('.moonlit-reader-dock [data-act="focus"]');
+  await page.locator('.reader-dock-settings summary').click();
   await focus.click();
   await expect(button).toBeHidden();
   await expect(collection).toBeHidden();
