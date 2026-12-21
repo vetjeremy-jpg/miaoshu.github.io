@@ -261,6 +261,8 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(page.locator('#video-jump-status a')).toHaveAttribute('href',new RegExp('video='+fourth));
 
  await page.goto(timedLink);
+ await expect(more).not.toHaveAttribute('open','');
+ await toggle.click();
  await expect(speed).toHaveValue('1.5');
  await expect(frame).toHaveAttribute('data-seek-position','42');
  await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',fourth);
