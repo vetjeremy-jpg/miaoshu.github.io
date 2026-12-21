@@ -21,15 +21,45 @@ const sounds={
 };
 let ctx=null,request=null,serial=0;
 const voices=new Set();
+// The glass rides a rail: filtered friction, followed by a soft, short seat.
+let railBuffer=null;
+function glassSlide(reduced){
+ const t=ctx.currentTime, slide=reduced?.23:2.15;
+ railBuffer??=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*2.2),ctx.sampleRate);
+ if(!railBuffer.ready){
+  const data=railBuffer.getChannelData(0);
+  let low=0;
+  for(let i=0;i<data.length;i++){
+   low=.86*low+.14*(Math.random()*2-1);
+   data[i]=low*(.80+.20*Math.sin(i/ctx.sampleRate*2*Math.PI*32));
+  }
+  railBuffer.ready=true;
+ }
+ const rail=ctx.createBufferSource(),band=ctx.createBiquadFilter(),level=ctx.createGain();
+ rail.buffer=railBuffer;
+ band.type='bandpass';band.Q.value=.52;
+ band.frequency.setValueAtTime(1220,t);
+ band.frequency.exponentialRampToValueAtTime(430,t+slide);
+ level.gain.setValueAtTime(.00035,t);
+ level.gain.linearRampToValueAtTime(.17,t+slide*.15);
+ level.gain.linearRampToValueAtTime(.095,t+slide*.59);
+ level.gain.exponentialRampToValueAtTime(.00035,t+slide);
+ rail.connect(band);band.connect(level);level.connect(ctx.destination);
+ voices.add(rail);
+ rail.onended=()=>{voices.delete(rail);rail.disconnect();band.disconnect();level.disconnect();};
+ rail.start(t);rail.stop(t+slide);
+ return slide;
+}
 export function cue(name){
- const notes=sounds[name], Audio=window.AudioContext||window.webkitAudioContext;
+ const glass=name==='glass-slide'||name==='glass-slide-reduced';
+ const notes=glass?[[875,0,.11,.014,'sine',790],[415,.008,.075,.027,'triangle',350]]:sounds[name], Audio=window.AudioContext||window.webkitAudioContext;
  if(!notes||!Audio||document.hidden)return;
  const id=++serial;
  function play(){
   if(id!==serial||document.hidden||ctx?.state!=='running')return;
-  const t=ctx.currentTime;
+  const t=ctx.currentTime+(glass?glassSlide(name==='glass-slide-reduced')-.036:0);
   for(const [freq,delay,length,gain,shape,end=freq,attack=.008] of notes){
-   if(voices.size>=10)break;
+   if(voices.size>=(glass?13:10))break;
    const o=ctx.createOscillator(),v=ctx.createGain(),a=t+delay;
    o.type=shape;o.frequency.setValueAtTime(freq,a);o.frequency.exponentialRampToValueAtTime(end,a+length);
    v.gain.setValueAtTime(.00035,a);v.gain.linearRampToValueAtTime(gain,a+attack);
