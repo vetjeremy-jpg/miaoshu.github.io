@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{if(sessionStorage.getItem('moonlit-hall-unsealed-v4')==='1')document.documentElement.classList.add('hall-resuming')}catch{}</script>
+<script>try{const k='moonlit-hall-unsealed-v4',home=new URL('../',location.href),from=document.referrer?new URL(document.referrer):null;if(from&&from.origin===home.origin&&[home.pathname,home.pathname+'index.html'].includes(from.pathname))sessionStorage.removeItem(k);if(sessionStorage.getItem(k)==='1')document.documentElement.classList.add('hall-resuming')}catch{}</script>
 <meta name="theme-color" content="#090e13">
 <meta name="description" content="喵叔的月光遊戲館。推理、掌舵、攝影與節奏，挑一款開始玩。">
 <title>月光遊戲館｜喵叔 Moonlit Stories</title>
@@ -62,6 +62,16 @@
   transition:transform 2.15s cubic-bezier(.40,.04,.36,1) var(--glass-delay),opacity .12s linear calc(var(--glass-delay) + 2.13s)
 }
 .hall-gate[data-sealed] .play-deck > .play-card::after{opacity:1;transform:translateY(0);transition:none}
+/* Compositing live backdrop blur on seven moving panes can stall a cold frame.
+   Keep glass blur while sealed and use a translucent frosted glaze while sliding. */
+.hall-gate:not([data-sealed]) .play-deck > .play-card::after{
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+ background:radial-gradient(ellipse at 0 0,#eff6ff38,transparent 61%),linear-gradient(145deg,#dbe5f54a,#a7b8cd31 54%,#252e4642);
+}
+.hall-gate.glass-drawing .play-deck > .play-card{contain:paint}
+.hall-gate.glass-drawing .play-deck > .play-card::after,
+.hall-gate.glass-drawing .play-deck > .play-card::before{will-change:transform,opacity}
+
 .hall-resuming .hall-gate[data-sealed] .play-deck > .play-card::after{opacity:0;transform:translateY(104%)}
 .hall-resuming .hall-gate[data-sealed] .play-deck > .play-card > *{filter:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
@@ -163,7 +173,7 @@
     </div>
   </div>
   <button type="button" id="hall-entry" aria-label="入口：點同心圓圓心進入遊戲館" aria-controls="more-games cases" aria-expanded="false"><span aria-hidden="true"></span></button>
-  <svg class="cover-guide" aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><marker id="cover-guide-tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M1 1 L6 3.5 L1 6" fill="none" stroke="#fff0bf" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.15"/></marker></defs><g class="cover-activation-rings"></g><g class="cover-guide-lines"><path class="cover-trace" d="M 30 49 L 48 66"/></g></svg>
+  <svg class="cover-guide" aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><marker id="cover-guide-tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M1 1 L6 3.5 L1 6" fill="none" stroke="#fff0bf" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.15"/></marker></defs><g class="cover-activation-rings"></g><g class="cover-guide-lines"><path class="cover-trace" visibility="hidden"/></g></svg>
 </section>
 <section class="wrap play-menu" id="more-games" aria-labelledby="play-menu-title">
   <header><h2 id="play-menu-title" tabindex="-1">選一款，直接開玩</h2><p id="hall-entry-note">請點封面同心圓的亮點進入遊戲</p><p>每款都有第一步提示，不用安裝。</p></header>
@@ -198,8 +208,8 @@
 </main>
 <dialog id="dialog"><form method="dialog" class="dialog"><p class="kicker" id="dialog-tag"></p><h3 id="dialog-title"></h3><div id="dialog-body"></div><button id="dialog-close" class="bare" value="close">關閉</button></form></dialog>
 <footer class="wrap"><span>喵叔 · Moonlit Stories</span><span>架空港城與人物 · 單人遊戲</span></footer>
-<script type="module" src="./hall-entry.js?v=harbor-picker1"></script>
-<script type="module" src="./cover-guide.mjs?v=entry-next-to-question1"></script>
+<script type="module" src="./hall-entry.js?v=glass-pulse2"></script>
+<script type="module" src="./cover-guide.mjs?v=guide-ready1"></script>
 <script type="module" src="./harbor.mjs?v=old-pier-rain2"></script>
 </body>
 </html>

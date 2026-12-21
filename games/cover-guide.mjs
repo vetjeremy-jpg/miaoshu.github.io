@@ -14,13 +14,13 @@ const layouts={
 const path=guide.querySelector('.cover-trace');
 function lay(){
  const b=cover.getBoundingClientRect(),a=art.getBoundingClientRect();
- if(!b.width||!a.width)return;
+ const r=label.getBoundingClientRect();
+ if(!b.width||!a.width||!r.width||!r.height||!guide.clientWidth||!guide.clientHeight){path.setAttribute('visibility','hidden');return;}
  const mobile=window.innerWidth<=670;
  const x=a.x-b.x+a.width*(mobile?.478:.504),y=a.y-b.y+a.height*(mobile?.697:.681);
  cover.style.setProperty('--ring-x',x+'px');
  cover.style.setProperty('--ring-y',y+'px');
  guide.setAttribute('viewBox',`0 0 ${guide.clientWidth} ${guide.clientHeight}`);
- const r=label.getBoundingClientRect();
  const table=mobile?layouts.phone:layouts.wide;
  rings.forEach((ring,i)=>{
   const [rx,ry,offset]=table[i];
@@ -31,6 +31,7 @@ function lay(){
  const dx=x-startX,dy=y-startY,ratio=9/Math.max(9,Math.hypot(dx,dy));
  const endX=x-dx*ratio,endY=y-dy*ratio;
  path.setAttribute('d',`M ${startX} ${startY} L ${endX} ${endY}`);
+ path.removeAttribute('visibility');
 }
 lay();
 if('ResizeObserver' in window){const observer=new ResizeObserver(lay);[cover,art,label].forEach(e=>observer.observe(e));}
