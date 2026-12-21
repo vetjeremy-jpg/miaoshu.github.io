@@ -180,7 +180,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  dock.classList.add('reader-dock-v2');
  dock.innerHTML=`<button type="button" data-act="prev" aria-label="上一章" title="上一章（[）">‹</button><button type="button" data-act="toc">目錄</button><details class="reader-dock-settings"><summary>閱讀設定</summary><div class="reader-dock-menu"><button type="button" data-act="smaller" aria-label="縮小文字">A−</button><button type="button" data-act="larger" aria-label="放大文字">A＋</button><button type="button" data-act="reset">還原字級</button><button type="button" data-act="spacing">切換行距</button><button type="button" data-act="focus" aria-label="切換專注閱讀">◐</button><button type="button" data-act="shelf">我的書籤</button><button type="button" data-act="audio">有聲閱讀</button></div></details><button type="button" data-act="next" aria-label="下一章" title="下一章（]）">›</button><span class="reading-percent" aria-live="off">0%</span>`;
  const dockSettings=dock.querySelector('details');
- function dockJump(target){if(!target)return;if(focused)focus.click();dockSettings.open=false;target.scrollIntoView({block:'start'});target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}
+ function dockJump(target,control){if(!target)return;if(focused)focus.click();dockSettings.open=false;target.scrollIntoView({block:'start'});if(!control)target.setAttribute('tabindex','-1');(control||target).focus({preventScroll:true});}
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&dockSettings.open){event.preventDefault();dockSettings.open=false;dockSettings.querySelector('summary').focus();}});
  document.addEventListener('pointerdown',event=>{if(dockSettings.open&&!dock.contains(event.target))dockSettings.open=false;});
  document.body.append(dock);
@@ -210,7 +210,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
    case 'spacing':spacing.click();break;
    case 'toc':{const toc=document.getElementById('toc');if(!toc)break;if(focused)focus.click();dockSettings.open=false;if(location.hash!=='#toc')history.pushState(null,'','#toc');jumpToTarget(toc);break;}
    case 'shelf':dockJump(document.querySelector('.reader-shelf')||document.getElementById('reading-list-title'));break;
-   case 'audio':dockJump(document.getElementById('audiobook-player')||document.getElementById('audiobook-launcher'));break;
+   case 'audio':{const player=document.getElementById('audiobook-player')||document.getElementById('audiobook-launcher');dockJump(player,player?.querySelector('#audio-play,.audiobook-launch-button'));break;}
   }
  });
  document.addEventListener('keydown',event=>{
