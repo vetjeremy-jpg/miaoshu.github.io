@@ -11,7 +11,7 @@ test('chapter share cancellation and failure show feedback and restore control',
  await page.goto('books/jiankangjie-tingquanyin/',{waitUntil:'domcontentloaded'});const share=page.locator('#chapter-1 .chapter-tools button').first();await share.click();await expect(page.locator('#chapter-1 .chapter-share-feedback')).toContainText('已取消分享');await expect(share).toBeEnabled();
  await page.evaluate(()=>window.testShareError='NotAllowedError');await share.click();await expect(page.locator('#chapter-1 .chapter-share-feedback')).toContainText('分享未完成');await expect(share).toBeEnabled();
 });
-test('video supports stop, reload and a selected-video URL with muted autoplay on entry',async({page})=>{
+test('video supports stop, reload and a selected-video URL with a full-size poster before playback',async({page})=>{
  await page.route('**/www.youtube-nocookie.com/embed/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><p>Player fixture</p>'}));
  await page.route('https://www.youtube.com/iframe_api',route=>route.fulfill({contentType:'text/javascript',body:`
    window.YT={Player:class {
@@ -53,6 +53,9 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
    window.onYouTubeIframeAPIReady();
  `}));
  await page.goto('videos/',{waitUntil:'domcontentloaded'});const apiParams='&enablejsapi=1&origin='+encodeURIComponent(new URL(page.url()).origin);const firstId=await page.locator('.video-pick').first().getAttribute('data-video');
+ await expect(page.locator('#screen')).toHaveCSS('background-size','cover');
+ await expect(page.locator('#screen iframe')).toHaveCount(0);
+ await page.locator('#play-video').click();
  await expect(page.locator('#screen iframe')).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+firstId+'?autoplay=1&playsinline=1&controls=0&loop=1&playlist='+firstId+'&mute=1'+apiParams);
  const frame=page.locator('#screen iframe');
  await page.setViewportSize({width:360,height:800});
@@ -231,7 +234,7 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await page.getByRole('button',{name:'重新載入影片',exact:true}).click();
  await expect(frame).toHaveAttribute('data-seek-position','43');
  await expect(mute).toBeEnabled();await page.getByRole('button',{name:'■ 停止播放',exact:true}).click();await expect(page.locator('#screen iframe')).toHaveCount(0);
- await page.reload();await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',id);await expect(page.locator('#screen iframe')).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&controls=0&loop=1&playlist='+id+'&mute=1'+apiParams);await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));await expect(page.locator('#screen iframe')).toHaveCount(0);
+ await page.reload();await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',id);await expect(page.locator('#screen iframe')).toHaveCount(0);await page.locator('#play-video').click();await expect(page.locator('#screen iframe')).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&controls=0&loop=1&playlist='+id+'&mute=1'+apiParams);await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));await expect(page.locator('#screen iframe')).toHaveCount(0);
  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));await expect(page.locator('#screen iframe')).toHaveAttribute('src',new RegExp(id));
  const jump=page.getByRole('spinbutton',{name:'影片編號'});
  await jump.fill('0');
