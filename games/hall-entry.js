@@ -1,4 +1,4 @@
-import {cue,afterEntrance} from './action-audio.mjs?v=glass-slide4';
+import {cue,afterEntrance} from './action-audio.mjs?v=glass-pulse1';
 (() => {
   const entrance=document.getElementById('hall-entry');
   const gate=document.getElementById('hall-gate');
@@ -55,7 +55,7 @@ import {cue,afterEntrance} from './action-audio.mjs?v=glass-slide4';
         }).filter(Boolean);
       const delay=tracks.length?Math.min(...tracks.map(track=>track.start)):0;
       const end=tracks.length?Math.max(...tracks.map(track=>track.end)):.23;
-      cue('glass-slide',{slideSeconds:end-delay,delaySeconds:delay});
+      cue('glass-activate',{slideSeconds:end-delay,delaySeconds:delay});
       setTimeout(()=>gate.classList.remove('glass-drawing'),5100);
     };
     showList(behavior,true);
@@ -72,20 +72,27 @@ import {cue,afterEntrance} from './action-audio.mjs?v=glass-slide4';
     wait();
   }
   const home=document.getElementById('hall-home-top');
-  home?.addEventListener('click',()=>{
-    try{sessionStorage.removeItem(key);}catch{}
+  const forget=()=>{try{sessionStorage.removeItem(key);}catch{}};
+  const remembered=()=>{try{return sessionStorage.getItem(key)==='1';}catch{return false;}};
+  home?.addEventListener('click',event=>{
+    if(event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)forget();
   });
-  let resumed=false;
-  try{resumed=sessionStorage.getItem(key)==='1';}catch{}
-  if(resumed){
+  const here=new URL('./',location.href);
+  const referenced=(document.referrer?new URL(document.referrer):null);
+  const homeURL=home?new URL(home.getAttribute('href'),location.href):null;
+  if(referenced&&homeURL&&referenced.origin===homeURL.origin&&
+      [homeURL.pathname,new URL('index.html',homeURL).pathname].includes(referenced.pathname))forget();
+  if(remembered()){
     unlock();
-    const here=new URL('./',location.href);
-    try{
-      const previous=new URL(document.referrer);
-      if(!location.hash&&previous.origin===here.origin&&previous.pathname!==here.pathname&&previous.pathname.startsWith(here.pathname)&&previous.pathname!==here.pathname+'index.html')
-        requestAnimationFrame(()=>showList('instant',true));
-    }catch{}
-  }
+    if(referenced&&!location.hash&&referenced.origin===here.origin&&
+        referenced.pathname!==here.pathname&&referenced.pathname.startsWith(here.pathname)&&
+        referenced.pathname!==here.pathname+'index.html')
+      requestAnimationFrame(()=>showList('instant',true));
+  }else document.documentElement.classList.remove('hall-resuming');
+  // A tab restored after leaving for the website home must restart all hall state.
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted&&(opened||opening)&&!remembered())location.reload();
+  });
   // Let this first click jump directly even while the case module is loading.
   document.getElementById("harbor-picker")?.addEventListener("click",e=>{
    if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -109,3 +116,4 @@ import {cue,afterEntrance} from './action-audio.mjs?v=glass-slide4';
     scroll=setTimeout(()=>revealGlass(behavior,finished),810);
   });
 })();
+

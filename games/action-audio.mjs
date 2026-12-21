@@ -22,44 +22,61 @@ const sounds={
 const entranceCueMs=Math.ceil(1000*Math.max(...sounds.entrance.map(([,delay,length])=>delay+length+.01)));
 let ctx=null,request=null,serial=0;
 const voices=new Set();
-// The glass rides a rail: filtered friction, followed by a soft, short seat.
-let railBuffer=null;
-function glassSlide(slide,t){
- if(!railBuffer){
-  railBuffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*5.1),ctx.sampleRate);
-  const data=railBuffer.getChannelData(0);
-  let low=0;
-  for(let i=0;i<data.length;i++){
-   low=.86*low+.14*(Math.random()*2-1);
-   data[i]=low*(.80+.20*Math.sin(i/ctx.sampleRate*2*Math.PI*32));
-  }
+// Original mechanism cue: the latch releases, the drive starts and glides to rest.
+const activationBuffers=new Map();
+function activationBuffer(duration){
+ const key=Math.round(duration*1000);
+ if(activationBuffers.has(key))return activationBuffers.get(key);
+ const sampleRate=24000, n=Math.ceil(duration*sampleRate);
+ const clip=ctx.createBuffer(1,n,sampleRate), pcm=clip.getChannelData(0);
+ const twoPI=2*Math.PI;
+ const short=duration<.4;
+ let random=72911, rough=0, low=0, phase=0, sheen=0, drivePhase=0;
+ for(let i=0;i<n;i++){
+  const t=i/sampleRate,p=t/duration;
+  const wake=Math.min(1,t/(short?.042:.19));
+  const coast=Math.pow(Math.max(0,1-p),.60);
+  const stop=Math.min(1,(duration-t)/(short?.036:.24));
+  const freq=133+105*(1-Math.exp(-t/(short?.04:.29)))-55*p*p;
+  phase+=twoPI*freq/sampleRate;
+  sheen+=twoPI*(freq*2.07+4*Math.sin(twoPI*.55*t))/sampleRate;
+  random=(Math.imul(random,1664525)+1013904223)>>>0;
+  rough+=.11*((random/4294967296*2-1)-rough);
+  low+=.024*(rough-low);
+  const motion=.81+.12*Math.sin(twoPI*2.25*t)+.07*Math.sin(twoPI*4.7*t);
+  const running=(.045*Math.sin(phase)+.009*Math.sin(sheen)+.063*(rough-low))*motion*wake*coast;
+  const release=t*(short?39:16);
+  const detail=(.010*Math.sin(twoPI*565*t)+.003*Math.sin(twoPI*825*t))*release*Math.exp(1-release)*Math.min(1,t/.058);
+  const glint=Math.max(0,t-(short?.024:.115));
+  const glassEnvelope=Math.min(1,glint/.055)*Math.exp(-glint/(short?.044:.105));
+  const glass=(.011*Math.sin(twoPI*920*glint)+.003*Math.sin(twoPI*1464*glint))*glassEnvelope;
+  // An idling engine's low, close-spaced pulses, without its rising rev.
+  drivePhase+=twoPI*(49+6*Math.sin(Math.PI*p))/sampleRate;
+  const pulse=.85+.15*Math.cos(drivePhase+.35*Math.sin(t*twoPI*3.1));
+  const undertone=(.010*Math.sin(drivePhase)+.004*Math.sin(2*drivePhase+.4))*wake*coast;
+  pcm[i]=(running*pulse+undertone+detail+glass)*stop*2.32;
  }
- const rail=ctx.createBufferSource(),band=ctx.createBiquadFilter(),level=ctx.createGain();
- rail.buffer=railBuffer;
- band.type='bandpass';band.Q.value=.52;
- band.frequency.setValueAtTime(1220,t);
- band.frequency.exponentialRampToValueAtTime(430,t+slide);
- level.gain.setValueAtTime(.00035,t);
- level.gain.linearRampToValueAtTime(.17,t+slide*.15);
- level.gain.linearRampToValueAtTime(.095,t+slide*.59);
- level.gain.exponentialRampToValueAtTime(.00035,t+slide);
- rail.connect(band);band.connect(level);level.connect(ctx.destination);
- voices.add(rail);
- rail.onended=()=>{voices.delete(rail);rail.disconnect();band.disconnect();level.disconnect();};
- rail.start(t);rail.stop(t+slide);
- return slide;
+ activationBuffers.set(key,clip);
+ return clip;
+}
+function playActivation(duration,delay){
+ const clip=activationBuffer(duration);
+ const node=ctx.createBufferSource();
+ node.buffer=clip;node.connect(ctx.destination);voices.add(node);
+ node.onended=()=>{voices.delete(node);node.disconnect();};
+ node.start(ctx.currentTime+delay);
 }
 export function cue(name,{slideSeconds=.23,delaySeconds=0}={}){
- const glass=name==='glass-slide';
- const notes=glass?[[875,0,.11,.014,'sine',790],[415,.008,.075,.027,'triangle',350]]:sounds[name], Audio=window.AudioContext||window.webkitAudioContext;
+ const glass=name==='glass-activate';
+ const notes=glass?[]:sounds[name], Audio=window.AudioContext||window.webkitAudioContext;
  if(!notes||!Audio||document.hidden)return;
  const id=++serial;
  function play(){
   if(id!==serial||document.hidden||ctx?.state!=='running')return;
-  const started=ctx.currentTime;
-  const t=started+(glass?delaySeconds+glassSlide(Math.max(.15,Math.min(5,slideSeconds)),started+delaySeconds)-.008:0);
+  if(glass)return playActivation(Math.max(.15,Math.min(5,slideSeconds)),delaySeconds);
+  const started=ctx.currentTime,t=started;
   for(const [freq,delay,length,gain,shape,end=freq,attack=.008] of notes){
-   if(voices.size>=(glass?13:10))break;
+   if(voices.size>=10)break;
    const o=ctx.createOscillator(),v=ctx.createGain(),a=t+delay;
    o.type=shape;o.frequency.setValueAtTime(freq,a);o.frequency.exponentialRampToValueAtTime(end,a+length);
    v.gain.setValueAtTime(.00035,a);v.gain.linearRampToValueAtTime(gain,a+attack);
@@ -69,7 +86,11 @@ export function cue(name,{slideSeconds=.23,delaySeconds=0}={}){
    o.onended=()=>{voices.delete(o);o.disconnect();v.disconnect();};
    o.start(a);o.stop(a+length+.01);
   }
-  if(name==='entrance')return {ctx,id,end:started+(entranceCueMs+25)/1000};
+  if(name==='entrance'){
+   const audioContext=ctx;
+   setTimeout(()=>{if(ctx!==audioContext||document.hidden)return;activationBuffer(4.608);activationBuffer(.23);},110);
+   return {ctx,id,end:started+(entranceCueMs+25)/1000};
+  }
  }
  try{
   ctx??=new Audio();
@@ -102,3 +123,4 @@ function silence(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();});
 window.addEventListener('pagehide',silence);
+
