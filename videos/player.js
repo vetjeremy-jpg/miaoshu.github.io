@@ -70,12 +70,18 @@ for(const button of [audio,fullscreenAudio]) {
 }
 fullscreenAudio.classList.add('video-fullscreen-audio');
 pause.classList.add('video-action-primary');
+const videoMore=document.createElement('details');
+videoMore.className='video-more-controls';
+const videoMoreToggle=document.createElement('summary');
+videoMoreToggle.textContent='更多播放選項';
+videoMore.append(videoMoreToggle);
 for(const [label,...actions] of [
-  ['播放與聲音',pause,audio],
-  ['音量調整',volumeDown,volumeUp,volumeSliderLabel],
+  ['播放與聲音',pause,audio,fullscreen],
+  ['常用音量',volumeSliderLabel],
+  ['音量調整',volumeDown,volumeUp],
   ['播放進度',rewind,forward],
   ['影片切換',previous,next],
-  ['觀看設定',fullscreen,quality],
+  ['觀看設定',quality],
   ['停止與重新載入',stop,retry]
 ]){
   const group=document.createElement('div');
@@ -83,8 +89,9 @@ for(const [label,...actions] of [
   group.setAttribute('role','group');
   group.setAttribute('aria-label',label);
   group.append(...actions);
-  controls.append(group);
+  if(label==='播放與聲音'||label==='常用音量')controls.append(group);else videoMore.append(group);
 }
+controls.append(videoMore);
 const speed=document.createElement('select');
 speed.className='video-action';
 const speedLabel=document.createElement('label');
@@ -405,7 +412,7 @@ function handlePlayerShortcut(event){
   }
   if(key==='q'){
     event.preventDefault();
-    if(!event.repeat){quality.focus({preventScroll:true});quality.click();}
+    if(!event.repeat){videoMore.open=true;quality.focus({preventScroll:true});quality.click();}
     return;
   }
   if(event.key==='PageUp'||event.key==='PageDown'){

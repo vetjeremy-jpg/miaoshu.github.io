@@ -57,16 +57,31 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  const frame=page.locator('#screen iframe');
  await page.setViewportSize({width:360,height:800});
  const controls=page.locator('.video-controls');
- const groupLabels=['播放與聲音','音量調整','播放進度','影片切換','觀看設定','停止與重新載入'];
- await expect(controls.getByRole('group')).toHaveCount(groupLabels.length);
- for(const label of groupLabels)await expect(controls.getByRole('group',{name:label,exact:true})).toHaveCount(1);
+ const more=controls.locator('.video-more-controls');
+ const toggle=more.locator('summary');
+ const primary=controls.getByRole('group',{name:'播放與聲音',exact:true});
+ await expect(toggle).toHaveText('更多播放選項');
+ await expect(more).not.toHaveAttribute('open','');
+ await expect(primary.getByRole('button')).toHaveCount(3);
+ await expect(controls.getByRole('slider',{name:'播放器音量'})).toBeVisible();
+ await expect(more.getByRole('button',{name:'快轉 5 秒'})).toBeHidden();
+ await expect(more.getByRole('combobox',{name:'播放速度'})).toBeHidden();
+ for(const width of [320,390]){
+   await page.setViewportSize({width,height:800});
+   const size=await controls.evaluate(el=>({
+     fits:el.getBoundingClientRect().right<=innerWidth && el.scrollWidth<=el.clientWidth+1,
+     heights:[...el.querySelectorAll('.video-control-group[aria-label="播放與聲音"] button,summary')].map(x=>x.getBoundingClientRect().height)
+   }));
+   expect(size.fits).toBe(true);
+   expect(Math.min(...size.heights)).toBeGreaterThanOrEqual(48);
+ }
+ await toggle.press('Enter');
+ await expect(more).toHaveAttribute('open','');
+ for(const label of ['音量調整','播放進度','影片切換','觀看設定','停止與重新載入'])
+   await expect(more.getByRole('group',{name:label,exact:true})).toBeVisible();
+ await toggle.click();
+ await expect(more).not.toHaveAttribute('open','');
  await expect(page.locator('#screen iframe')).toHaveCount(1);
- const layout=await controls.evaluate(element=>({
-   fits:element.getBoundingClientRect().right<=innerWidth,
-   minHeight:Math.min(...[...element.querySelectorAll('button')].map(button=>button.getBoundingClientRect().height))
- }));
- expect(layout.fits).toBe(true);
- expect(layout.minHeight).toBeGreaterThanOrEqual(48);
  await page.setViewportSize({width:1280,height:720});
  await expect(frame).toHaveAttribute('allowfullscreen','');
  await expect(frame).toHaveCSS('pointer-events','none');
@@ -80,6 +95,8 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(page.locator('#player > [role=status]')).toBeEmpty();
  await page.evaluate(()=>window.videoTestPlayer.events.onError());
  await expect(page.locator('#player > [role=status]')).toContainText('暫時無法播放');
+ await toggle.click();
+ await expect(more).toHaveAttribute('open','');
  await page.getByRole('button',{name:'重新載入影片',exact:true}).click();
  await expect(page.locator('#player > [role=status]')).toBeEmpty();
  const progress=page.getByRole('slider',{name:'影片播放進度'});
@@ -244,6 +261,8 @@ test('video supports stop, reload and a selected-video URL with muted autoplay o
  await expect(page.locator('#video-jump-status a')).toHaveAttribute('href',new RegExp('video='+fourth));
 
  await page.goto(timedLink);
+ await expect(more).not.toHaveAttribute('open','');
+ await toggle.click();
  await expect(speed).toHaveValue('1.5');
  await expect(frame).toHaveAttribute('data-seek-position','42');
  await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',fourth);
