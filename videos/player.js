@@ -531,8 +531,23 @@ function update(sync=false){
 previous.disabled=selected===0;
 next.disabled=selected===videos.length-1;
 buttons.forEach((b,i)=>i===selected?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));if(sync){const u=new URL(location.href);u.searchParams.set('video',videos[selected].id);u.searchParams.delete('t');try{history.replaceState(null,'',u)}catch{}}}
-function idle(message=''){controls.prepend(progressRow);hideExitButton();screen.classList.remove('video-fullscreen-fallback');serial++;resetPause();clearTimeout(timer);screen.removeAttribute('aria-busy');const play=document.createElement('button');play.type='button';play.className='play-primary';play.id='play-video';play.textContent='▶ 播放影片';play.onclick=embed;screen.replaceChildren(play);controls.hidden=true;status.textContent=message}
-function embed({muted=isMuted(),position=0}={}){startMuted=muted;resumePosition=position;const request=++serial;resetPause();clearTimeout(timer);status.textContent='正在載入影片…';screen.setAttribute('aria-busy','true');controls.hidden=false;const frame=document.createElement('iframe');
+function setIdlePoster(button){
+  const base='https://i.ytimg.com/vi/'+videos[selected].id+'/';
+  screen.classList.add('video-cover');
+  screen.style.backgroundImage='url("'+base+'hqdefault.jpg")';
+  const poster=new Image();
+  poster.onload=()=>{
+    if(poster.naturalWidth>=640&&button.parentElement===screen){
+      screen.style.backgroundImage='url("'+poster.src+'")';
+    }
+  };
+  poster.src=base+'maxresdefault.jpg';
+  const label=document.createElement('span');
+  label.textContent='▶ 播放影片';
+  button.replaceChildren(label);
+}
+function idle(message='',position=0){controls.prepend(progressRow);hideExitButton();screen.classList.remove('video-fullscreen-fallback');serial++;resetPause();clearTimeout(timer);screen.removeAttribute('aria-busy');const play=document.createElement('button');play.type='button';play.className='play-primary';play.id='play-video';play.textContent='▶ 播放影片';play.onclick=()=>embed({position,muted:startMuted});play.setAttribute('aria-label','播放短片 '+videos[selected].title);setIdlePoster(play);screen.replaceChildren(play);controls.hidden=true;status.textContent=message}
+function embed({muted=isMuted(),position=0}={}){screen.classList.remove('video-cover');screen.style.removeProperty('background-image');startMuted=muted;resumePosition=position;const request=++serial;resetPause();clearTimeout(timer);status.textContent='正在載入影片…';screen.setAttribute('aria-busy','true');controls.hidden=false;const frame=document.createElement('iframe');
 if(!showQuality){
   frame.style.pointerEvents='none';
   frame.tabIndex=-1;
@@ -616,9 +631,7 @@ jumpForm.addEventListener('submit',event=>{
   jumpStatus.textContent='';
   selectFromDirectory(number-1);
 });
-function autoplay(){embed({muted:true});}
 addEventListener('pagehide',()=>idle());
-addEventListener('pageshow',event=>{if(event.persisted)autoplay();});
 update();
-embed({muted:true,position:initialPosition});
+idle('',initialPosition);
 })();
