@@ -20,7 +20,7 @@ function render(i){
   img.onload=()=>{if(revision===loadId)art.replaceChildren(wrapper)};
   img.onerror=()=>{if(revision===loadId)status('這一頁暫時無法載入。',()=>render(page))};
   img.src=data.url;
-  seq.value=String(data.chapter);
+  seq.value=String(data.chapter);$('copy').textContent='複製連結';
   counter.textContent=(page+1)+' / '+items.length+' · '+data.title;
   prev.disabled=page===0;next.disabled=page===items.length-1;
   try{localStorage.setItem(key,String(data.chapter));localStorage.setItem(key+'-portrait-page',String(page))}catch{}
@@ -40,13 +40,21 @@ art.addEventListener('click',e=>{
  pending={timer:setTimeout(()=>{pending=null;turn(dir)},300)};
 });
 new ResizeObserver(()=>art.style.setProperty('--art-height',art.clientHeight+'px')).observe(art);
+$('copy').onclick=async()=>{
+ let message='本頁連結已複製';
+ try{await navigator.clipboard.writeText(location.href)}
+ catch{message='無法自動複製，請從網址列複製本頁連結'}
+ $('copy').textContent=message==='本頁連結已複製'?'已複製':'未複製';
+ $('copy').setAttribute('aria-live','polite');
+ $('copy').setAttribute('title',message);
+};
 function load(){
  status('正在載入章節…');const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),9000);
  fetch('pages.json',{signal:ctl.signal,cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(({pages})=>{
    if(!Array.isArray(pages)||pages.length!==count)throw Error();
    const options=[], result=[];
    pages.forEach((p,i)=>{const url=new URL(p.imageUrl,location.href);if(url.protocol!=='https:')throw Error();options.push(new Option(p.title,String(i)));for(const side of split?['left','right']:[null])result.push({chapter:i,title:p.title,url:url.href,side})});
-   items=result;seq.replaceChildren(...options);seq.disabled=false;
+   items=result;seq.replaceChildren(...options);seq.disabled=false;$('copy').disabled=false;
    const match=location.hash.match(/^#page-(\d+)$/);const index=match?Number(match[1])-1:read();
    let saved=NaN;if(!match)try{const raw=localStorage.getItem(key+'-portrait-page');if(raw!==null)saved=Number(raw)}catch{}
    render(Number.isSafeInteger(saved)?saved:(Number.isSafeInteger(index)?index:0)*(split?2:1));
