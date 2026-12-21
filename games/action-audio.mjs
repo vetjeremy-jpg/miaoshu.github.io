@@ -19,21 +19,21 @@ const sounds={
  tile:[[242,0,.048,.078,'triangle'],[330,.041,.066,.05,'sine']],
  done:[[330,0,.13,.061,'sine'],[440,.07,.15,.059,'sine'],[660,.15,.24,.057,'sine']]
 };
+export const entranceCueMs=Math.ceil(1000*Math.max(...sounds.entrance.map(([,delay,length])=>delay+length+.01)));
 let ctx=null,request=null,serial=0;
 const voices=new Set();
 // The glass rides a rail: filtered friction, followed by a soft, short seat.
 let railBuffer=null;
 function glassSlide(reduced){
- const t=ctx.currentTime, slide=reduced?.23:2.15;
- railBuffer??=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*2.2),ctx.sampleRate);
- if(!railBuffer.ready){
+ const t=ctx.currentTime, slide=reduced ? .23 : 2.15;
+ if(!railBuffer){
+  railBuffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*2.2),ctx.sampleRate);
   const data=railBuffer.getChannelData(0);
   let low=0;
   for(let i=0;i<data.length;i++){
    low=.86*low+.14*(Math.random()*2-1);
    data[i]=low*(.80+.20*Math.sin(i/ctx.sampleRate*2*Math.PI*32));
   }
-  railBuffer.ready=true;
  }
  const rail=ctx.createBufferSource(),band=ctx.createBiquadFilter(),level=ctx.createGain();
  rail.buffer=railBuffer;
