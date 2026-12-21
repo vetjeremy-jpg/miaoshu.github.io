@@ -1,4 +1,4 @@
-import {cue} from './action-audio.mjs?v=moonrise29';
+import {cue} from './action-audio.mjs?v=glass-slide1';
 (() => {
   const entrance=document.getElementById('hall-entry');
   const gate=document.getElementById('hall-gate');
@@ -44,6 +44,7 @@ import {cue} from './action-audio.mjs?v=moonrise29';
     const draw=()=>{
       gate.classList.add('glass-drawing');
       unlock();
+      cue(behavior==='instant'?'glass-slide-reduced':'glass-slide');
       setTimeout(()=>gate.classList.remove('glass-drawing'),5100);
     };
     showList(behavior,true);
