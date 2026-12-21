@@ -25,7 +25,14 @@ for (const {hash, first, second, third, last} of [
     await expect(play).toHaveText('播放');
     await page.keyboard.press('Space');
     await expect(play).toHaveText('暫停');
+    const more = viewer.locator('.photo-viewer-more summary');
     const captionToggle = viewer.locator('.photo-viewer-caption-toggle');
+    await expect(captionToggle).toBeHidden();
+    await more.click();
+    await expect(captionToggle).toBeVisible();
+    const panel = await viewer.locator('.photo-viewer-more-panel').boundingBox();
+    expect(panel.x).toBeGreaterThanOrEqual(0);
+    expect(panel.x + panel.width).toBeLessThanOrEqual(321);
     const story = viewer.locator('.photo-viewer-caption .photo-story');
     await captionToggle.click();
     await expect(captionToggle).toHaveAttribute('aria-expanded', 'false');
@@ -38,12 +45,14 @@ for (const {hash, first, second, third, last} of [
     await expect(captionToggle).toHaveAttribute('aria-expanded', 'true');
     await expect(story).toBeVisible();
 
+    await more.click();
     await image.click();
     await expect(play).toHaveText('播放');
     await page.clock.fastForward(10000);
     await expect(count).toHaveText(second);
     await image.click();
     await expect(play).toHaveText('暫停');
+    await more.click();
     const speed = viewer.getByRole('combobox', {name: '照片播放速度'});
     await speed.selectOption('3');
     await page.clock.fastForward(3100);
@@ -64,6 +73,7 @@ for (const {hash, first, second, third, last} of [
     await expect(count).toHaveText(first);
     await page.keyboard.press('ArrowLeft');
     await expect(count).toHaveText(last);
+    await more.click();
     const jump = viewer.getByRole('combobox', {name:'跳到指定照片'});
     await expect(jump).toHaveValue(String(await jump.locator('option').count()-1));
     await jump.selectOption('1');
@@ -85,6 +95,10 @@ for (const {hash, first, second, third, last} of [
     });
     await expect(count).toHaveText(first);
     await expect(play).toHaveText('暫停');
+    await page.keyboard.press('Escape');
+    await expect(more).toBeFocused();
+    await expect(jump).toBeHidden();
+    await expect(viewer).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(viewer).toHaveCount(0);
     await expect(start).toBeFocused();
@@ -164,10 +178,12 @@ test('gallery remembers playback speed and caption preference after reload',asyn
   const start=page.getByRole('button',{name:'從第一張開始'});
   await start.click();
   const viewer=page.locator('dialog[open]');
+  await viewer.locator('.photo-viewer-more summary').click();
   await viewer.getByRole('combobox',{name:'照片播放速度'}).selectOption('8');
   await viewer.getByRole('button',{name:'隱藏說明'}).click();
   await page.reload();
   await start.click();
+  await viewer.locator('.photo-viewer-more summary').click();
   await expect(viewer.getByRole('combobox',{name:'照片播放速度'})).toHaveValue('8');
   await expect(viewer.getByRole('button',{name:'顯示說明'})).toHaveAttribute('aria-expanded','false');
 });

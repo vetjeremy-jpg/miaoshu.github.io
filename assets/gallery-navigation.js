@@ -48,8 +48,33 @@
     for (const seconds of [3, 5, 8]) {
       speed.add(new Option(seconds + ' 秒／張', String(seconds), seconds === 5, seconds === 5));
     }
-    bar.insertBefore(speed, bar.querySelector('button'));
-    bar.insertBefore(captionToggle, bar.querySelector('button'));
+    const more = document.createElement('details');
+    more.className = 'photo-viewer-more';
+    const moreToggle = document.createElement('summary');
+    moreToggle.textContent = '更多';
+    moreToggle.setAttribute('aria-label', '更多照片選項');
+    const menu = document.createElement('div');
+    menu.className = 'photo-viewer-more-panel';
+    const labeled = (label, input) => {
+      const field = document.createElement('label');
+      const text = document.createElement('span');
+      text.textContent = label;
+      field.append(text, input);
+      return field;
+    };
+    const speedField = labeled('播放速度', speed);
+    more.append(moreToggle, menu);
+    bar.insertBefore(more, bar.querySelector('.photo-viewer-close'));
+    viewer.addEventListener('pointerdown', event => {
+      if (more.open && !more.contains(event.target)) more.open = false;
+    });
+    viewer.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !more.open) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      more.open = false;
+      moreToggle.focus({preventScroll: true});
+    });
     const fullscreenButton = document.createElement('button');
     fullscreenButton.type = 'button';
     fullscreenButton.textContent = '全螢幕';
@@ -70,6 +95,7 @@
       if (viewer.open) fullscreenButton.focus({preventScroll: true});
     };
     fullscreenButton.addEventListener('click', () => {
+      more.open = false;
       viewer.classList.add(immersiveClass);
       fullscreenButton.setAttribute('aria-pressed', 'true');
       stage.focus({preventScroll: true});
@@ -103,7 +129,9 @@
     const jump = document.createElement('select');
     jump.className = 'photo-viewer-jump';
     jump.setAttribute('aria-label', '跳到指定照片');
-    controls.append(arrows[0], play, arrows[1], jump);
+    const jumpField = labeled('跳到照片', jump);
+    menu.append(jumpField, speedField, captionToggle);
+    controls.append(arrows[0], play, arrows[1]);
     stage.after(controls);
     hint.textContent =
       '點照片或按空白鍵播放／暫停 · 左右滑動或方向鍵換圖 · Home／End 跳到首張或末張 · 全螢幕按 Esc 返回，手機可向下滑或輕點上緣';
@@ -215,6 +243,7 @@
       }
     });
     viewer.addEventListener('close', () => {
+      more.open = false;
       stop();
       if (isImmersive()) leaveImmersive();
       touch = null;
@@ -300,7 +329,9 @@
       const length = titles.length;
       stop();
       play.hidden = length < 2;
-      speed.hidden = length < 2;
+      more.open = false;
+      speedField.hidden = length < 2;
+      jumpField.hidden = length < 2;
       controls.hidden = length < 2;
       image.classList.toggle('photo-viewer-clickable', length > 1);
       jump.replaceChildren(...titles.map((title, position) => {
