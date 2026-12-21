@@ -1,4 +1,4 @@
-import {cue,entranceCueMs} from './action-audio.mjs?v=glass-slide3';
+import {cue,afterEntrance} from './action-audio.mjs?v=glass-slide4';
 (() => {
   const entrance=document.getElementById('hall-entry');
   const gate=document.getElementById('hall-gate');
@@ -40,20 +40,22 @@ import {cue,entranceCueMs} from './action-audio.mjs?v=glass-slide3';
       heading.focus({preventScroll:true});
     list.scrollIntoView({block:'start',behavior});
   };
-  function revealGlass(behavior,notBefore){
+  function revealGlass(behavior,finished){
     const draw=()=>{
       gate.classList.add('glass-drawing');
       unlock();
       const toSeconds=s=>parseFloat(s)/(s.trim().endsWith('ms')?1000:1);
-      const seconds=behavior==='instant' ? .23 : Math.max(.23,...Array.from(
-        gate.querySelectorAll('.play-deck > .play-card'),card=>{
+      const tracks=Array.from(gate.querySelectorAll('.play-deck > .play-card'),card=>{
           const style=getComputedStyle(card,'::after');
           const index=style.transitionProperty.split(',').findIndex(p=>p.trim()==='transform');
-          if(index<0)return 0;
+          if(index<0)return null;
           const time=value=>{const parts=value.split(',');return toSeconds(parts[index%parts.length])||0;};
-          return time(style.transitionDuration)+time(style.transitionDelay);
-        }));
-      cue('glass-slide',{slideSeconds:seconds});
+          const duration=time(style.transitionDuration),delay=Math.max(0,time(style.transitionDelay));
+          return duration>0?{start:delay,end:delay+duration}:null;
+        }).filter(Boolean);
+      const delay=tracks.length?Math.min(...tracks.map(track=>track.start)):0;
+      const end=tracks.length?Math.max(...tracks.map(track=>track.end)):.23;
+      cue('glass-slide',{slideSeconds:end-delay,delaySeconds:delay});
       setTimeout(()=>gate.classList.remove('glass-drawing'),5100);
     };
     showList(behavior,true);
@@ -64,7 +66,7 @@ import {cue,entranceCueMs} from './action-audio.mjs?v=glass-slide3';
       const y=list.getBoundingClientRect().top;
       steady=Math.abs(y-previous)<1?steady+1:0;
       previous=y;
-      if((y>=-24&&y<=50&&steady>=4)||now-began>=960)setTimeout(draw,Math.max(140,notBefore-performance.now()));
+      if((y>=-24&&y<=50&&steady>=4)||now-began>=960)setTimeout(()=>{void finished.then(draw);},140);
       else wait();
     });
     wait();
@@ -102,9 +104,8 @@ import {cue,entranceCueMs} from './action-audio.mjs?v=glass-slide3';
     cover.classList.add('hall-entered','rings-lit');
     try{sessionStorage.setItem(key,'1');}catch{}
     const phone=matchMedia('(max-width: 670px)').matches;
-    const notBefore=performance.now()+entranceCueMs+45;
-    cue('entrance');
+    const finished=afterEntrance(cue('entrance'));
     setTimeout(()=>cover.classList.remove('rings-lit'),phone?1550:1250);
-    scroll=setTimeout(()=>revealGlass(behavior,notBefore),810);
+    scroll=setTimeout(()=>revealGlass(behavior,finished),810);
   });
 })();
