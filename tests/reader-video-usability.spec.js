@@ -264,6 +264,10 @@ test('video supports stop, reload and a selected-video URL with a full-size post
  await expect(page.locator('#video-jump-status a')).toHaveAttribute('href',new RegExp('video='+fourth));
 
  await page.goto(timedLink);
+ await expect(page.locator('#screen.video-cover')).toBeVisible();
+ await expect(frame).toHaveCount(0);
+ await expect(page.locator('.video-pick[aria-current]')).toHaveAttribute('data-video',fourth);
+ await page.locator('#play-video').click();
  await expect(more).not.toHaveAttribute('open','');
  await toggle.click();
  await expect(speed).toHaveValue('1.5');
