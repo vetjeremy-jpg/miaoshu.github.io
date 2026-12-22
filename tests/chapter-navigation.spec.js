@@ -108,3 +108,65 @@ for (const width of [320,375,390,430,1280]) {
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  });
 }
+
+test('reader immersion uses native fullscreen and preserves the paragraph when entering/exiting',async({page})=>{
+ await page.setViewportSize({width:1280,height:844});
+ await page.route('https://**/*',r=>r.abort());
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('books/liangzhongtiankong/#chapter-2',{waitUntil:'load'});
+ const dock=page.getByRole('group',{name:'快速閱讀工具'}),settings=dock.locator('summary'),toggle=dock.locator('[data-act="focus"]');
+ const exit=page.getByRole('button',{name:'退出沉浸式全螢幕閱讀'});
+ await expect(exit).toBeHidden();
+ const hasNative=await page.evaluate(()=>document.fullscreenEnabled&&typeof document.documentElement.requestFullscreen==='function');
+ expect(hasNative).toBeTruthy();
+ const mark=page.locator('#chapter-2 .chapter-body p').nth(5);
+ const position=()=>mark.evaluate(p=>p.getBoundingClientRect().top);
+ await mark.evaluate(p=>{const root=document.documentElement,previous=root.style.scrollBehavior;root.style.scrollBehavior='auto';scrollTo({top:scrollY+p.getBoundingClientRect().top-120,behavior:'auto'});root.style.scrollBehavior=previous});
+ const before=await position();
+ await settings.click();await toggle.click();
+ await expect.poll(()=>page.evaluate(()=>document.fullscreenElement===document.documentElement)).toBe(true);
+ await expect(page.locator('body')).toHaveClass(/moonlit-focus-mode/);
+ await expect(exit).toBeVisible();
+ await expect.poll(async()=>Math.abs(await position()-before)).toBeLessThan(8);
+ await exit.click();
+ await expect.poll(()=>page.evaluate(()=>document.fullscreenElement)).toBe(null);
+ await expect(page.locator('body')).not.toHaveClass(/moonlit-focus-mode/);
+ await expect(exit).toBeHidden();
+ await expect.poll(async()=>Math.abs(await position()-before)).toBeLessThan(8);
+ await expect(page).toHaveURL(/#chapter-2$/);
+ if(!await dock.locator('details').evaluate(el=>el.open))await settings.click();
+ await toggle.click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement===document.documentElement)).toBe(true);
+ await dock.getByRole('button',{name:'下一章'}).click();
+ await expect(page).toHaveURL(/#chapter-3$/);
+ await expect.poll(()=>page.evaluate(()=>document.fullscreenElement===document.documentElement)).toBe(true);
+ await dock.getByRole('button',{name:'目錄'}).click();
+ await expect.poll(()=>page.evaluate(()=>document.fullscreenElement)).toBe(null);
+ await expect(page).toHaveURL(/#toc$/);
+ await expect(page.locator('#toc h2')).toBeFocused();
+ await expect(page.locator('body')).not.toHaveClass(/moonlit-focus-mode/);
+ expect(errors).toEqual([]);
+});
+
+test('reader immersion gracefully falls back without Fullscreen API on mobile and exits without losing chapter',async({page})=>{
+ await page.addInitScript(()=>{Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined,configurable:true});Object.defineProperty(Element.prototype,'webkitRequestFullscreen',{value:undefined,configurable:true})});
+ await page.route('https://**/*',r=>r.abort());
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ for(const width of [320,375,390,430]){
+  await page.setViewportSize({width,height:844});
+  await page.goto('books/taipei-wumingye/#chapter-2',{waitUntil:'load'});
+  const dock=page.getByRole('group',{name:'快速閱讀工具'}),settings=dock.locator('summary');
+  const exit=page.getByRole('button',{name:'退出沉浸式全螢幕閱讀'});
+  await expect(exit).toBeHidden();
+  await settings.click();await dock.locator('[data-act="focus"]').click();
+  await expect(page.locator('body')).toHaveClass(/moonlit-focus-mode/);
+  await expect(page.locator('.reader-immersive-tip')).toContainText('頁內沉浸閱讀');
+  await expect(exit).toBeVisible();
+  const bounds=await exit.boundingBox();expect(bounds.x).toBeGreaterThanOrEqual(0);expect(bounds.x+bounds.width).toBeLessThanOrEqual(width+1);expect(bounds.height).toBeGreaterThanOrEqual(44);
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await exit.click();
+  await expect(page.locator('body')).not.toHaveClass(/moonlit-focus-mode/);
+  await expect(exit).toBeHidden();
+  await expect(page).toHaveURL(/#chapter-2$/);
+ }
+ expect(errors).toEqual([]);
+});

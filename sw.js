@@ -117,14 +117,16 @@ self.addEventListener('fetch',event=>{
  }
 
  // Upgrade older novel documents without discarding their offline fallback.
- if(url.pathname===SCOPE+'books/reader.js'&&['20261018-response2','20260930-reading-mode','20261101-responsive1','20261101-sharing1','20261101-search2','20261106-bookshelf','20261205-controls-a11y2','20261207-reader-scroll-response1','20261207-reader-startup-fix1'].includes(url.searchParams.get('v'))){
+ if(url.pathname===SCOPE+'books/reader.js'&&['20261018-response2','20260930-reading-mode','20261101-responsive1','20261101-sharing1','20261101-search2','20261106-bookshelf','20261205-controls-a11y2','20261207-reader-scroll-response1','20261207-reader-startup-fix1','20261207-instant-reader-dock1','20261207-instant-reader-dock2','reader-controls-20261221'].includes(url.searchParams.get('v'))){
   const previous=new URL(url.href);previous.searchParams.set('v','20261106-chapter-jump');
   const priorDock=new URL(url.href);priorDock.searchParams.set('v','20261207-instant-reader-dock1');
   const startup=new URL(url.href);startup.searchParams.set('v','20261207-reader-startup-fix1');
-  const current=new URL(url.href);current.searchParams.set('v','20261207-instant-reader-dock2');
+  const previousRelease=new URL(url.href);previousRelease.searchParams.set('v','20261207-instant-reader-dock2');
+  const lastStable=new URL(url.href);lastStable.searchParams.set('v','reader-controls-20261221');
+  const current=new URL(url.href);current.searchParams.set('v','reader-immersive-20261222');
   event.respondWith(caches.open(RUNTIME).then(async cache=>{
    const hit=await cache.match(current.href);if(hit)return hit;
-   try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('reader unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await cache.match(priorDock.href)||await cache.match(startup.href)||await cache.match(previous.href)||await cache.match(req)||Response.error()}
+   try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('reader unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await cache.match(lastStable.href)||await cache.match(previousRelease.href)||await cache.match(priorDock.href)||await cache.match(startup.href)||await cache.match(previous.href)||await cache.match(req)||Response.error()}
   }));return;
  }
  if(url.pathname===SCOPE+'books/reader-audio-fallback.js'&&url.searchParams.get('v')==='20261018-response2'){
