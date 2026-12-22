@@ -32,6 +32,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  // Native links remain available when JavaScript is disabled.
  function jumpToTarget(target){
   chapterNavigated=true;
+  if(target.id==='toc'&&focused)exitFocus(false);
   revealChapter(target);
   const selected=target.closest('.chapter[id]');
   // Safari must not inherit the page's smooth-scroll animation for chapter jumps.
@@ -87,7 +88,87 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  const focus=document.createElement('button');focus.type='button';focus.className='moonlit-focus-toggle';focus.textContent='專注閱讀';
  comfort.append(spacing,focus);(document.querySelector('#continue-reading')||document.querySelector('#toc')||document.querySelector('main'))?.before(comfort);
  let wide=get('wide-spacing')==='1';function applySpacing(){document.body.classList.toggle('moonlit-wide-spacing',wide);spacing.textContent=wide?'行距：寬鬆':'行距：舒適';spacing.setAttribute('aria-pressed',String(wide));spacing.setAttribute('aria-label',wide?'切換為舒適行距；目前寬鬆':'切換為寬鬆行距；目前舒適')}applySpacing();spacing.addEventListener('click',()=>{wide=!wide;set('wide-spacing',wide?'1':'0');applySpacing()});
- let focused=get('focus-mode')==='1';function syncQuickFocus(){const button=document.querySelector('.moonlit-reader-dock [data-act="focus"]');if(!button)return;button.setAttribute('aria-pressed',String(focused));button.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');button.title=focused?'退出專注閱讀':'啟用專注閱讀';button.textContent=focused?'退出專注':'專注閱讀'}function applyFocus(){document.body.classList.toggle('moonlit-focus-mode',focused);focus.textContent=focused?'退出專注閱讀':'專注閱讀';focus.setAttribute('aria-pressed',String(focused));focus.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');syncQuickFocus()}applyFocus();focus.addEventListener('click',()=>{focused=!focused;set('focus-mode',focused?'1':'0');applyFocus()});
+ let focused=get('focus-mode')==='1';
+ // Only a direct reader action requests the native Fullscreen API. Restoring
+ // an old device-local focus preference never surprises readers with fullscreen.
+ const fullscreenRoot=document.documentElement;
+ const fullscreenElement=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+ const requestFullscreen=fullscreenRoot.requestFullscreen||fullscreenRoot.webkitRequestFullscreen;
+ const exitFullscreen=document.exitFullscreen||document.webkitExitFullscreen;
+ let fullscreenPending=false,fullscreenOwned=false,transitionAnchor=null,focusGeneration=0,noticeTimer;
+ const immersiveExit=document.createElement('button');immersiveExit.type='button';immersiveExit.className='reader-immersive-exit';immersiveExit.textContent='退出沉浸';immersiveExit.setAttribute('aria-label','退出沉浸式全螢幕閱讀');immersiveExit.hidden=true;
+ const immersiveTip=document.createElement('div');immersiveTip.className='reader-immersive-tip';immersiveTip.setAttribute('role','status');immersiveTip.hidden=true;
+ const immersiveStyle=document.createElement('style');immersiveStyle.textContent='body[data-book-id] .reader-immersive-exit{position:fixed;top:calc(8px + env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:2050;min-height:48px;padding:0 12px;background:#101a22;color:#dfc28e;border:1px solid #bfa37488;border-radius:8px;font:600 14px/1.4 system-ui,sans-serif;cursor:pointer}.reader-immersive-tip{position:fixed;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2100;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:8px 12px;background:#101a22;color:#e6d3ad;border:1px solid #bfa37488;border-radius:8px;font:14px/1.5 system-ui,sans-serif;pointer-events:none}.reader-immersive-exit[hidden],.reader-immersive-tip[hidden]{display:none!important}html[data-reading-theme="paper"] .reader-immersive-exit{background:#faf6ee;color:#604824;border-color:#806538}html:fullscreen{background:#071521}html[data-reading-theme="paper"]:fullscreen{background:#eee8dc}html:-webkit-full-screen{background:#071521}html[data-reading-theme="paper"]:-webkit-full-screen{background:#eee8dc}';
+ document.head.append(immersiveStyle);document.body.append(immersiveExit,immersiveTip);
+ function explainImmersion(message){clearTimeout(noticeTimer);immersiveTip.textContent=message;immersiveTip.hidden=false;noticeTimer=setTimeout(()=>immersiveTip.hidden=true,5000)}
+ function clearImmersionNotice(){clearTimeout(noticeTimer);immersiveTip.hidden=true}
+ // Preserve the reading line, not the raw page scroll offset: hiding the
+ // directory, intro, and header can shift a chapter by thousands of pixels.
+ function readingLine(){return Math.min(120,innerHeight*.25)}
+ function captureReadingAnchor(){
+  const line=readingLine(),chapter=chapterAtReadingLine(line)||chapters.find(c=>!c.hidden);
+  if(!chapter)return null;
+  const parts=[...chapter.querySelectorAll('h2,.chapter-body p')],node=parts.find(p=>p.getBoundingClientRect().bottom>line)||parts.at(-1)||chapter;
+  const rect=node.getBoundingClientRect();
+  return {node,fraction:rect.height?Math.max(0,Math.min(1,(line-rect.top)/rect.height)):0};
+ }
+ function restoreReadingAnchor(anchor){
+  if(!anchor?.node.isConnected)return;
+  const rect=anchor.node.getBoundingClientRect();
+  const previous=fullscreenRoot.style.scrollBehavior;fullscreenRoot.style.scrollBehavior='auto';
+  window.scrollTo({top:Math.max(0,scrollY+rect.top+rect.height*anchor.fraction-readingLine()),behavior:'auto'});
+  fullscreenRoot.style.scrollBehavior=previous;
+ }
+ function syncQuickFocus(){const button=document.querySelector('.moonlit-reader-dock [data-act="focus"]');if(!button)return;button.setAttribute('aria-pressed',String(focused));button.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');button.title=focused?'退出專注閱讀':'啟用專注閱讀（全螢幕）';button.textContent=focused?'退出專注':'專注閱讀'}
+ function applyFocus(){document.body.classList.toggle('moonlit-focus-mode',focused);focus.textContent=focused?'退出專注閱讀':'專注閱讀（全螢幕）';focus.setAttribute('aria-pressed',String(focused));focus.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');immersiveExit.hidden=!focused;syncQuickFocus()}
+ function updateFocus(value,anchor){focused=value;set('focus-mode',value?'1':'0');applyFocus();restoreReadingAnchor(anchor)}
+ function leaveNativeFullscreen(){
+  if(!fullscreenOwned||fullscreenElement()!==fullscreenRoot||!exitFullscreen)return;
+  function onExitFailure(){
+   if(fullscreenElement()===fullscreenRoot&&fullscreenOwned){updateFocus(true,captureReadingAnchor());explainImmersion('系統全螢幕未退出，請再試一次或按 Esc。')}
+  }
+  try{Promise.resolve(exitFullscreen.call(document)).catch(onExitFailure)}catch(e){onExitFailure()}
+ }
+ function exitFocus(preserve=true){
+  ++focusGeneration;const anchor=preserve?captureReadingAnchor():null;transitionAnchor=anchor;clearImmersionNotice();updateFocus(false,anchor);
+  if(fullscreenOwned)leaveNativeFullscreen();
+ }
+ function enterFocus(){
+  const generation=++focusGeneration,anchor=captureReadingAnchor();transitionAnchor=anchor;updateFocus(true,anchor);
+  const fullscreenDisabled=fullscreenRoot.requestFullscreen?document.fullscreenEnabled===false:document.webkitFullscreenEnabled===false;
+  if(!requestFullscreen||!exitFullscreen||fullscreenDisabled){
+   transitionAnchor=null;explainImmersion('此瀏覽器不支援系統全螢幕，已進入頁內沉浸閱讀。');return;
+  }
+  if(fullscreenElement()){transitionAnchor=null;return} // Never take ownership of an existing video or other fullscreen.
+  fullscreenPending=generation;
+  function onRequestFailure(){
+   if(fullscreenPending===generation)fullscreenPending=false;if(generation!==focusGeneration||!focused)return;
+   transitionAnchor=null;restoreReadingAnchor(anchor);explainImmersion('系統全螢幕未啟用，已改為頁內沉浸閱讀。');
+  }
+  try{Promise.resolve(requestFullscreen.call(fullscreenRoot)).catch(onRequestFailure)}catch(e){onRequestFailure()}
+ }
+ function onFullscreenChange(){
+  const active=fullscreenElement();
+  if(active===fullscreenRoot&&fullscreenPending){
+   fullscreenPending=false;fullscreenOwned=true;
+   if(focused){restoreReadingAnchor(transitionAnchor);transitionAnchor=null}
+   else leaveNativeFullscreen();
+  }else if(fullscreenOwned&&active!==fullscreenRoot){
+   fullscreenOwned=false;fullscreenPending=false;
+   // Native Esc / OS Back exits both fullscreen and focus mode.
+   if(focused){const anchor=captureReadingAnchor();++focusGeneration;clearImmersionNotice();updateFocus(false,anchor)}
+   else restoreReadingAnchor(transitionAnchor);
+   transitionAnchor=null;
+   const menu=document.querySelector('.reader-dock-settings'),wasMenuOpen=menu?.open;if(wasMenuOpen)menu.open=false;
+   if(wasMenuOpen||immersiveExit===document.activeElement||!document.activeElement||document.activeElement===document.body)document.querySelector('.reader-dock-settings summary')?.focus({preventScroll:true});
+  }
+ }
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented&&focused&&!fullscreenOwned&&!fullscreenPending&&!document.querySelector('.reader-dock-settings')?.open&&!event.target?.isContentEditable&&!/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName||'')){event.preventDefault();exitFocus();document.querySelector('.reader-dock-settings summary')?.focus({preventScroll:true})}});
+ document.addEventListener('fullscreenchange',onFullscreenChange);
+ document.addEventListener('webkitfullscreenchange',onFullscreenChange);
+ applyFocus();focus.addEventListener('click',()=>{if(focused)exitFocus();else enterFocus()});
+ immersiveExit.addEventListener('click',()=>{exitFocus();document.querySelector('.reader-dock-settings summary')?.focus({preventScroll:true})});
+
 
  const searchLink=document.createElement('a');searchLink.href='../../search/';searchLink.className='moonlit-search-link';searchLink.textContent='⌕ 搜尋全站創作';searchLink.setAttribute('aria-label','搜尋小說、章節、攝影及札記');const readerNav=document.querySelector('nav')||document.querySelector('header');readerNav?.append(searchLink);
 
@@ -180,7 +261,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  dock.classList.add('reader-dock-v2');
  dock.innerHTML=`<button type="button" data-act="prev" aria-label="上一章" title="上一章（[）">‹</button><button type="button" data-act="toc">目錄</button><details class="reader-dock-settings"><summary>閱讀設定</summary><div class="reader-dock-menu"><button type="button" data-act="smaller" aria-label="縮小文字">A−</button><button type="button" data-act="larger" aria-label="放大文字">A＋</button><button type="button" data-act="reset">還原字級</button><button type="button" data-act="spacing">切換行距</button><button type="button" data-act="focus" aria-label="切換專注閱讀">◐</button><button type="button" data-act="shelf">我的書籤</button><button type="button" data-act="audio">有聲閱讀</button></div></details><button type="button" data-act="next" aria-label="下一章" title="下一章（]）">›</button><span class="reading-percent" aria-live="off">0%</span>`;
  const dockSettings=dock.querySelector('details');
- function dockJump(target,control){if(!target)return;if(focused)focus.click();dockSettings.open=false;target.scrollIntoView({block:'start'});if(!control)target.setAttribute('tabindex','-1');(control||target).focus({preventScroll:true});}
+ function dockJump(target,control){if(!target)return;if(focused)exitFocus(false);dockSettings.open=false;target.scrollIntoView({block:'start'});if(!control)target.setAttribute('tabindex','-1');(control||target).focus({preventScroll:true});}
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&dockSettings.open){event.preventDefault();dockSettings.open=false;dockSettings.querySelector('summary').focus();}});
  document.addEventListener('pointerdown',event=>{if(dockSettings.open&&!dock.contains(event.target))dockSettings.open=false;});
  document.body.append(dock);
@@ -208,7 +289,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
    case 'focus':focus.click();break;
    case 'reset':size=18;applySize();break;
    case 'spacing':spacing.click();break;
-   case 'toc':{const toc=document.getElementById('toc');if(!toc)break;if(focused)focus.click();dockSettings.open=false;if(location.hash!=='#toc')history.pushState(null,'','#toc');jumpToTarget(toc);break;}
+   case 'toc':{const toc=document.getElementById('toc');if(!toc)break;if(focused)exitFocus(false);dockSettings.open=false;if(location.hash!=='#toc')history.pushState(null,'','#toc');jumpToTarget(toc);break;}
    case 'shelf':dockJump(document.querySelector('.reader-shelf')||document.getElementById('reading-list-title'));break;
    case 'audio':{const player=document.getElementById('audiobook-player')||document.getElementById('audiobook-launcher');dockJump(player,player?.querySelector('#audio-play,.audiobook-launch-button'));break;}
   }
