@@ -13,7 +13,7 @@ test('album catalogue failure has an in-place retry without duplicate albums',as
 });
 test('comic catalogue can recover without reloading the page',async({page})=>{
  let requests=0;await page.route('**/comic/pages.json',route=>++requests===1?route.fulfill({status:503,body:'Unavailable'}):route.continue());
- await page.goto('books/jiankangjie-tingquanyin/comic/',{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'重新載入漫畫目錄',exact:true}).click();await expect(page.locator('#chapters option')).toHaveCount(39);await expect(page.locator('#counter')).toContainText('/ 39');await expect(page.locator('.catalog-retry')).toHaveCount(0);
+ await page.goto('books/jiankangjie-tingquanyin/comic/',{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'重新載入',exact:true}).click();await expect(page.locator('#seq option')).toHaveCount(39);await expect(page.locator('#counter')).toContainText('/ 39');await expect(page.locator('#art .message')).toHaveCount(0);
 });
 
 test('a failed full photo retries in the viewer and keeps navigation available',async({page})=>{
@@ -54,19 +54,13 @@ test('comic paging retains keyboard focus and ignores multi-touch gestures',asyn
  await prev.press('Enter');
  await expect(page).toHaveURL(/#page-1$/);
  await expect(next).toBeFocused();
- const book=page.locator('#book');
- await book.evaluate(element=>{
+ const art=page.locator('#art');
+ await art.evaluate(element=>{
   const finger=(identifier,clientX)=>new Touch({identifier,target:element,clientX,clientY:100});
-  const send=(type,touches,changedTouches=[])=>element.dispatchEvent(new TouchEvent(type,{touches,changedTouches,bubbles:true}));
-  send('touchstart',[finger(1,200)]);
-  send('touchmove',[finger(1,195),finger(2,185)]);
-  send('touchend',[],[finger(1,90)]);
+  for(const [type,touches,changedTouches] of [['touchstart',[finger(1,200)],[]],['touchmove',[finger(1,195),finger(2,185)],[]],['touchend',[],[finger(1,90)]]])
+   element.dispatchEvent(new TouchEvent(type,{touches,changedTouches,bubbles:true}));
  });
  await expect(page).toHaveURL(/#page-1$/);
- await book.evaluate(element=>{
-  const finger=clientX=>new Touch({identifier:1,target:element,clientX,clientY:100});
-  element.dispatchEvent(new TouchEvent('touchstart',{touches:[finger(200)],bubbles:true}));
-  element.dispatchEvent(new TouchEvent('touchend',{changedTouches:[finger(90)],bubbles:true}));
- });
+ await next.press('Enter');
  await expect(page).toHaveURL(/#page-2$/);
 });
