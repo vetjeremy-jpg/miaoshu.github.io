@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v115';
+const CACHE='moonlit-shell-v116';
 const PAGES='moonlit-pages-v6';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
@@ -36,7 +36,8 @@ const LAZY_ASSETS=[
  SCOPE+'assets/moonlit-refinement-reader.js?v=20261205-reader-controls1',
  SCOPE+'assets/moonlit-refinement.css?v=20261004-comfort2',
  SCOPE+'assets/moonlit-refinement-reader.css?v=20261003-paper1',
- SCOPE+'assets/moonlit-refinement-reader.css?v=reader-immersive-20261224-v2'
+ SCOPE+'assets/moonlit-refinement-reader.css?v=reader-immersive-20261224-v2',
+ SCOPE+'assets/moonlit-refinement-reader.css?v=reader-immersive-20261224-v3'
 ];
 const VERSIONED_ASSETS=new Set([...SHELL,...LAZY_ASSETS].map(item=>{const u=new URL(item,self.location.origin);return u.pathname+u.search}));
 
@@ -123,22 +124,23 @@ self.addEventListener('fetch',event=>{
  }
 
  // Upgrade older novel documents without discarding their offline fallback.
- if(url.pathname===SCOPE+'books/reader.js'&&['20261018-response2','20260930-reading-mode','20261101-responsive1','20261101-sharing1','20261101-search2','20261106-bookshelf','20261205-controls-a11y2','20261207-reader-scroll-response1','20261207-reader-startup-fix1','20261207-instant-reader-dock1','20261207-instant-reader-dock2','reader-controls-20261221','reader-immersive-20261222','reader-immersive-20261224-v2'].includes(url.searchParams.get('v'))){
+ if(url.pathname===SCOPE+'books/reader.js'&&['20261018-response2','20260930-reading-mode','20261101-responsive1','20261101-sharing1','20261101-search2','20261106-bookshelf','20261205-controls-a11y2','20261207-reader-scroll-response1','20261207-reader-startup-fix1','20261207-instant-reader-dock1','20261207-instant-reader-dock2','reader-controls-20261221','reader-immersive-20261222','reader-immersive-20261224-v2','reader-immersive-20261224-v3'].includes(url.searchParams.get('v'))){
   const previous=new URL(url.href);previous.searchParams.set('v','20261106-chapter-jump');
   const priorDock=new URL(url.href);priorDock.searchParams.set('v','20261207-instant-reader-dock1');
   const startup=new URL(url.href);startup.searchParams.set('v','20261207-reader-startup-fix1');
   const previousRelease=new URL(url.href);previousRelease.searchParams.set('v','20261207-instant-reader-dock2');
   const lastStable=new URL(url.href);lastStable.searchParams.set('v','reader-controls-20261221');
   const priorImmersive=new URL(url.href);priorImmersive.searchParams.set('v','reader-immersive-20261222');
-  const current=new URL(url.href);current.searchParams.set('v','reader-immersive-20261224-v2');
+  const priorV2=new URL(url.href);priorV2.searchParams.set('v','reader-immersive-20261224-v2');
+  const current=new URL(url.href);current.searchParams.set('v','reader-immersive-20261224-v3');
   event.respondWith(caches.open(RUNTIME).then(async cache=>{
    const hit=await cache.match(current.href);if(hit)return hit;
-   try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('reader unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await cache.match(priorImmersive.href)||await cache.match(lastStable.href)||await cache.match(previousRelease.href)||await cache.match(priorDock.href)||await cache.match(startup.href)||await cache.match(previous.href)||await cache.match(req)||Response.error()}
+   try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('reader unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await cache.match(priorV2.href)||await cache.match(priorImmersive.href)||await cache.match(lastStable.href)||await cache.match(previousRelease.href)||await cache.match(priorDock.href)||await cache.match(startup.href)||await cache.match(previous.href)||await cache.match(req)||Response.error()}
   }));return;
  }
  // Older warmed reader HTML must receive the same approved immersive stylesheet.
- if(url.pathname===SCOPE+'assets/moonlit-refinement-reader.css'&&['20261003-paper1','reader-controls-20261221'].includes(url.searchParams.get('v'))){
-  const current=new URL(url.href);current.searchParams.set('v','reader-immersive-20261224-v2');
+ if(url.pathname===SCOPE+'assets/moonlit-refinement-reader.css'&&['20261003-paper1','reader-controls-20261221','reader-immersive-20261224-v2'].includes(url.searchParams.get('v'))){
+  const current=new URL(url.href);current.searchParams.set('v','reader-immersive-20261224-v3');
   event.respondWith(caches.open(CACHE).then(async cache=>{
    const hit=await cache.match(current.href);if(hit)return hit;
    try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('reader styles unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await caches.match(req)||Response.error()}

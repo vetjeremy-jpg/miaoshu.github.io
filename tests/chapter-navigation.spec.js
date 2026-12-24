@@ -126,9 +126,14 @@ test('reader immersion uses native fullscreen and preserves the paragraph when e
  await settings.click();await toggle.click();
  await expect.poll(()=>page.evaluate(()=>document.fullscreenElement===document.documentElement)).toBe(true);
  await expect(page.locator('body')).toHaveClass(/moonlit-focus-mode/);
- await expect.poll(()=>page.locator('#chapter-2 .chapter-body p').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(29);
+ await expect.poll(()=>page.locator('#chapter-2 .chapter-body p').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBe(24);
  await expect(exit).toBeVisible();
  await expect.poll(async()=>Math.abs(await position()-before)).toBeLessThan(8);
+ const focusFont=()=>mark.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+ const focusType=page.getByRole('group',{name:'全螢幕閱讀字級'});
+ await expect(focusType).toBeVisible();await focusType.getByRole('button',{name:'放大全螢幕文字'}).click();
+ await expect.poll(focusFont).toBe(26);await expect.poll(async()=>Math.abs(await position()-before)).toBeLessThan(8);
+ await focusType.getByRole('button',{name:'縮小全螢幕文字'}).click();await expect.poll(focusFont).toBe(24);
  await exit.click();
  await expect.poll(()=>page.evaluate(()=>document.fullscreenElement)).toBe(null);
  await expect(page.locator('body')).not.toHaveClass(/moonlit-focus-mode/);
@@ -161,7 +166,7 @@ test('reader immersion gracefully falls back without Fullscreen API on mobile an
   await settings.click();await dock.locator('[data-act="focus"]').click();
   await expect(page.locator('body')).toHaveClass(/moonlit-focus-mode/);
   await expect(page.locator('.reader-immersive-tip')).toContainText('頁內沉浸閱讀');
-  await expect.poll(()=>page.locator('#chapter-2 .chapter-body p').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(24);
+  await expect.poll(()=>page.locator('#chapter-2 .chapter-body p').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBe(22);
   await expect(exit).toBeVisible();
   const bounds=await exit.boundingBox();expect(bounds.x).toBeGreaterThanOrEqual(0);expect(bounds.x+bounds.width).toBeLessThanOrEqual(width+1);expect(bounds.height).toBeGreaterThanOrEqual(44);
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

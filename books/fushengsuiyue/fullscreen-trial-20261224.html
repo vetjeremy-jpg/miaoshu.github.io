@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,follow">
-<meta name="description" content="喵叔《浮生歲月》兩輪再讀修試讀版的獨立大字全螢幕閱讀頁。">
+<meta name="description" content="喵叔《浮生歲月》修訂版的獨立大字全螢幕閱讀頁。">
 <meta name="theme-color" content="#16151b">
 <link rel="icon" type="image/webp" href="../../assets/icons/favicon.webp">
 <link rel="canonical" href="https://vetjeremy-jpg.github.io/miaoshu.github.io/books/fushengsuiyue/fullscreen-trial-20261224.html">
-<title>《浮生歲月：她與他的五個章節》｜大字全螢幕試讀版｜喵叔</title>
+<title>《浮生歲月：她與他的五個章節》｜大字全螢幕修訂版｜喵叔</title>
 <style>
-:root{color-scheme:dark;--bg:#16151b;--text:#f6eedf;--muted:#c3b7a4;--edge:#4a403a;--bar:#201e25;--accent:#e7c98f;--size:clamp(24px,2.35vw,34px);--adjust:0px}
+:root{color-scheme:dark;--bg:#16151b;--text:#f6eedf;--muted:#c3b7a4;--edge:#4a403a;--bar:#201e25;--accent:#e7c98f;--size:24px;--adjust:0px}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{margin:0;background:var(--bg);color:var(--text);scroll-behavior:auto}
@@ -34,9 +34,10 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 .reader-note{font:13px/1.65 system-ui,sans-serif;color:var(--muted);margin:30px 0 0}
 #status{position:fixed;bottom:14px;right:14px;max-width:min(86vw,440px);font:14px/1.5 system-ui,sans-serif;background:var(--bar);color:var(--text);border:1px solid var(--edge);padding:10px 16px;border-radius:8px;z-index:4}
 :root[data-theme=paper]{color-scheme:light;--bg:#f8f3e9;--text:#2a241e;--muted:#62594d;--edge:#d8cab8;--bar:#f1e8d9;--accent:#76521c}
-@media(max-width:600px){:root{--size:24px}.reader-toolbar{gap:6px;font-size:13px}.reader-toolbar label{flex:1 1 100%;order:2}.reader-toolbar select{max-width:none;width:100%;flex:1}.reader-toolbar .grow{display:none}.reader-toolbar button,.reader-toolbar a.control{padding:7px 9px}.reader-shell{padding:20px 16px 28px}.chapter h1{font-size:calc(var(--size) + var(--adjust) + 4px)}.chapter-body{line-height:1.85;letter-spacing:.02em}.chapter-nav{gap:8px}}
+@media(max-width:600px){:root{--size:22px}.reader-toolbar{gap:6px;font-size:13px}.reader-toolbar label{flex:1 1 100%;order:2}.reader-toolbar select{max-width:none;width:100%;flex:1}.reader-toolbar .grow{display:none}.reader-toolbar button,.reader-toolbar a.control{padding:7px 9px}.reader-shell{padding:20px 16px 28px}.chapter h1{font-size:calc(var(--size) + var(--adjust) + 4px)}.chapter-body{line-height:1.85;letter-spacing:.02em}.chapter-nav{gap:8px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 :fullscreen{background:var(--bg)}
+ .floating-type{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));display:flex;gap:6px;z-index:3;font:15px system-ui,sans-serif}.floating-type button{min-width:44px;min-height:44px}
 </style>
 <noscript><style>.chapter[hidden]{display:block!important}.reader-toolbar{display:none}.chapter{margin-bottom:4rem}</style></noscript>
 </head>
@@ -51,7 +52,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 <button id="screen" type="button" aria-label="開啟真正全螢幕">⛶ 全螢幕</button>
 </header>
 <main class="reader-shell">
-<p class="reader-meta">《浮生歲月：她與他的五個章節》 · 作者 喵叔 · 2026-12-24 10:35 試讀版（未定稿）</p>
+<p class="reader-meta">《浮生歲月：她與他的五個章節》 · 作者 喵叔 · 2026-12-24 10:35 修訂版</p>
 <div id="text">
 <section class="chapter" id="chapter-1" aria-labelledby="chapter-1-title"><h1 id="chapter-1-title">楔子</h1><div class="chapter-body">
 <p id="chapter-1-trial20261224-p1">電視裡正在重播《一把青》。一架戰機從螢幕左邊掠過，螺旋槳的聲音蓋住了廚房的水聲。梅原本低頭喝茶，這時抬了一下眼。我忽然想起高雄那個暑假，想起一九八五年夏天的自己。</p>
@@ -515,6 +516,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 </div>
 <p class="reader-note">左右方向鍵換章；A−、A＋調整文字。Windows 可按 F11 或點「全螢幕」。<a href="./index.html?edition=original#toc">原正式閱讀版</a></p>
 </main>
+<div class="floating-type" id="floatingType" role="group" aria-label="閱讀中的字級調整" hidden><button id="floatingSmaller" type="button" aria-label="縮小閱讀文字">A−</button><button id="floatingLarger" type="button" aria-label="放大閱讀文字">A＋</button></div>
 <p id="status" role="status" aria-live="polite" hidden></p>
 <script>
 (function(){
@@ -528,16 +530,18 @@ function show(scroll=true){const id=location.hash.slice(1);const idx=sections.fi
 function jump(i){if(i<0||i>=sections.length)return;const id=sections[i].id;if(location.hash==='#'+id)show(true);else location.hash=id}
 sel.addEventListener('change',()=>jump(sections.findIndex(c=>c.id===sel.value)));
 window.addEventListener('hashchange',()=>show(true));
-adjust=Number(read('font'))||0;
-function font(delta){adjust=Math.min(16,Math.max(-4,adjust+delta));root.style.setProperty('--adjust',adjust+'px');write('font',adjust);d.getElementById('smaller').disabled=adjust<=-4;d.getElementById('larger').disabled=adjust>=16}
-d.getElementById('smaller').addEventListener('click',()=>font(-2));d.getElementById('larger').addEventListener('click',()=>font(2));font(0);
+const focusFontKey='moonlit-focus-font-adjust-v2';try{adjust=Number(localStorage.getItem(focusFontKey))||0}catch{}
+function captureLine(){if(scrollY<100)return null;const y=Math.min(120,innerHeight*.25),node=[...sections[current].querySelectorAll('h1,.chapter-body p')].find(p=>p.getBoundingClientRect().bottom>y);if(!node)return null;const rect=node.getBoundingClientRect();return {node,y,fraction:rect.height?Math.max(0,Math.min(1,(y-rect.top)/rect.height)):0}}
+function restoreLine(anchor){if(!anchor)return;const rect=anchor.node.getBoundingClientRect();window.scrollTo(0,Math.max(0,scrollY+rect.top+rect.height*anchor.fraction-anchor.y))}
+function font(delta){const anchor=captureLine();adjust=Math.min(12,Math.max(-6,adjust+delta));root.style.setProperty('--adjust',adjust+'px');try{localStorage.setItem(focusFontKey,String(adjust))}catch{}for(const id of ['smaller','floatingSmaller'])d.getElementById(id).disabled=adjust<=-6;for(const id of ['larger','floatingLarger'])d.getElementById(id).disabled=adjust>=12;restoreLine(anchor)}
+d.getElementById('smaller').addEventListener('click',()=>font(-2));d.getElementById('larger').addEventListener('click',()=>font(2));d.getElementById('floatingSmaller').addEventListener('click',()=>font(-2));d.getElementById('floatingLarger').addEventListener('click',()=>font(2));const floating=d.getElementById('floatingType');const syncFloating=()=>{floating.hidden=scrollY<150};window.addEventListener('scroll',syncFloating,{passive:true});font(0);syncFloating();
 if(read('theme')==='paper')root.dataset.theme='paper';
 d.getElementById('theme').addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='paper'?'dark':'paper';write('theme',root.dataset.theme)});
 const fs=d.getElementById('screen');function full(){return d.fullscreenElement||d.webkitFullscreenElement}
 function sync(){fs.textContent=full()?'⛶ 離開全螢幕':'⛶ 全螢幕';fs.setAttribute('aria-label',full()?'離開全螢幕':'開啟真正全螢幕')}
 async function screen(){try{if(full()){const exit=d.exitFullscreen||d.webkitExitFullscreen;if(exit)await exit.call(d)}else{const request=root.requestFullscreen||root.webkitRequestFullscreen;if(!request){note('此瀏覽器不支援網頁全螢幕；Windows 可按 F11。');return}await request.call(root)}sync()}catch{note('瀏覽器未允許全螢幕；Windows 可按 F11。')}}
 fs.addEventListener('click',screen);d.addEventListener('fullscreenchange',sync);d.addEventListener('webkitfullscreenchange',sync);
-d.addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('button,select,input,a,textarea'))return;if(e.key==='ArrowRight'){e.preventDefault();jump(current+1)}else if(e.key==='ArrowLeft'){e.preventDefault();jump(current-1)}else if(e.key.toLowerCase()==='f'){e.preventDefault();screen()}});
+d.addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('button,select,input,a,textarea'))return;if(e.key==='ArrowRight'){e.preventDefault();jump(current+1)}else if(e.key==='ArrowLeft'){e.preventDefault();jump(current-1)}else if(e.key.toLowerCase()==='f'){e.preventDefault();screen()}else if(e.key==='+'||e.key==='='){e.preventDefault();font(2)}else if(e.key==='-'){e.preventDefault();font(-2)}});
 show(false);
 const line=new URLSearchParams(location.search).get('line');const anchor=line&&d.getElementById(line);if(anchor&&sections[current].contains(anchor))anchor.scrollIntoView({block:'start'});
 })();

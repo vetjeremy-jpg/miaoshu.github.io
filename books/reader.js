@@ -89,6 +89,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  comfort.append(spacing,focus);(document.querySelector('#continue-reading')||document.querySelector('#toc')||document.querySelector('main'))?.before(comfort);
  let wide=get('wide-spacing')==='1';function applySpacing(){document.body.classList.toggle('moonlit-wide-spacing',wide);spacing.textContent=wide?'行距：寬鬆':'行距：舒適';spacing.setAttribute('aria-pressed',String(wide));spacing.setAttribute('aria-label',wide?'切換為舒適行距；目前寬鬆':'切換為寬鬆行距；目前舒適')}applySpacing();spacing.addEventListener('click',()=>{wide=!wide;set('wide-spacing',wide?'1':'0');applySpacing()});
  let focused=false; // Normal reading opens normally; immersion is a fresh explicit choice.
+ const focusFontKey='moonlit-focus-font-adjust-v2';let focusAdjust=0;try{focusAdjust=Math.max(-6,Math.min(12,Number(localStorage.getItem(focusFontKey))||0))}catch(e){}
  // Only a direct reader action requests the native Fullscreen API. Restoring
  // an old device-local focus preference never surprises readers with fullscreen.
  const fullscreenRoot=document.documentElement;
@@ -99,7 +100,13 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  const immersiveExit=document.createElement('button');immersiveExit.type='button';immersiveExit.className='reader-immersive-exit';immersiveExit.textContent='退出沉浸';immersiveExit.setAttribute('aria-label','退出沉浸式全螢幕閱讀');immersiveExit.hidden=true;
  const immersiveTip=document.createElement('div');immersiveTip.className='reader-immersive-tip';immersiveTip.setAttribute('role','status');immersiveTip.hidden=true;
  const immersiveStyle=document.createElement('style');immersiveStyle.textContent='body[data-book-id] .reader-immersive-exit{position:fixed;top:calc(8px + env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:2050;min-height:48px;padding:0 12px;background:#101a22;color:#dfc28e;border:1px solid #bfa37488;border-radius:8px;font:600 14px/1.4 system-ui,sans-serif;cursor:pointer}.reader-immersive-tip{position:fixed;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2100;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:8px 12px;background:#101a22;color:#e6d3ad;border:1px solid #bfa37488;border-radius:8px;font:14px/1.5 system-ui,sans-serif;pointer-events:none}.reader-immersive-exit[hidden],.reader-immersive-tip[hidden]{display:none!important}html[data-reading-theme="paper"] .reader-immersive-exit{background:#faf6ee;color:#604824;border-color:#806538}html:fullscreen{background:#071521}html[data-reading-theme="paper"]:fullscreen{background:#eee8dc}html:-webkit-full-screen{background:#071521}html[data-reading-theme="paper"]:-webkit-full-screen{background:#eee8dc}';
- document.head.append(immersiveStyle);document.body.append(immersiveExit,immersiveTip);
+ const immersiveType=document.createElement('div');immersiveType.className='reader-immersive-type';immersiveType.hidden=true;immersiveType.setAttribute('role','group');immersiveType.setAttribute('aria-label','全螢幕閱讀字級');immersiveType.innerHTML='<button type="button" data-focus-size="less" aria-label="縮小全螢幕文字">A−</button><button type="button" data-focus-size="more" aria-label="放大全螢幕文字">A＋</button>';
+ document.head.append(immersiveStyle);document.body.append(immersiveExit,immersiveTip,immersiveType);
+ fullscreenRoot.style.setProperty('--focus-adjust',focusAdjust+'px');
+ function syncImmersiveType(){immersiveType.hidden=!focused;immersiveType.querySelector('[data-focus-size="less"]').disabled=focusAdjust<=-6;immersiveType.querySelector('[data-focus-size="more"]').disabled=focusAdjust>=12}
+ function changeFocusFont(delta,reset=false){const anchor=captureReadingAnchor();focusAdjust=reset?0:Math.max(-6,Math.min(12,focusAdjust+delta));fullscreenRoot.style.setProperty('--focus-adjust',focusAdjust+'px');try{localStorage.setItem(focusFontKey,String(focusAdjust))}catch(e){}syncImmersiveType();window.__moonlitSyncFontControls?.();restoreReadingAnchor(anchor)}
+ immersiveType.querySelector('[data-focus-size="less"]').addEventListener('click',()=>changeFocusFont(-2));
+ immersiveType.querySelector('[data-focus-size="more"]').addEventListener('click',()=>changeFocusFont(2));
  function explainImmersion(message){clearTimeout(noticeTimer);immersiveTip.textContent=message;immersiveTip.hidden=false;noticeTimer=setTimeout(()=>immersiveTip.hidden=true,5000)}
  function clearImmersionNotice(){clearTimeout(noticeTimer);immersiveTip.hidden=true}
  // Preserve the reading line, not the raw page scroll offset: hiding the
@@ -120,7 +127,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
   fullscreenRoot.style.scrollBehavior=previous;
  }
  function syncQuickFocus(){const button=document.querySelector('.moonlit-reader-dock [data-act="focus"]');if(!button)return;button.setAttribute('aria-pressed',String(focused));button.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');button.title=focused?'退出專注閱讀':'啟用專注閱讀（全螢幕）';button.textContent=focused?'退出專注':'專注閱讀'}
- function applyFocus(){document.body.classList.toggle('moonlit-focus-mode',focused);focus.textContent=focused?'退出專注閱讀':'專注閱讀（全螢幕）';focus.setAttribute('aria-pressed',String(focused));focus.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');immersiveExit.hidden=!focused;syncQuickFocus()}
+ function applyFocus(){document.body.classList.toggle('moonlit-focus-mode',focused);focus.textContent=focused?'退出專注閱讀':'專注閱讀（全螢幕）';focus.setAttribute('aria-pressed',String(focused));focus.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');immersiveExit.hidden=!focused;syncImmersiveType();syncQuickFocus();window.__moonlitSyncFontControls?.()}
  function updateFocus(value,anchor){focused=value;applyFocus();restoreReadingAnchor(anchor)}
  function leaveNativeFullscreen(){
   if(!fullscreenOwned||fullscreenElement()!==fullscreenRoot||!exitFullscreen)return;
@@ -249,13 +256,13 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  const fontSmaller=document.getElementById('font-smaller'),fontLarger=document.getElementById('font-larger'),fontReset=document.getElementById('font-reset');
  function syncFontControls(){
   size=Math.max(16,Math.min(24,parseFloat(root.style.getPropertyValue('--reader-size'))||size));
-  const atMinimum=size<=16,atMaximum=size>=24,atDefault=size===18;
+  const atMinimum=focused?focusAdjust<=-6:size<=16,atMaximum=focused?focusAdjust>=12:size>=24,atDefault=focused?focusAdjust===0:size===18;
   const setState=(button,disabled,label)=>{if(!button)return;button.disabled=disabled;button.setAttribute('aria-disabled',String(disabled));button.setAttribute('aria-label',label);button.title=disabled?label:''};
   setState(fontSmaller,atMinimum,atMinimum?'縮小字級（已達最小 16 像素）':'縮小內文字級');
   setState(fontLarger,atMaximum,atMaximum?'放大字級（已達最大 24 像素）':'放大內文字級');
   setState(fontReset,atDefault,atDefault?'還原字級（目前為預設 18 像素）':'還原內文字級至 18 像素');
-  setState(document.querySelector('.moonlit-reader-dock [data-act="smaller"]'),atMinimum,atMinimum?'縮小文字（已達最小 16 像素）':'縮小文字');
-  setState(document.querySelector('.moonlit-reader-dock [data-act="larger"]'),atMaximum,atMaximum?'放大文字（已達最大 24 像素）':'放大文字');
+  setState(document.querySelector('.moonlit-reader-dock [data-act="smaller"]'),atMinimum,atMinimum?(focused?'縮小文字（已達最小字級）':'縮小文字（已達最小 16 像素）'):'縮小文字');
+  setState(document.querySelector('.moonlit-reader-dock [data-act="larger"]'),atMaximum,atMaximum?(focused?'放大文字（已達最大字級）':'放大文字（已達最大 24 像素）'):'放大文字');
  }
  window.__moonlitSyncFontControls=syncFontControls;
  function applySize(){root.style.setProperty('--reader-size',size+'px');set('font-size',String(size));syncFontControls()}
@@ -291,10 +298,10 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
   switch(event.target.closest('button')?.dataset.act){
    case 'prev':navigateDock(-1);break;
    case 'next':navigateDock(1);break;
-   case 'smaller':syncSize();size=Math.max(16,size-1);applySize();break;
-   case 'larger':syncSize();size=Math.min(24,size+1);applySize();break;
+   case 'smaller':if(focused)changeFocusFont(-2);else{syncSize();size=Math.max(16,size-1);applySize()}break;
+   case 'larger':if(focused)changeFocusFont(2);else{syncSize();size=Math.min(24,size+1);applySize()}break;
    case 'focus':focus.click();break;
-   case 'reset':size=18;applySize();break;
+   case 'reset':if(focused)changeFocusFont(0,true);else{size=18;applySize()}break;
    case 'spacing':spacing.click();break;
    case 'toc':{const toc=document.getElementById('toc');if(!toc)break;if(focused)exitFocus(false);dockSettings.open=false;if(location.hash!=='#toc')history.pushState(null,'','#toc');jumpToTarget(toc);break;}
    case 'shelf':dockJump(document.querySelector('.reader-shelf')||document.getElementById('reading-list-title'));break;
@@ -316,9 +323,9 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
   clearTimeout(dimTimer);dimTimer=setTimeout(()=>document.body.classList.remove('moonlit-ui-dim'),1500);
  });
  syncQuickReaderControls();
- document.getElementById('font-smaller')?.addEventListener('click',()=>{syncSize();size=Math.max(16,size-1);applySize()});
- document.getElementById('font-larger')?.addEventListener('click',()=>{syncSize();size=Math.min(24,size+1);applySize()});
- document.getElementById('font-reset')?.addEventListener('click',()=>{size=18;applySize()});
+ document.getElementById('font-smaller')?.addEventListener('click',()=>{if(focused)changeFocusFont(-2);else{syncSize();size=Math.max(16,size-1);applySize()}});
+ document.getElementById('font-larger')?.addEventListener('click',()=>{if(focused)changeFocusFont(2);else{syncSize();size=Math.min(24,size+1);applySize()}});
+ document.getElementById('font-reset')?.addEventListener('click',()=>{if(focused)changeFocusFont(0,true);else{size=18;applySize()}});
  /* Mobile quick access to the permanent audiobook player. */
  const audioQuick=document.createElement('button');audioQuick.type='button';audioQuick.className='reader-audio-quick';audioQuick.textContent='🎧';audioQuick.setAttribute('aria-label','開啟有聲閱讀');audioQuick.addEventListener('click',()=>{const player=document.getElementById('audiobook-player')||document.getElementById('audiobook-launcher');player?.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>document.getElementById('audio-play')?.focus(),350)});document.body.append(audioQuick);
 
