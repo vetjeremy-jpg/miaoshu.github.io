@@ -82,7 +82,7 @@ test('worker leaves navigations outside the site scope untouched',()=>{
 test('legacy novel reader script requests the current immersive cache generation, not the previously warmed script',async()=>{
  const w=worker({cached:false});
  const old=origin+'/miaoshu.github.io/books/reader.js?v=reader-immersive-20261222';
- const latest=origin+'/miaoshu.github.io/books/reader.js?v=reader-immersive-20261224-v2';
+ const latest=origin+'/miaoshu.github.io/books/reader.js?v=reader-immersive-20261224-v3';
  w.stores.set('moonlit-runtime-v1',new Map([[old,new Response('old reader')]]));
  const event=w.start(origin+'/miaoshu.github.io/books/reader.js?v=reader-controls-20261221','cors','script');
  await flush();assert.equal(w.requests(),1,'old warmed runtime must not short-circuit the fresh reader');
@@ -94,7 +94,7 @@ test('legacy novel reader script requests the current immersive cache generation
 test('legacy reader stylesheet requests current immersive style even when old style is warmed',async()=>{
  const w=worker({cached:false});
  const old=origin+'/miaoshu.github.io/assets/moonlit-refinement-reader.css?v=reader-controls-20261221';
- const latest=origin+'/miaoshu.github.io/assets/moonlit-refinement-reader.css?v=reader-immersive-20261224-v2';
+ const latest=origin+'/miaoshu.github.io/assets/moonlit-refinement-reader.css?v=reader-immersive-20261224-v3';
  const shellCache=fs.readFileSync('sw.js','utf8').match(/^const CACHE='([^']+)'/m)?.[1];
  assert.ok(shellCache,'current versioned service-worker cache is declared');
  w.stores.set(shellCache,new Map([[old,new Response('old style')]]));

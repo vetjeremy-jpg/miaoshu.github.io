@@ -109,9 +109,9 @@ html[data-reading-theme="paper"] .reader-dock-v2 summary{color:#604824}
 body[data-book-id].moonlit-focus-mode{background:#16151b;color:#f6eedf}
 body[data-book-id].moonlit-focus-mode main.wrap{width:min(100%,1360px);max-width:1360px;padding:clamp(18px,3.5vw,48px) clamp(18px,4.5vw,72px) 100px;margin:auto}
 body[data-book-id].moonlit-focus-mode .chapter{background:transparent;border:0;box-shadow:none;padding:0;margin:0 0 36px;max-width:100%}
-body[data-book-id].moonlit-focus-mode .chapter-body{width:100%;max-width:100%;font-size:calc(clamp(24px,2.35vw,34px) + var(--reader-size,18px) - 18px);line-height:1.9;letter-spacing:.045em;color:#f6eedf;font-family:Georgia,"Noto Serif TC","PMingLiU","Microsoft JhengHei","PingFang TC",serif}
+body[data-book-id].moonlit-focus-mode .chapter-body{width:100%;max-width:100%;font-size:calc(24px + var(--focus-adjust,0px));line-height:1.9;letter-spacing:.045em;color:#f6eedf;font-family:Georgia,"Noto Serif TC","PMingLiU","Microsoft JhengHei","PingFang TC",serif}
 body[data-book-id].moonlit-focus-mode .chapter-body p{font-size:inherit;line-height:inherit;color:inherit;margin:0 0 1.08em}
-body[data-book-id].moonlit-focus-mode .chapter h2{font-size:calc(clamp(24px,2.35vw,34px) + var(--reader-size,18px) - 11px);color:#e7c98f;line-height:1.35;margin:0 0 .85em}
+body[data-book-id].moonlit-focus-mode .chapter h2{font-size:calc(31px + var(--focus-adjust,0px));color:#e7c98f;line-height:1.35;margin:0 0 .85em}
 body[data-book-id].moonlit-focus-mode :is(.audiobook-launcher,.book-directory,.reader-controls,.moonlit-crosscuration,.moonlit-explore,.skip-link){display:none!important}
 body[data-book-id].moonlit-focus-mode .moonlit-reader-comfort{position:static;max-width:none;background:transparent;margin:0 0 12px;padding:0}
 html[data-reading-theme="paper"] body[data-book-id].moonlit-focus-mode{background:#f8f3e9;color:#2a241e}
@@ -119,6 +119,13 @@ html[data-reading-theme="paper"] body[data-book-id].moonlit-focus-mode .chapter-
 html[data-reading-theme="paper"] body[data-book-id].moonlit-focus-mode .chapter h2{color:#76521c}
 @media(max-width:600px){
  body[data-book-id].moonlit-focus-mode main.wrap{width:100%;padding:20px max(16px,env(safe-area-inset-right)) max(100px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
- body[data-book-id].moonlit-focus-mode .chapter-body{font-size:calc(24px + var(--reader-size,18px) - 18px);line-height:1.85;letter-spacing:.02em}
- body[data-book-id].moonlit-focus-mode .chapter h2{font-size:calc(28px + var(--reader-size,18px) - 18px)}
+ body[data-book-id].moonlit-focus-mode .chapter-body{font-size:calc(22px + var(--focus-adjust,0px));line-height:1.85;letter-spacing:.02em}
+ body[data-book-id].moonlit-focus-mode .chapter h2{font-size:calc(26px + var(--focus-adjust,0px))}
 }
+
+body[data-book-id] .reader-immersive-type{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(120px + env(safe-area-inset-right));z-index:2051;display:flex;gap:5px}
+body[data-book-id] .reader-immersive-type[hidden]{display:none!important}
+.reader-immersive-type button{min-width:44px;min-height:48px;padding:0 8px;border:1px solid #bfa37488;border-radius:8px;background:#101a22;color:#dfc28e;font:600 16px/1.2 system-ui,sans-serif;cursor:pointer}
+.reader-immersive-type button:disabled{opacity:.45;cursor:default}
+.reader-immersive-type button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+html[data-reading-theme="paper"] .reader-immersive-type button{background:#faf6ee;color:#604824;border-color:#806538}
