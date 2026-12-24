@@ -36,3 +36,51 @@ test('journal map opens in place and returns focus to the matching timeline entr
  await page.getByRole('link',{name:'回札記列表',exact:false}).click();
  await expect(page).toHaveURL(/posts\/#journal-title$/);
 });
+
+test('travel directory and full map resolve same-county secondary detail shard',async({page})=>{
+  await page.route('https://**/*',route=>route.abort());
+  const fields=['id','name','category','countyCode','district','lat','lon','shard_offset','curated','added_at','shard_path','sourceKey','address'];
+  const a=['fixture-a','分片甲店','food','taipei','中正區',25.03,121.52,0,false,'2026-12-24','groups/food/taipei-1.json','restaurant','臺北市中正區甲路1號'];
+  const b=['fixture-b','分片乙店','food','taipei','中正區',25.04,121.53,0,false,'2026-12-24','groups/food/taipei-2.json','overture','臺北市中正區乙路2號'];
+  const ma={total:2,county_order:['臺北市'],county_codes:{'臺北市':'taipei'},groups:[{path:a[10],category:'food',countyCode:'taipei',count:1},{path:b[10],category:'food',countyCode:'taipei',count:1}],map_index:{fields,parts:[{path:'map-index-01.json',count:1},{path:'map-index-02.json',count:1}]}};
+  const records={'manifest.json':ma,'map-index-01.json':[a],'map-index-02.json':[b],[a[10]]:[{id:a[0],address:'臺北市中正區甲路1號',detail:'甲店介紹'}],[b[10]]:[{id:b[0],address:'臺北市中正區乙路2號',detail:'乙店的不同分片介紹',detailStatus:'地圖開放資料',sourceKey:'overture',sourceDate:'2026-12-16',operating_status:'open'}]};
+  await page.route('**/fun-guide/directory/**/*.json',route=>{const path=new URL(route.request().url()).pathname.split('/fun-guide/directory/')[1];return Object.hasOwn(records,path)?route.fulfill({json:records[path]}):route.continue()});
+  await page.goto('fun-guide/directory/');
+  const card=page.locator('.pd-card').filter({hasText:'分片乙店'});
+  await expect(page.locator('#pdStatus')).toContainText('全部 2 筆');
+  await expect(card).toContainText('開放地圖資料');
+  expect(new URL(await card.getByRole('link',{name:'Google 地圖・評價'}).getAttribute('href')).searchParams.get('query')).toContain('臺北市中正區乙路2號');
+  await card.getByText('查看詳細介紹').click();
+  await expect(card).toContainText('乙店的不同分片介紹');
+  await expect(card).toContainText('來源地址：臺北市中正區乙路2號');
+  await expect(card).toContainText('來源營業狀態：營業中');
+  await expect(card.getByRole('link',{name:'Overture Maps Foundation'})).toBeVisible();
+  const google=card.getByRole('link',{name:'Google 地圖・評價'});
+  expect(new URL(await google.getAttribute('href')).searchParams.get('query')).toContain('臺北市中正區乙路2號');
+  await card.getByRole('link',{name:'地圖上看'}).click();
+  await expect(page.locator('#detail h2')).toHaveText('分片乙店');
+  await expect(page.locator('#detail')).toContainText('乙店的不同分片介紹');
+  await expect(page.locator('#detail')).not.toContainText('甲店介紹');
+  await expect(page.locator('#detail')).toContainText('開放地圖資料');
+  await expect(page.locator('#detail')).toContainText('來源版本：2026-12-16');
+});
+
+test('travel index supports 30001 locations with bounded card and marker DOM',async({page})=>{
+  test.setTimeout(90000);
+  await page.route('https://**/*',route=>route.abort());
+  const fields=['id','name','category','countyCode','district','lat','lon','shard_offset','curated','added_at','shard_path'];
+  const total=30001,rows=Array.from({length:total},(_,i)=>['scale-'+i,'測試地點'+i,'food','taipei','中正區',25+(i%100)/1000,121.5+Math.floor(i/100)/1000,i%5000,false,'2026-12-24','groups/food/taipei-'+Math.floor(i/5000)+'.json']);
+  const parts=[];const groups=[];const files={};
+  for(let j=0;j<7;j++){const path='map-index-'+j+'.json',group='groups/food/taipei-'+j+'.json',a=rows.slice(j*5000,(j+1)*5000);parts.push({path,count:a.length});groups.push({path:group,category:'food',countyCode:'taipei',count:a.length});files[path]=a;}
+  files['manifest.json']={total,county_order:['臺北市'],county_codes:{'臺北市':'taipei'},groups,map_index:{fields,parts}};
+  await page.setViewportSize({width:390,height:844});
+  await page.route('**/fun-guide/directory/**/*.json',route=>{const path=new URL(route.request().url()).pathname.split('/fun-guide/directory/')[1];return Object.hasOwn(files,path)?route.fulfill({json:files[path]}):route.continue()});
+  await page.goto('fun-guide/directory/');
+  await expect(page.locator('#pdStatus')).toContainText('全部 30,001 筆',{timeout:30000});
+  await expect(page.locator('.pd-card')).toHaveCount(24);
+  await page.goto('fun-guide/map/');
+  await expect(page.locator('#count')).toContainText('共 30,001 個已定位地點',{timeout:30000});
+  await expect(page.locator('#places button')).toHaveCount(24);
+  expect(await page.locator('#pins button').count()).toBeLessThan(500);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
