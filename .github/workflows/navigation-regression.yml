@@ -47,7 +47,7 @@ jobs:
   navigation-regression:
     name: Homepage Regression Gate
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Checkout tested commit
@@ -106,6 +106,14 @@ jobs:
         env:
           BASE_URL: http://127.0.0.1:4173/
         run: npm run test:rc
+
+      - name: Install WebKit browser and dependencies
+        run: npx playwright install --with-deps webkit
+
+      - name: Run mobile WebKit motion and accessibility gate
+        env:
+          BASE_URL: http://127.0.0.1:4173/
+        run: npx playwright test tests/travel-motion-webkit.spec.js --browser=webkit
 
       - name: Start GitHub Pages prefix mirror for PWA
         run: |
