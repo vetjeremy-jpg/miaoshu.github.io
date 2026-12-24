@@ -197,7 +197,7 @@ body:not([data-book-id])>.hero .hero-index{display:flex!important;gap:12px!impor
 }
 .moonlit-video-launch:focus-visible{outline:2px solid #ffd48a;outline-offset:3px}
 
-/* A narrow slice of real optical Milky Way photography on deep navy.
+/* Original Milky Way visual with a native diagonal on deep navy.
    Scattered point sizes and brightness are fixed, not a repeating texture. */
 body:not([data-book-id])>header.hero .hero-starlight{
  position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
@@ -213,7 +213,7 @@ body:not([data-book-id])>header.hero .hero-starlight{
   linear-gradient(160deg,#070911,#0a1019 62%,#0c1521);
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band{
- position:absolute;left:-18%;top:calc(19% - 67px);width:135%;height:56%;transform:rotate(-24deg);
+ position:absolute;inset:0;width:100%;height:100%;transform:none;
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band::before,
 body:not([data-book-id])>header.hero .hero-galaxy-band::after{
@@ -221,14 +221,20 @@ body:not([data-book-id])>header.hero .hero-galaxy-band::after{
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band::before{
  background:
-  linear-gradient(90deg,#090c1491 0%,#0b0f1712 29%,#0b0f1706 68%,#080b1484 100%),
-  url("optimized/milky-way-eso-panorama-desktop.webp") center 50% / cover no-repeat;
- mask-image:
-  linear-gradient(to bottom,transparent 24%,#0008 39%,#000 47% 55%,#000a 64%,transparent 77%);
- opacity:.83;
+  linear-gradient(90deg,#090c1420 0%,#0b0f1700 33%,#0b0f1766 72%,#080b1484 100%),
+  url("optimized/moonlit-galaxy-1224-desktop.webp") center top / 100% auto no-repeat;
+ mask-image:linear-gradient(to bottom,#000 0%,#000 48%,#0009 59%,transparent 76%);
+ opacity:.98;
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band::after{
  background:
+  radial-gradient(circle at 29% 12%,#e8e3efb0 0 .50px,#d3c9e52b 1px,transparent 1.6px),
+  radial-gradient(circle at 39% 25%,#dbe5f0ad 0 .46px,#b3aac72d .9px,transparent 1.5px),
+  radial-gradient(circle at 49% 9%,#f4e5cf9c 0 .55px,#dfca932b 1px,transparent 1.65px),
+  radial-gradient(circle at 57% 31%,#eadcf5bf 0 .4px,#c6afd329 .8px,transparent 1.45px),
+  radial-gradient(circle at 74% 15%,#d9daf0a8 0 .48px,#b5b9d230 .9px,transparent 1.55px),
+  radial-gradient(circle at 87% 20%,#edf0f2a0 0 .45px,#cad4e02b .8px,transparent 1.45px),
+  radial-gradient(circle at 91% 6%,#dfd2f1ac 0 .53px,#bdb0d52c 1px,transparent 1.6px),
   radial-gradient(circle at 21% 37%,#a4c9ef 0 .25px,#a4c9ef29 .58px,transparent 1.05px),
   radial-gradient(circle at 25% 52%,#e6bf82 0 .34px,#e6bf8229 .67px,transparent 1.15px),
   radial-gradient(circle at 29% 62%,#d8a77f 0 .29px,#d8a77f2c .61px,transparent 1.08px),
@@ -256,14 +262,13 @@ body:not([data-book-id])>header.hero .hero-sky-credit{
 body:not([data-book-id])>header.hero .hero-sky-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:700px){
  body:not([data-book-id])>header.hero .hero-galaxy-band{
-  left:-31%;top:calc(17% - 121px);width:169%;height:365px;transform:rotate(-34deg);
+  inset:0;width:100%;height:100%;transform:none;
  }
  body:not([data-book-id])>header.hero .hero-galaxy-band::before{
   background:
-   linear-gradient(90deg,#090b1460,#090d1710 50%,#090b1444),
-   url("optimized/milky-way-eso-panorama-mobile.webp") center 50% / cover no-repeat;
-  mask-image:
-   linear-gradient(to bottom,transparent 24%,#0008 39%,#000 47% 55%,#000a 64%,transparent 77%);
+   linear-gradient(90deg,#090b1460,#090d1720 50%,#090b1420),
+   url("optimized/moonlit-galaxy-1224-mobile.webp") 56% -18px / auto 225px no-repeat;
+  mask-image:linear-gradient(to bottom,#000 0 130px,#0008 188px,transparent 268px);
  }
  html{scroll-behavior:auto!important}
  body:not([data-book-id])>header.hero .hero-sky-credit{inset:auto 12px 9px 18px;width:max-content;max-width:calc(100% - 30px);padding:3px 0;background:transparent;font-size:11px}

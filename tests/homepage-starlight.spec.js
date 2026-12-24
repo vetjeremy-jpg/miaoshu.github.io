@@ -9,7 +9,7 @@ for(const width of [390,1280]){
   await expect(sky).toHaveAttribute('aria-hidden','true');
   await expect(sky).toHaveCSS('pointer-events','none');
   const variant=width<701?'mobile':'desktop';
-  expect(await sky.locator('.hero-galaxy-band').evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('milky-way-eso-panorama-'+variant+'.webp');
+  expect(await sky.locator('.hero-galaxy-band').evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('moonlit-galaxy-1224-'+variant+'.webp');
   await expect(page.getByRole('link',{name:'ESO/S. Brunier'})).toBeVisible();
   if(width<701){
    const credit=await page.locator('.hero-sky-credit').boundingBox();
