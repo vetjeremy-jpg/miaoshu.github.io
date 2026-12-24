@@ -12,7 +12,7 @@ function worker({cached=true,shell=false,cacheBroken=false}={}){
  if(cached)store('moonlit-pages-v6').set(page,new Response('cached page'));
  if(shell)store('moonlit-shell-v59').set(origin+'/miaoshu.github.io/',new Response('home shell'));
  const caches={open:async name=>({
-  put:async(k,r)=>store(name).set(key(k),r),delete:async k=>store(name).delete(key(k)),
+  put:async(k,r)=>store(name).set(key(k),r),delete:async k=>store(name).delete(key(k)),match:async k=>store(name).get(key(k))?.clone(),
   keys:async()=>[...store(name).keys()].map(url=>({url}))
  }),match:async k=>{
   if(cacheBroken)throw Error('cache unavailable');
@@ -29,9 +29,9 @@ function worker({cached=true,shell=false,cacheBroken=false}={}){
  });
  return {stores,timers,requests:()=>requests,release:body=>release(new Response(body)),reject,
   releaseStatus:status=>release(new Response('removed',{status})),
-  start(url=page){
+  start(url=page,mode='navigate',destination='document'){
    let result;const tasks=[];
-   handlers.fetch({request:{url,method:'GET',mode:'navigate',destination:'document'},
+   handlers.fetch({request:{url,method:'GET',mode,destination},
     respondWith:p=>result=p,waitUntil:p=>tasks.push(p)});
    return {result,finish:async()=>{for(let i=0;i<tasks.length;i++)await tasks[i]}};
   },
@@ -77,4 +77,26 @@ test('cache read failure cannot interrupt a slow successful network response',as
 });
 test('worker leaves navigations outside the site scope untouched',()=>{
  const w=worker();assert.equal(w.start(origin+'/other/').result,undefined);assert.equal(w.requests(),0);
+});
+
+test('legacy novel reader script requests the current immersive cache generation, not the previously warmed script',async()=>{
+ const w=worker({cached:false});
+ const old=origin+'/miaoshu.github.io/books/reader.js?v=reader-immersive-20261222';
+ const latest=origin+'/miaoshu.github.io/books/reader.js?v=reader-immersive-20261224-v2';
+ w.stores.set('moonlit-runtime-v1',new Map([[old,new Response('old reader')]]));
+ const event=w.start(origin+'/miaoshu.github.io/books/reader.js?v=reader-controls-20261221','cors','script');
+ await flush();assert.equal(w.requests(),1,'old warmed runtime must not short-circuit the fresh reader');
+ w.release('new reader');assert.equal(await(await event.result).text(),'new reader');await event.finish();
+ assert.equal(await w.stores.get('moonlit-runtime-v1').get(latest).text(),'new reader');
+ assert.equal(await w.stores.get('moonlit-runtime-v1').get(old).text(),'old reader','preserve the previous offline fallback');
+});
+
+test('legacy reader stylesheet requests current immersive style even when old style is warmed',async()=>{
+ const w=worker({cached:false});
+ const old=origin+'/miaoshu.github.io/assets/moonlit-refinement-reader.css?v=reader-controls-20261221';
+ const latest=origin+'/miaoshu.github.io/assets/moonlit-refinement-reader.css?v=reader-immersive-20261224-v2';
+ w.stores.set('moonlit-shell-v114',new Map([[old,new Response('old style')]]));
+ const event=w.start(old,'cors','style');await flush();assert.equal(w.requests(),1);
+ w.release('new style');assert.equal(await(await event.result).text(),'new style');await event.finish();
+ assert.equal(await w.stores.get('moonlit-shell-v114').get(latest).text(),'new style');
 });
