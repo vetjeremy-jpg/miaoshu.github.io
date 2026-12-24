@@ -43,7 +43,7 @@ test('travel directory and full map resolve same-county secondary detail shard',
   const a=['fixture-a','分片甲店','food','taipei','中正區',25.03,121.52,0,false,'2026-12-24','groups/food/taipei-1.json','restaurant','臺北市中正區甲路1號'];
   const b=['fixture-b','分片乙店','food','taipei','中正區',25.04,121.53,0,false,'2026-12-24','groups/food/taipei-2.json','overture','臺北市中正區乙路2號'];
   const ma={total:2,county_order:['臺北市'],county_codes:{'臺北市':'taipei'},groups:[{path:a[10],category:'food',countyCode:'taipei',count:1},{path:b[10],category:'food',countyCode:'taipei',count:1}],map_index:{fields,parts:[{path:'map-index-01.json',count:1},{path:'map-index-02.json',count:1}]}};
-  const records={'manifest.json':ma,'map-index-01.json':[a],'map-index-02.json':[b],[a[10]]:[{id:a[0],address:'臺北市中正區甲路1號',detail:'甲店介紹'}],[b[10]]:[{id:b[0],address:'臺北市中正區乙路2號',detail:'乙店的不同分片介紹',detailStatus:'地圖開放資料',sourceKey:'overture',sourceDate:'2026-12-16',operating_status:'open'}]};
+  const records={'manifest.json':ma,'map-index-01.json':[a],'map-index-02.json':[b],[a[10]]:[{id:a[0],address:'臺北市中正區甲路1號',detail:'甲店介紹'}],[b[10]]:[{id:b[0],address:'臺北市中正區乙路2號',detail:'乙店的不同分片介紹',detailStatus:'地圖開放資料',sourceKey:'overture',sourceDate:'2026-12-16',operating_status:'open',sourceLicenses:['CDLA-Permissive-2.0']}]};
   await page.route('**/fun-guide/directory/**/*.json',route=>{const path=new URL(route.request().url()).pathname.split('/fun-guide/directory/')[1];return Object.hasOwn(records,path)?route.fulfill({json:records[path]}):route.continue()});
   await page.goto('fun-guide/directory/');
   const card=page.locator('.pd-card').filter({hasText:'分片乙店'});
@@ -55,6 +55,7 @@ test('travel directory and full map resolve same-county secondary detail shard',
   await expect(card).toContainText('來源地址：臺北市中正區乙路2號');
   await expect(card).toContainText('來源營業狀態：營業中');
   await expect(card.getByRole('link',{name:'Overture Maps Foundation'})).toBeVisible();
+  await expect(card.getByRole('link',{name:'CDLA-Permissive-2.0 授權全文'})).toHaveAttribute('href',/directory\/CDLA-Permissive-2\.0\.txt$/);
   const google=card.getByRole('link',{name:'Google 地圖・評價'});
   expect(new URL(await google.getAttribute('href')).searchParams.get('query')).toContain('臺北市中正區乙路2號');
   await card.getByRole('link',{name:'地圖上看'}).click();
