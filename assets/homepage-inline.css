@@ -221,11 +221,12 @@ body:not([data-book-id])>header.hero .hero-galaxy-band::after{
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band::before{
  background:
-  linear-gradient(90deg,#090c1420 0%,#0b0f1700 33%,#0b0f1766 72%,#080b1484 100%),
+  linear-gradient(90deg,#090c1410 0%,#0b0f1700 33%,#0b0f1741 58%,#0b0f175c 72%,#080b1470 100%),
   url("optimized/moonlit-galaxy-1224-narrow-desktop.webp") center top / 100% auto no-repeat;
- mask-image:linear-gradient(to bottom,#000 0%,#000 min(48%,calc(33.333vw - 64px)),#0009 min(59%,calc(33.333vw - 25px)),transparent min(76%,calc(33.333vw - 6px)));
+ mask-image:linear-gradient(to bottom,transparent 0%,#000 18px,#000 min(48%,calc(33.333vw - 64px)),#0009 min(59%,calc(33.333vw - 25px)),transparent min(76%,calc(33.333vw - 6px)));
  opacity:.98;
  filter:brightness(1.06) saturate(.97);
+ mix-blend-mode:lighten;
 }
 body:not([data-book-id])>header.hero .hero-galaxy-band::after{
  background:
@@ -253,27 +254,32 @@ body:not([data-book-id])>header.hero .hero-galaxy-band::after{
   radial-gradient(circle at 68% 63%,#d8a77f 0 .31px,#d8a77f2c .63px,transparent 1.10px),
   radial-gradient(circle at 72% 44%,#a8c2ed 0 .25px,#a8c2ed26 .58px,transparent 1.05px),
   radial-gradient(circle at 76% 55%,#e6d0a2 0 .34px,#e6d0a224 .67px,transparent 1.15px),
-  radial-gradient(circle at 81% 40%,#91b1e1 0 .29px,#91b1e125 .61px,transparent 1.08px),
-  /* Lower night sky: blue-silver and champagne points stay distinct at 1x.
-     Keep their soft edges and irregular spacing; the galaxy is untouched. */
-  radial-gradient(circle at 6% 67%,#94b7e4d9 0 .93px,#6885b949 1.3px,transparent 1.95px),
-  radial-gradient(circle at 17% 70%,#b1a8dcc5 0 .56px,#8976b335 .84px,transparent 1.35px),
-  radial-gradient(circle at 29% 66%,#9fbce5bc 0 .44px,#7496c244 .83px,transparent 1.25px),
-  radial-gradient(circle at 41% 71%,#c0a985b8 0 .76px,#ad926334 1.08px,transparent 1.6px),
-  radial-gradient(circle at 92% 68%,#a2b9e3c2 0 .5px,#779dcc36 .9px,transparent 1.36px),
-  radial-gradient(circle at 3% 78%,#8fb5e0bd 0 .62px,#688abd40 .95px,transparent 1.5px),
-  radial-gradient(circle at 12% 84%,#a9c2e5d9 0 .84px,#819fcf45 1.3px,transparent 1.9px),
-  radial-gradient(circle at 20% 79%,#c7ae8dc5 0 .45px,#a38b6934 .85px,transparent 1.23px),
-  radial-gradient(circle at 33% 77%,#9dace5cc 0 1.03px,#7777b74c 1.38px,transparent 2.1px),
-  radial-gradient(circle at 48% 81%,#b2c0e4bb 0 .61px,#7f95c936 .94px,transparent 1.46px),
-  radial-gradient(circle at 68% 78%,#a1bee0be 0 .48px,#7d96c236 .81px,transparent 1.2px),
-  radial-gradient(circle at 83% 89%,#a7bce5b3 0 .75px,#7b96c62c 1.09px,transparent 1.5px),
-  radial-gradient(circle at 7% 92%,#a3b9dfb5 0 .52px,#8296c630 .88px,transparent 1.3px),
-  radial-gradient(circle at 23% 88%,#ada5dace 0 .79px,#7e72ab35 1.18px,transparent 1.75px),
-  radial-gradient(circle at 29% 94%,#b3c5e1ad 0 .48px,#8096ba2e .86px,transparent 1.27px),
-  radial-gradient(circle at 45% 91%,#a4bbe1a8 0 .61px,#7296c230 .96px,transparent 1.38px),
-  radial-gradient(circle at 61% 96%,#b4a8d6a6 0 .43px,#8774af2b .78px,transparent 1.18px),
-  radial-gradient(circle at 94% 96%,#a9bce0a6 0 .66px,#809ac22c 1px,transparent 1.46px);
+  radial-gradient(circle at 81% 40%,#91b1e1 0 .29px,#91b1e125 .61px,transparent 1.08px);
+}
+/* The empty lower sky uses one original photographic point-source texture, not
+   circles or a tiled star pattern. Screening preserves the navy base gradient. */
+body:not([data-book-id])>header.hero .hero-starlight::before{
+ content:"";position:absolute;inset:0 0 86%;pointer-events:none;
+ background:url("optimized/moonlit-lower-stars-photographic.webp") center top / 100% auto no-repeat;
+ mix-blend-mode:screen;filter:brightness(1.22);
+ mask-image:linear-gradient(to bottom,#000 0%,#000b 35%,transparent 100%);
+ opacity:.95;
+}
+body:not([data-book-id])>header.hero .hero-starlight::after{
+ content:"";position:absolute;inset:54% 0 0;pointer-events:none;
+ background:url("optimized/moonlit-lower-stars-photographic.webp") center bottom / cover no-repeat;
+ mix-blend-mode:screen;filter:brightness(1.22);
+ mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 72%,#000c 100%);
+ opacity:.95;
+}
+@media(max-width:700px){
+ body:not([data-book-id])>header.hero .hero-starlight::before{
+  inset:0 0 92%;background-size:auto 225px;background-position:75% top;
+ }
+ body:not([data-book-id])>header.hero .hero-starlight::after{
+  inset:26% 0 0;
+  background-position:35% bottom;
+ }
 }
 /* Old cached home documents must not resurrect the retired reference line. */
 body:not([data-book-id])>header.hero .hero-sky-credit{display:none!important}
@@ -285,7 +291,7 @@ body:not([data-book-id])>header.hero .hero-sky-credit{display:none!important}
   background:
    linear-gradient(90deg,#090b1460,#090d1720 50%,#090b1420),
    url("optimized/moonlit-galaxy-1224-narrow-mobile.webp") 56% -18px / auto 225px no-repeat;
-  mask-image:linear-gradient(to bottom,#000 0 130px,#0008 175px,transparent 205px);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 10px 130px,#0008 175px,transparent 205px);
  }
  html{scroll-behavior:auto!important}
 }
@@ -296,6 +302,18 @@ body:not([data-book-id])>header.hero .hero-sky-credit{display:none!important}
 @media(max-width:700px){
  body:not([data-book-id])>header.hero .moonlight-emblem{
   width:202px!important;height:202px!important;right:-49px!important;top:-45px!important;
+ }
+}
+
+/* Shift the existing galaxy/crescent pair together without changing their size. */
+body:not([data-book-id])>header.hero .hero-galaxy-band::before,
+body:not([data-book-id])>header.hero .moonlight-emblem{
+ transform:translateY(64px);
+}
+@media(max-width:700px){
+ body:not([data-book-id])>header.hero .hero-galaxy-band::before,
+ body:not([data-book-id])>header.hero .moonlight-emblem{
+  transform:translateY(12px);
  }
 }
 
