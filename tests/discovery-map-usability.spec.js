@@ -124,3 +124,26 @@ test('warm travel tabs revalidate manifest and pin every index/detail request to
     expect(requests).toContainEqual({path:group,version:'warm-b',cache:'no-cache'});
   });
 });
+
+
+test('travel cover keeps the original photo and aligns its reviewed sea-only layer at every breakpoint',async({page})=>{
+ const {createHash}=require('node:crypto');
+ const sha=name=>createHash('sha256').update(fs.readFileSync('fun-guide/'+name)).digest('hex');
+ expect(sha('hero-v3-photo13.webp')).toBe('5ce50d88daf604d22caca07f74af22f1592277b7757c1b2639f3e3c963172592');
+ expect(sha('hero-wave-overlay-natural.webp')).toBe('e411e402c392eda48346da2b340fc42ace43e4bcb6e5fa5f967abb7ef6d48635');
+ await page.setViewportSize({width:1363,height:936});
+ await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
+ const base=page.locator('#heroPhoto'),wave=page.locator('#heroWaveOverlay');
+ await expect(base).toHaveAttribute('src',/^hero-v3-photo13\.webp/);
+ await expect(wave).toHaveAttribute('aria-hidden','true');await expect(wave).toHaveAttribute('alt','');
+ await expect(page.locator('.cover-photo figcaption')).toContainText('TAIWAN IN FOCUS');
+ await expect.poll(()=>wave.evaluate(e=>[e.naturalWidth,e.naturalHeight])).toEqual([1600,900]);
+ for(const width of [1363,1024,768,390,320]){
+   await page.setViewportSize({width,height:936});
+   const layouts=await page.evaluate(()=>{
+     const shape=e=>{const box=e.getBoundingClientRect(),style=getComputedStyle(e);return {x:box.x,y:box.y,w:box.width,h:box.height,fit:style.objectFit,pos:style.objectPosition,natural:[e.naturalWidth,e.naturalHeight]}};
+     return [shape(document.querySelector('#heroPhoto')),shape(document.querySelector('#heroWaveOverlay'))];
+   });
+   expect(layouts[0].natural).toEqual([1600,900]);expect(layouts[1]).toEqual(layouts[0]);
+ }
+});
