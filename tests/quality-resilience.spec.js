@@ -101,8 +101,8 @@ for(const viewport of [{width:1280,height:800},{width:390,height:844},{width:320
   await expect(page.locator('#detail h2')).toHaveText(name);
   await expect(page.locator('#detail')).not.toContainText('讀取地址與介紹…',{timeout:15000});
   await expect(page.locator('#detail')).not.toContainText('詳細資料暫時無法讀取');
-  await expect(page.getByRole('link',{name:'Google 地圖・評價'})).toHaveAttribute('href',/query=/);
-  await expect(page.getByRole('link',{name:'Google 地圖・評價'})).toHaveCount(1);
+  await expect(page.getByRole('link',{name:'Google 導航、評價'})).toHaveAttribute('href',/query=/);
+  await expect(page.getByRole('link',{name:'Google 導航、評價'})).toHaveCount(1);
   await expect(page.getByRole('link',{name:'Apple 導航'})).toHaveAttribute('href',/maps\.apple\.com\/directions\?destination=/);
   await places.click();
   await expect(page.locator('.sidebar')).not.toBeVisible();
@@ -129,13 +129,13 @@ test('travel home and directory use one Google business link and Apple navigatio
   await page.goto('fun-guide/');
   const latest=page.locator('#pocketDirectory .pd-card').first();
   await expect(latest).toBeVisible({timeout:20000});
-  await expect(latest.getByRole('link',{name:'Google 地圖・評價',exact:true})).toHaveCount(1);
+  await expect(latest.getByRole('link',{name:'Google 導航、評價',exact:true})).toHaveCount(1);
   await expect(latest.getByRole('link',{name:'Apple 導航',exact:true})).toBeVisible();
   await expect(latest.getByRole('link',{name:'Google 精準定位'})).toHaveCount(0);
   await page.goto('fun-guide/directory/?q='+encodeURIComponent('東港益仔海產店')+'&category=food&city=pingtung');
   const row=page.locator('.pd-card').filter({hasText:'東港益仔海產店'}).first();
   await expect(row).toBeVisible({timeout:20000});
-  const google=row.getByRole('link',{name:'Google 地圖・評價',exact:true}),apple=row.getByRole('link',{name:'Apple 導航',exact:true});
+  const google=row.getByRole('link',{name:'Google 導航、評價',exact:true}),apple=row.getByRole('link',{name:'Apple 導航',exact:true});
   await expect(google).toHaveCount(1);
   const target=new URL(await google.getAttribute('href'));
   expect(target.searchParams.get('query_place_id')).toBe('ChIJ7-P6PZrhcTQRi1t1jeYwN1g');
