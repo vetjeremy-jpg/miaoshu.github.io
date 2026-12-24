@@ -44,7 +44,7 @@ test('travel directory and full map resolve same-county secondary detail shard',
   const b=['fixture-b','分片乙店','food','taipei','中正區',25.04,121.53,0,false,'2026-12-24','groups/food/taipei-2.json','overture','臺北市中正區乙路2號'];
   const ma={total:2,county_order:['臺北市'],county_codes:{'臺北市':'taipei'},groups:[{path:a[10],category:'food',countyCode:'taipei',count:1},{path:b[10],category:'food',countyCode:'taipei',count:1}],map_index:{fields,parts:[{path:'map-index-01.json',count:1},{path:'map-index-02.json',count:1}]}};
   const records={'manifest.json':ma,'map-index-01.json':[a],'map-index-02.json':[b],[a[10]]:[{id:a[0],address:'臺北市中正區甲路1號',detail:'甲店介紹'}],[b[10]]:[{id:b[0],address:'臺北市中正區乙路2號',detail:'乙店的不同分片介紹',detailStatus:'地圖開放資料',sourceKey:'overture',sourceDate:'2026-12-16',operating_status:'open',sourceLicenses:['CDLA-Permissive-2.0']}]};
-  await page.route('**/fun-guide/directory/**/*.json',route=>{const path=new URL(route.request().url()).pathname.split('/fun-guide/directory/')[1];return Object.hasOwn(records,path)?route.fulfill({json:records[path]}):route.continue()});
+  await page.route('**/fun-guide/directory/**/*.json*',route=>{const path=new URL(route.request().url()).pathname.split('/fun-guide/directory/')[1];return Object.hasOwn(records,path)?route.fulfill({json:records[path]}):route.continue()});
   await page.goto('fun-guide/directory/');
   const card=page.locator('.pd-card').filter({hasText:'分片乙店'});
   await expect(page.locator('#pdStatus')).toContainText('全部 2 筆');
@@ -75,7 +75,7 @@ test('travel index supports 30001 locations with bounded card and marker DOM',as
   for(let j=0;j<7;j++){const path='map-index-'+j+'.json',group='groups/food/taipei-'+j+'.json',a=rows.slice(j*5000,(j+1)*5000);parts.push({path,count:a.length});groups.push({path:group,category:'food',countyCode:'taipei',count:a.length});files[path]=a;}
   files['manifest.json']={total,county_order:['臺北市'],county_codes:{'臺北市':'taipei'},groups,map_index:{fields,parts}};
   await page.setViewportSize({width:390,height:844});
-  await page.route('**/fun-guide/directory/**/*.json',route=>{const path=new URL(route.request().url()).pathname.split('/fun-guide/directory/')[1];return Object.hasOwn(files,path)?route.fulfill({json:files[path]}):route.continue()});
+  await page.route('**/fun-guide/directory/**/*.json*',route=>{const path=new URL(route.request().url()).pathname.split('/fun-guide/directory/')[1];return Object.hasOwn(files,path)?route.fulfill({json:files[path]}):route.continue()});
   await page.goto('fun-guide/directory/');
   await expect(page.locator('#pdStatus')).toContainText('全部 30,001 筆',{timeout:30000});
   await expect(page.locator('.pd-card')).toHaveCount(24);
@@ -84,4 +84,43 @@ test('travel index supports 30001 locations with bounded card and marker DOM',as
   await expect(page.locator('#places button')).toHaveCount(24);
   expect(await page.locator('#pins button').count()).toBeLessThan(500);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
+test('warm travel tabs revalidate manifest and pin every index/detail request to release',async({page})=>{
+  await page.route('https://**/*',route=>route.abort());
+  await page.addInitScript(()=>{const native=window.fetch.bind(window);window.__travelCache=[];window.fetch=(input,init)=>{let url=new URL(typeof input==='string'?input:(input instanceof URL?input.href:input.url),location.href);if(url.pathname.includes('/directory/')&&url.pathname.endsWith('.json'))window.__travelCache.push({path:url.pathname.split('/directory/')[1],version:url.searchParams.get('v'),cache:init?.cache});return native(input,init)}});
+  const fields=['id','name','category','countyCode','district','lat','lon','shard_offset','curated','added_at','shard_path'];
+  const group='groups/food/taipei.json',part='map-index-01.json',release='data-cache-v1-20261224';
+  let current='warm-a';
+  const versions={
+    'warm-a':[['warm-old','舊資料店','food','taipei','中正區',25.03,121.52,0,false,'2026-12-24',group]],
+    'warm-b':[['warm-new','新資料店','food','taipei','中正區',25.04,121.53,0,false,'2026-12-24',group],['warm-more','另一新店','food','taipei','中正區',25.05,121.54,1,false,'2026-12-24',group]]
+  };
+  await page.route('**/fun-guide/directory/**/*.json*',route=>{
+    const url=new URL(route.request().url()),path=url.pathname.split('/fun-guide/directory/')[1],version=url.searchParams.get('v');
+    if(path==='manifest.json'){const v=version===release?current:'warm-a',rows=versions[v];return route.fulfill({json:{version:v,total:rows.length,county_order:['臺北市'],county_codes:{'臺北市':'taipei'},groups:[{path:group,category:'food',countyCode:'taipei',count:rows.length}],map_index:{fields,parts:[{path:part,count:rows.length}]}}})}
+    const dataset=versions[version]||versions['warm-a'];
+    if(path===part)return route.fulfill({json:dataset});
+    if(path===group)return route.fulfill({json:dataset.map(row=>({id:row[0],address:'臺北市中正區測試路',detail:row[1]+'詳細介紹'}))});
+    return route.continue();
+  });
+  await page.goto('fun-guide/directory/');
+  await expect(page.locator('#pdStatus')).toContainText('全部 1 筆');
+  await page.locator('.pd-card').filter({hasText:'舊資料店'}).getByText('查看詳細介紹').click();
+  await expect(page.locator('.pd-card')).toContainText('舊資料店詳細介紹');
+  await page.evaluate(()=>window.__travelCache).then(requests=>{
+    expect(requests).toContainEqual({path:'manifest.json',version:release,cache:'no-cache'});
+    expect(requests).toContainEqual({path:part,version:'warm-a',cache:'no-cache'});
+    expect(requests).toContainEqual({path:group,version:'warm-a',cache:'no-cache'});
+  });
+  current='warm-b';await page.reload();
+  await expect(page.locator('#pdStatus')).toContainText('全部 2 筆');
+  await expect(page.locator('.pd-card').filter({hasText:'舊資料店'})).toHaveCount(0);
+  const next=page.locator('.pd-card').filter({hasText:'新資料店'});await expect(next).toBeVisible();
+  await next.getByText('查看詳細介紹').click();await expect(next).toContainText('新資料店詳細介紹');
+  await page.evaluate(()=>window.__travelCache).then(requests=>{
+    expect(requests).toContainEqual({path:'manifest.json',version:release,cache:'no-cache'});
+    expect(requests).toContainEqual({path:part,version:'warm-b',cache:'no-cache'});
+    expect(requests).toContainEqual({path:group,version:'warm-b',cache:'no-cache'});
+  });
 });

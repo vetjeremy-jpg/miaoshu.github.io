@@ -1,4 +1,4 @@
-import {manifest,index,detail as recordDetail,queryString,compare,googleRating,navigationURLs,openMapRecord,recordLabel,operatingInfo,recordLicenseLinks} from '../directory/data.js?v=map-links-shards2-20261224';
+import {manifest,index,detail as recordDetail,queryString,compare,googleRating,navigationURLs,openMapRecord,recordLabel,operatingInfo,recordLicenseLinks} from '../directory/data.js?v=data-cache-v1-20261224';
 'use strict';
 (() => {
 const $=id=>document.getElementById(id), map=$('map'), tiles=$('tiles'), pins=$('pins'), canvas=$('outline'), context=canvas.getContext('2d');
