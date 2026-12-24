@@ -266,3 +266,25 @@ test('visible localized motion changes pixels while the mountain and still photo
   await expect(page.locator('#heroCoastMotion')).toBeHidden();await expect(page.locator('.inspiration-card.taste svg')).toBeHidden();await expect(page.locator('.inspiration-card.culture svg')).toBeHidden();
  }
 });
+
+test('public travel guide exposes only public research and no private collection controls',async({page})=>{
+ await page.route('https://**/*',r=>r.abort());
+ await page.addInitScript(()=>localStorage.setItem('miaoshuFunGuide.public.v1',JSON.stringify({added:[{id:'local-test-private',name:'PRIVATE_TEST_PLACE',cat:'景點・文化',city:'台北',src:['本機新增']}],marks:['local-test-private'],visited:[]})));
+ await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#pocketDirectory')).toContainText('85,159');
+ await expect(page.locator('#legacyResults summary')).toHaveText('公開研究推薦・進階篩選結果');
+ await page.locator('#legacyResults summary').click();
+ await expect(page.locator('#results .card').first()).toBeVisible();
+ await expect(page.locator('#legacyManage,#importFile,#visitFilter,#localCount,#addDialog,#results .star,#results .visited')).toHaveCount(0);
+ await expect(page.locator('#results')).not.toContainText('PRIVATE_TEST_PLACE');
+ await page.locator('#search').fill('淡水老街');
+ await expect(page.locator('#results')).toContainText('淡水老街');
+ await page.locator('#planPlace').fill('淡水');
+ await page.locator('#planForm button[type=submit]').click();
+ await expect(page.locator('#planText')).toHaveValue(/規劃淡水/);
+ await expect(page.locator('#planText')).not.toHaveValue(/PRIVATE_TEST_PLACE|我的候選收藏/);
+ expect(JSON.parse(fs.readFileSync('fun-guide/data.json','utf8'))).toEqual([]);
+ const source=JSON.parse(fs.readFileSync('fun-guide/recommendations.json','utf8'));
+ expect(Object.keys(source.merged)).toHaveLength(0);
+ expect(source.new.every(p=>p.id.startsWith('pub-')&&p.src.every(s=>s==='推薦'||s==='捷運參考'))).toBeTruthy();
+});
