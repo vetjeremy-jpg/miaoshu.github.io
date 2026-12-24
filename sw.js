@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v100';
+const CACHE='moonlit-shell-v101';
 const PAGES='moonlit-pages-v4';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
@@ -11,12 +11,12 @@ const trimRuntime=async cache=>{const keys=await cache.keys();await Promise.all(
 const SCOPE='/miaoshu.github.io/';
 const trimPages=async cache=>{const keys=await cache.keys();if(keys.length>MAX_PAGES)await Promise.all(keys.slice(0,keys.length-MAX_PAGES).map(key=>cache.delete(key)));};
 const pageKey=req=>{const u=new URL(req.url);for(const key of [...u.searchParams.keys()])if(key==='v'||key==='fbclid'||key==='gclid'||key.startsWith('utm_'))u.searchParams.delete(key);return new Request(u.href,{method:'GET',headers:{accept:'text/html'}})};
-const sharedRuntimeAliases=['20261018-runtime31','20261106-album-focus','20261121-album-layout'];
+const sharedRuntimeAliases=['20261018-runtime31','20261106-album-focus','20261121-album-layout','20261207-pointer-intent1'];
 const SHELL=[
  SCOPE,
  SCOPE+'site.webmanifest',
  SCOPE+'assets/homepage-inline.css?v=20261224-galaxy1',
- SCOPE+'assets/moonlit-v2.js?v=20261207-pointer-intent1',
+ SCOPE+'assets/moonlit-v2.js?v=20261224-copy1',
  SCOPE+'assets/moonlit-home-loader.js?v=20261211-photo-only1',
  SCOPE+'assets/mobile-safety.css?v=20261004-books1'
 ];
@@ -26,8 +26,8 @@ const LAZY_ASSETS=[
  SCOPE+'assets/moonlit-home-content.js?v=20261004-curation-retired1',
  SCOPE+'assets/moonlit-home-idle.js?v=20261207-scroll-range-cache1',
  SCOPE+'assets/moonlit-home-reading-state.js?v=20261101-live-state1',
- SCOPE+'assets/moonlit-gallery-content.js?v=20261002-split1',
- SCOPE+'assets/moonlit-footer.js?v=20261002-split1',
+ SCOPE+'assets/moonlit-gallery-content.js?v=20261224-copy1',
+ SCOPE+'assets/moonlit-footer.js?v=20261224-copy1',
  SCOPE+'assets/moonlit-refinement-home.js?v=20261101-current1',
  SCOPE+'assets/moonlit-refinement-reader.js?v=20261205-reader-controls1',
  SCOPE+'assets/moonlit-refinement.css?v=20261004-comfort2',
@@ -135,7 +135,7 @@ self.addEventListener('fetch',event=>{
  }
  // Cached pages with the previous shared runtime get the same new click behavior.
  if(url.pathname===SCOPE+'assets/moonlit-v2.js'&&sharedRuntimeAliases.includes(url.searchParams.get('v'))){
-  const current=new URL(url.href);current.searchParams.set('v','20261207-pointer-intent1');
+  const current=new URL(url.href);current.searchParams.set('v','20261224-copy1');
   event.respondWith(caches.match(current.href).then(hit=>hit||fetch(current.href).catch(()=>caches.match(req).then(old=>old||Response.error()))));
   return;
  }
