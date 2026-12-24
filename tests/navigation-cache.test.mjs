@@ -103,3 +103,13 @@ test('legacy reader stylesheet requests current immersive style even when old st
  assert.equal(await w.stores.get(shellCache).get(latest).text(),'new style');
  assert.equal(await w.stores.get(shellCache).get(old).text(),'old style','preserve previous offline fallback');
 });
+
+test('a warmed search still loads the current chapter index and chapter-number matcher',async()=>{
+ for(const [asset,oldVersion] of [['index-data.js','20261224-human-captions'],['search.js','20261212-result-append1']]){
+  const w=worker({cached:false}),old=origin+'/miaoshu.github.io/search/'+asset+'?v='+oldVersion,latest=origin+'/miaoshu.github.io/search/'+asset+'?v=20261224-fusheng-revision1';
+  w.stores.set('moonlit-runtime-v1',new Map([[old,new Response('old search')]]));
+  const event=w.start(old,'cors','script');await flush();assert.equal(w.requests(),1);
+  w.release('new search');assert.equal(await(await event.result).text(),'new search');await event.finish();
+  assert.equal(await w.stores.get('moonlit-runtime-v1').get(latest).text(),'new search');
+ }
+});

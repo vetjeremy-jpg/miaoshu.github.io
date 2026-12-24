@@ -53,6 +53,21 @@ const registry=JSON.parse(read('data/content-registry.json'));
 for(const n of novels)if(!registry.works.some(w=>w.id===n.id))registry.works.push({id:n.id,title:n.title.replace(/[《》]/g,''),type:'novel',status:'published',url:n.url+'index.html',author:'喵叔'});
 const searchContext={window:{}};vm.runInNewContext(read('search/index-data.js'),searchContext);const search=searchContext.window.MOONLIT_SEARCH_INDEX;
 for(const n of novels){
+ // Fusheng's canonical shelf remains the permanent URL; its discoverable chapter results must point to the author's latest ordinary-reading revision.
+ if(n.id==='fushengsuiyue'){
+  if(!search.some(w=>w.category==='小說'&&w.url.includes('/'+n.id+'/')))search.push({title:n.title,category:'小說',url:'../'+n.url,text:n.note});
+  const revisionPath=n.url+'trial-20261224.html';
+  const revised=read(revisionPath);
+  const chapters=[...revised.matchAll(/<section class="chapter" id="(chapter-\d+)">[\s\S]*?<h2[^>]*>(.*?)<\/h2>/g)];
+  if(chapters.length!==15)throw Error('Fusheng revised reading index must contain 15 sections, got '+chapters.length);
+  for(const m of chapters){
+   const title=m[2].replace(/<[^>]+>/g,''),url='../'+revisionPath+'#'+m[1];
+   const prior=search.findIndex(row=>row.category==='章節'&&(row.url==='../'+n.url+'#'+m[1]||row.url===url));
+   if(prior>=0) search[prior]={...search[prior],title,url};
+   else search.push({title,category:'章節',url,text:n.title});
+  }
+  continue;
+ }
  if(search.some(w=>w.category==='小說'&&w.url.includes('/'+n.id+'/')))continue;
  search.push({title:n.title,category:'小說',url:'../'+n.url,text:n.note});
  const book=read(n.url+'index.html');

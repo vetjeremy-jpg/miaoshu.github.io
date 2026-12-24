@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v117';
+const CACHE='moonlit-shell-v118';
 const PAGES='moonlit-pages-v6';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
@@ -56,7 +56,7 @@ self.addEventListener('activate',event=>{
   caches.keys()
    .then(keys=>Promise.all(keys.filter(key=>(key.startsWith('moonlit-shell-')&&key!==CACHE)||(key.startsWith('moonlit-pages-')&&key!==PAGES)||(key.startsWith('moonlit-runtime-')&&key!==RUNTIME)).map(key=>caches.delete(key))))
    
-   .then(async()=>{const cache=await caches.open(PAGES);for(const request of await cache.keys()){const path=new URL(request.url,self.location.origin).pathname;if(path===SCOPE||path===SCOPE+'index.html'||path===SCOPE+'books/fushengsuiyue/trial-20261224.html'||path===SCOPE+'books/fushengsuiyue/fullscreen-trial-20261224.html')await cache.delete(request)}})
+   .then(async()=>{const cache=await caches.open(PAGES);for(const request of await cache.keys()){const path=new URL(request.url,self.location.origin).pathname;if(path===SCOPE||path===SCOPE+'index.html'||path===SCOPE+'books/fushengsuiyue/trial-20261224.html'||path===SCOPE+'books/fushengsuiyue/fullscreen-trial-20261224.html'||path===SCOPE+'search/'||path===SCOPE+'search/index.html')await cache.delete(request)}})
    .then(()=>self.clients.claim())
  );
 });
@@ -163,6 +163,14 @@ self.addEventListener('fetch',event=>{
   event.respondWith(caches.open(CACHE).then(async cache=>{
    const hit=await cache.match(current);if(hit)return hit;
    try{const response=await fetch(current,{cache:'reload'});if(response.ok)keepAlive(event,cache.put(current,response.clone()));return response}catch{return await caches.match(req)||Response.error()}
+  }));return;
+ }
+ // Refresh the search index and numeric chapter logic for already-warmed search HTML.
+ if((url.pathname===SCOPE+'search/index-data.js'||url.pathname===SCOPE+'search/search.js')&&url.searchParams.has('v')){
+  const current=new URL(url.href);current.searchParams.set('v','20261224-fusheng-revision1');
+  event.respondWith(caches.open(RUNTIME).then(async cache=>{
+   const hit=await cache.match(current.href);if(hit)return hit;
+   try{const response=await fetch(current.href,{cache:'reload'});if(!response.ok)throw Error('search unavailable');const copy=response.clone();keepAlive(event,cache.put(current.href,copy));return response}catch{return await cache.match(req)||Response.error()}
   }));return;
  }
  const assetKey=url.pathname+url.search;
