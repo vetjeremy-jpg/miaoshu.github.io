@@ -41,7 +41,7 @@
 @keyframes torchTip{0%{opacity:.13;transform:translate(-4px,-1px) scaleX(.75)}47%{opacity:.78;transform:translate(7px,2px) scaleX(1.14)}100%{opacity:.28;transform:translate(-2px,-1px) scaleX(.87)}}
 @keyframes townGlimmer{0%{opacity:.12;transform:translate(-9px,-3px) scale(.84)}43%{opacity:.67;transform:translate(8px,3px) scale(1.12)}100%{opacity:.2;transform:translate(13px,7px) scale(.96)}}
 @keyframes townDim{0%{opacity:.09;transform:translate(-5px,-2px)}49%{opacity:.34;transform:translate(8px,2px)}100%{opacity:.15;transform:translate(10px,4px)}}
-@media(prefers-reduced-motion:reduce){.inspiration-card .inspiration-motion{display:none!important}.inspiration-card:hover img{transform:none}}
+@media(prefers-reduced-motion:reduce){html:not([data-travel-motion=on]) .inspiration-card .inspiration-motion{display:none!important}.inspiration-card:hover img{transform:none}}
 
 /* Synchronized slight nozzle aiming; the original photo remains underneath and only the nozzle mask is painted. */
 .inspiration-card .torch-aim{transform-origin:843px 160px;animation:torchAim 1.9s ease-in-out infinite alternate}
@@ -60,4 +60,12 @@
 @keyframes coastEdge{0%{transform:translate(4px,-3px)}100%{transform:translate(-9px,8px)}}
 @keyframes coastCrest{0%{opacity:.14;transform:translate(5px,-3px)}65%{opacity:.73;transform:translate(-10px,7px)}100%{opacity:.4;transform:translate(-14px,10px)}}
 @keyframes goldWater{0%{opacity:.12;transform:translate(-4px,-1px)}42%{opacity:.85;transform:translate(7px,1px)}100%{opacity:.26;transform:translate(12px,3px)}}
-@media(prefers-reduced-motion:reduce){.cover-photo .hero-coast-motion{display:none!important}}
+@media(prefers-reduced-motion:reduce){html:not([data-travel-motion=on]) .cover-photo .hero-coast-motion{display:none!important}}
+
+/* Travel-site motion only; system setting remains unchanged. Explicit choice can override default. */
+html[data-travel-motion=off] .inspiration-card .inspiration-motion,html[data-travel-motion=off] .cover-photo .hero-coast-motion{display:none!important}
+.hero-coast-motion image,.hero-coast-motion path,.inspiration-motion image,.inspiration-motion g,.inspiration-motion circle,.inspiration-motion ellipse,.inspiration-motion path{transform-box:view-box}
+.travel-motion-control{display:block;margin-top:5px;text-align:center;line-height:1.2}
+.travel-motion-toggle{background:transparent;border:1px solid #d5c4a9;border-radius:999px;color:#745e44;font:inherit;font-size:.68rem;letter-spacing:0;padding:.25rem .65rem;cursor:pointer;min-height:28px}
+.travel-motion-toggle:focus-visible{outline:2px solid #735682;outline-offset:2px}
+.travel-motion-toggle[hidden]{display:none}
