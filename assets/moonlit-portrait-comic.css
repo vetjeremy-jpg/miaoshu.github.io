@@ -9,3 +9,11 @@ footer p{margin:.2rem;font-size:clamp(.72rem,3vw,.95rem)}footer nav{display:flex
 button,select,a{color:inherit;font:inherit}button,select{border:1px solid #685a45;border-radius:.35rem;background:#171b22;padding:.28rem .52rem;min-height:32px}button:disabled{opacity:.45}
 footer a{margin:.2rem .25rem;text-underline-offset:.18em}select{max-width:44vw}.message{padding:1rem;text-align:center}
 @media (max-height:440px){footer p{margin:.1rem}footer nav button,footer nav select{font-size:.8rem;min-height:28px}}
+
+/* Landscape: use the available width without distorting or upscaling a page; read the tall art with native vertical scrolling. Portrait retains fit-to-screen. */
+@media (orientation:landscape){
+ #art{display:block;overflow-x:hidden;overflow-y:auto;touch-action:pan-y pinch-zoom;overscroll-behavior-y:contain;scrollbar-width:thin}
+ #art>.page-art{width:min(100%,var(--native-width,100%));height:auto;max-height:none;margin-inline:auto}
+ #art>.crop{width:min(100%,var(--native-width,100%));aspect-ratio:var(--page-ratio,3/4);max-height:none;margin-inline:auto}
+ #art>.message{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box}
+}

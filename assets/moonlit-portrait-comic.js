@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const art=$('art'),shelf=$('shelf'),seq=$('seq'),counter=$('counter'),prev=$('prev'),next=$('next');
 const title=document.body.dataset.title, key=document.body.dataset.key, split=document.body.dataset.split==='1', count=Number(document.body.dataset.count);
-let items=[],page=0,pending=null,loadId=0;
+let items=[],page=0,pending=null,loadId=0,gesture=null,ignoreClick=false;
 const read=()=>{try{return Number(localStorage.getItem(key)||0)}catch{return 0}};
 function cancel(){if(pending){clearTimeout(pending.timer);pending=null}}
 function back(){cancel();location.assign(shelf.href)}
@@ -17,7 +17,7 @@ function render(i){
   const img=new Image();img.alt=title+'・'+data.title+(data.side?'・'+(data.side==='left'?'左半':'右半'):'');img.draggable=false;img.referrerPolicy='no-referrer';img.decoding='async';img.className='page-art';
   const wrapper=split?document.createElement('div'):img;if(split){wrapper.className='crop';wrapper.dataset.side=data.side;wrapper.append(img)}
   status('正在載入漫畫…');
-  img.onload=()=>{if(revision===loadId)art.replaceChildren(wrapper)};
+  img.onload=()=>{if(revision!==loadId)return;const naturalWidth=img.naturalWidth/(split?2:1);wrapper.style.setProperty('--native-width',naturalWidth+'px');if(split)wrapper.style.setProperty('--page-ratio',naturalWidth+' / '+img.naturalHeight);art.replaceChildren(wrapper);art.scrollTop=0;};
   img.onerror=()=>{if(revision===loadId)status('這一頁暫時無法載入。',()=>render(page))};
   img.src=data.url;
   seq.value=String(data.chapter);$('copy').textContent='複製連結';
@@ -33,13 +33,21 @@ document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.ctrlK
  if(e.key==='Escape'){e.preventDefault();back()}
  else if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){e.preventDefault();if(e.key==='Home')render(0);else if(e.key==='End')render(items.length-1);else turn(e.key==='ArrowRight'?1:-1)}
 });
+// A deliberate drag or vertical scroll is not a page-turn tap.
+art.addEventListener('pointerdown',e=>{gesture={x:e.clientX,y:e.clientY,scroll:art.scrollTop};ignoreClick=false;});
+art.addEventListener('pointermove',e=>{if(gesture&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>12){ignoreClick=true;cancel()}});
+art.addEventListener('pointercancel',()=>{gesture=null;ignoreClick=true;cancel()});
+art.addEventListener('pointerup',()=>{if(gesture&&Math.abs(art.scrollTop-gesture.scroll)>5){ignoreClick=true;cancel()}gesture=null});
+art.addEventListener('scroll',()=>{if(gesture){ignoreClick=true;cancel()}},{passive:true});
 art.addEventListener('click',e=>{
+ if(ignoreClick){ignoreClick=false;return}
  if(!items.length||e.detail===0||e.target.closest('button,.message'))return;
  if(pending){back();return}
  const bounds=art.getBoundingClientRect(),dir=e.clientX<(bounds.left+bounds.width/2)?-1:1;
  pending={timer:setTimeout(()=>{pending=null;turn(dir)},300)};
 });
 new ResizeObserver(()=>art.style.setProperty('--art-height',art.clientHeight+'px')).observe(art);
+const landscape=matchMedia('(orientation:landscape)');const resetPortrait=e=>{if(!e.matches){art.scrollTop=0;cancel()}};if(landscape.addEventListener)landscape.addEventListener('change',resetPortrait);else landscape.addListener(resetPortrait);
 $('copy').onclick=async()=>{
  let message='本頁連結已複製';
  try{await navigator.clipboard.writeText(location.href)}

@@ -322,3 +322,45 @@ test('horizontal source resumes its last portrait half while old chapter links s
  await expect(counter).toContainText('4 / 32');
  await expect(art.locator('.crop')).toHaveAttribute('data-side','right');
 });
+
+test('both comics preserve portrait reading and allow native landscape vertical scrolling without unintended turns',async({page})=>{
+ const cases=[{slug:'jiankangjie-tingquanyin',w:1024,h:1536},{slug:'xia-ke-xing',w:1536,h:1024}];
+ let source=null;
+ await page.route('https://lh3.googleusercontent.com/**',route=>route.fulfill({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="${source.w}" height="${source.h}"><rect width="100%" height="100%" fill="#ccc"/></svg>`}));
+ for(const c of cases){
+  source=c;
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('books/'+c.slug+'/comic/#page-1',{waitUntil:'domcontentloaded'});
+  const art=page.locator('#art'), img=art.locator('img'),counter=page.locator('#counter');
+  await expect(img).toBeVisible();
+  await expect(art).toHaveCSS('overflow-y','hidden');
+  const first=await counter.innerText();
+  for(const viewport of [{width:844,height:390},{width:1280,height:720}]){
+   await page.setViewportSize(viewport);
+   await expect(art).toHaveCSS('overflow-y','auto');
+   const dimensions=await art.evaluate(a=>{const r=a.firstElementChild.getBoundingClientRect(),i=a.querySelector('img');return {height:a.clientHeight,scrollHeight:a.scrollHeight,width:r.width,ratio:r.width/r.height,naturalW:i.naturalWidth,naturalH:i.naturalHeight}});
+   expect(dimensions.scrollHeight).toBeGreaterThan(dimensions.height);
+   expect(dimensions.width).toBeLessThanOrEqual(c.slug==='xia-ke-xing'?c.w/2:c.w);
+   expect(dimensions.ratio).toBeCloseTo((c.slug==='xia-ke-xing'?c.w/2:c.w)/c.h,2);
+   expect(dimensions.naturalW).toBe(c.w);expect(dimensions.naturalH).toBe(c.h);
+   const box=await art.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+   await page.mouse.wheel(0,300);
+   await expect.poll(()=>art.evaluate(a=>a.scrollTop)).toBeGreaterThan(0);
+   await expect(counter).toHaveText(first);
+   // Moving a pressed pointer must not be interpreted as a single-page tap.
+   await page.mouse.move(box.x+box.width*.7,box.y+box.height*.7);
+   await page.mouse.down();
+   await page.mouse.move(box.x+box.width*.7,box.y+box.height*.3,{steps:4});
+   await page.mouse.up();
+   await page.waitForTimeout(350);
+   await expect(counter).toHaveText(first);
+  }
+  const box=await art.boundingBox();await page.mouse.click(box.x+box.width*.8,box.y+box.height/2);
+  await expect(counter).not.toHaveText(first);
+  await expect(img).toBeVisible();
+  await expect.poll(()=>art.evaluate(a=>a.scrollTop)).toBe(0);
+  await page.setViewportSize({width:390,height:844});
+  await expect(art).toHaveCSS('overflow-y','hidden');
+  await expect(img).toBeVisible();
+ }
+});
