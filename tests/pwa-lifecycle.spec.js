@@ -287,14 +287,14 @@ test.describe('Moonlit PWA lifecycle', () => {
     });
 
     expect(result.icons.map(icon=>icon.src)).toEqual([
-      '/miaoshu.github.io/assets/icons/icon-192.png',
-      '/miaoshu.github.io/assets/icons/icon-512.png'
+      '/miaoshu.github.io/assets/icons/moonlit-goldcat-192-1224.png',
+      '/miaoshu.github.io/assets/icons/moonlit-goldcat-512-1224.png'
     ]);
     expect(result.dimensions).toEqual([
       {src:'/miaoshu.github.io/apple-touch-icon.png',width:180,height:180},
       {src:'/miaoshu.github.io/assets/icons/apple-touch-icon.png',width:180,height:180},
-      {src:'/miaoshu.github.io/assets/icons/icon-192.png',width:192,height:192},
-      {src:'/miaoshu.github.io/assets/icons/icon-512.png',width:512,height:512}
+      {src:'/miaoshu.github.io/assets/icons/moonlit-goldcat-192-1224.png',width:192,height:192},
+      {src:'/miaoshu.github.io/assets/icons/moonlit-goldcat-512-1224.png',width:512,height:512}
     ]);
     expect(result.mirrorMatches).toBe(true);
   });
