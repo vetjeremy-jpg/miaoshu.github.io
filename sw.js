@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v116';
+const CACHE='moonlit-shell-v117';
 const PAGES='moonlit-pages-v6';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
@@ -56,7 +56,7 @@ self.addEventListener('activate',event=>{
   caches.keys()
    .then(keys=>Promise.all(keys.filter(key=>(key.startsWith('moonlit-shell-')&&key!==CACHE)||(key.startsWith('moonlit-pages-')&&key!==PAGES)||(key.startsWith('moonlit-runtime-')&&key!==RUNTIME)).map(key=>caches.delete(key))))
    
-   .then(async()=>{const cache=await caches.open(PAGES);for(const request of await cache.keys()){const path=new URL(request.url,self.location.origin).pathname;if(path===SCOPE||path===SCOPE+'index.html')await cache.delete(request)}})
+   .then(async()=>{const cache=await caches.open(PAGES);for(const request of await cache.keys()){const path=new URL(request.url,self.location.origin).pathname;if(path===SCOPE||path===SCOPE+'index.html'||path===SCOPE+'books/fushengsuiyue/trial-20261224.html'||path===SCOPE+'books/fushengsuiyue/fullscreen-trial-20261224.html')await cache.delete(request)}})
    .then(()=>self.clients.claim())
  );
 });
