@@ -88,3 +88,38 @@ for (const book of books) {
     await expect(page.locator('#book')).toBeVisible();
   });
 }
+
+test('@reader Fusheng immersive trial is the visible latest route on desktop and 390px mobile', async ({page}) => {
+  const path='books/fushengsuiyue/fullscreen-trial-20261224.html';
+  await page.setViewportSize({width:1366,height:900});
+  await page.goto('index.html#book');
+  const card=page.locator('[data-book-id="fushengsuiyue"]');
+  await expect(card.locator('.book-object')).toHaveAttribute('href',path+'#chapter-1');
+  await expect(card.locator('.book-read').first()).toHaveAttribute('href',path+'#chapter-1');
+  await expect(card.getByRole('link',{name:'原正式版 →'})).toHaveAttribute('href','books/fushengsuiyue/index.html#toc');
+  await card.locator('.book-read').first().click();
+  await expect(page).toHaveURL(/fullscreen-trial-20261224\.html#chapter-1$/);
+  const paragraph=page.locator('#chapter-1 .chapter-body p').first();
+  const font=()=>paragraph.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+  await expect.poll(font).toBeGreaterThanOrEqual(30);
+  await expect(page.locator('#chapterSelect option')).toHaveCount(15);
+  await page.setViewportSize({width:390,height:844});
+  await expect.poll(font).toBe(24);
+  await expect.poll(()=>paragraph.evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThanOrEqual(350);
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.screenshot({path:'test-results/fusheng-trial-mobile-390.png'});
+  await page.locator('#larger').click();
+  await expect.poll(font).toBe(26);
+  await page.locator('#smaller').click();
+  await expect.poll(font).toBe(24);
+  await page.locator('#chapterSelect').selectOption('chapter-11');
+  await expect(page.locator('#chapter-11-title')).toHaveText('第十章：靠岸的人');
+  await expect(page.locator('#chapter-1')).toBeHidden();
+  await page.locator('#chapterSelect').selectOption('chapter-13');
+  await expect(page.locator('#chapter-13-title')).toHaveText('第十二章：認得的路');
+  await page.goto('books/index.html');
+  await expect(page.getByRole('link',{name:'從楔子開始閱讀《浮生歲月》最新大字試讀版'})).toHaveAttribute('href','./fushengsuiyue/fullscreen-trial-20261224.html#chapter-1');
+  await page.goto('books/fushengsuiyue/index.html');
+  await expect(page.getByRole('link',{name:'閱讀新版大字試讀（2026-12-24） →'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'繼續讀原正式版 →'})).toBeVisible();
+});
