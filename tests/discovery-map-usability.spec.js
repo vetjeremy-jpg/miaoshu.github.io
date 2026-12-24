@@ -126,30 +126,26 @@ test('warm travel tabs revalidate manifest and pin every index/detail request to
 });
 
 
-test('travel cover keeps the original photo and aligns its reviewed sea-only layer at every breakpoint',async({page})=>{
+test('travel cover displays the exact approved V35 still image without its retired overlay and caption below',async({page})=>{
  const {createHash}=require('node:crypto');
  const sha=name=>createHash('sha256').update(fs.readFileSync('fun-guide/'+name)).digest('hex');
  expect(sha('hero-v3-photo13.webp')).toBe('5ce50d88daf604d22caca07f74af22f1592277b7757c1b2639f3e3c963172592');
  expect(sha('hero-wave-overlay-natural.webp')).toBe('e411e402c392eda48346da2b340fc42ace43e4bcb6e5fa5f967abb7ef6d48635');
+ expect(sha('hero-v35-approved.webp')).toBe('35eb83036ad13f4c827a5875f52e010779bb9b87d69d7c667b650830a98aea89');
  await page.setViewportSize({width:1363,height:936});
  await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
- const base=page.locator('#heroPhoto'),wave=page.locator('#heroWaveOverlay');
- await expect(base).toHaveAttribute('src',/^hero-v3-photo13\.webp/);
- await expect(wave).toHaveAttribute('aria-hidden','true');await expect(wave).toHaveAttribute('alt','');
+ const base=page.locator('#heroPhoto');await expect(base).toHaveAttribute('src',/^hero-v35-approved\.webp/);
+ await expect(page.locator('#heroWaveOverlay')).toHaveCount(0);
  await expect(page.locator('.hero-photo-caption')).toContainText('TAIWAN IN FOCUS');
  await expect(page.locator('.cover-photo figcaption')).toHaveCount(0);
- await expect.poll(()=>wave.evaluate(e=>[e.naturalWidth,e.naturalHeight])).toEqual([1600,900]);
+ await expect.poll(()=>base.evaluate(e=>[e.naturalWidth,e.naturalHeight])).toEqual([1672,941]);
  for(const width of [1363,1024,768,390,320]){
    await page.setViewportSize({width,height:936});
-   const layouts=await page.evaluate(()=>{
-     const shape=e=>{const box=e.getBoundingClientRect(),style=getComputedStyle(e);return {x:box.x,y:box.y,w:box.width,h:box.height,fit:style.objectFit,pos:style.objectPosition,natural:[e.naturalWidth,e.naturalHeight]}};
-     return [shape(document.querySelector('#heroPhoto')),shape(document.querySelector('#heroWaveOverlay'))];
-   });
-   expect(layouts[0].natural).toEqual([1600,900]);expect(layouts[1]).toEqual(layouts[0]);
+   const layout=await base.evaluate(e=>{const box=e.getBoundingClientRect(),style=getComputedStyle(e);return {x:box.x,y:box.y,w:box.width,h:box.height,fit:style.objectFit,pos:style.objectPosition,natural:[e.naturalWidth,e.naturalHeight]}});
+   expect(layout.natural).toEqual([1672,941]);expect(layout.w).toBeGreaterThan(0);expect(layout.h).toBeGreaterThan(0);
    const caption=await page.locator('.hero-photo-caption').boundingBox();
-   expect(caption).not.toBeNull();
-   expect(caption.y).toBeGreaterThan(layouts[0].y+layouts[0].h);
-   expect(Math.abs((caption.x+caption.width/2)-(layouts[0].x+layouts[0].w/2))).toBeLessThan(2);
+   expect(caption).not.toBeNull();expect(caption.y).toBeGreaterThan(layout.y+layout.h);
+   expect(Math.abs((caption.x+caption.width/2)-(layout.x+layout.w/2))).toBeLessThan(2);
  }
 });
 
