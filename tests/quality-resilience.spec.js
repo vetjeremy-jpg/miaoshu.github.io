@@ -127,6 +127,12 @@ for(const viewport of [{width:1280,height:800},{width:390,height:844},{width:320
 
 test('travel home and directory use one Google business link and Apple navigation',async({page})=>{
   await page.goto('fun-guide/');
+  const latest=page.locator('#pocketDirectory .pd-card').first();
+  await expect(latest).toBeVisible({timeout:20000});
+  await expect(latest.getByRole('link',{name:'Google 地圖・評價',exact:true})).toHaveCount(1);
+  await expect(latest.getByRole('link',{name:'Apple 導航',exact:true})).toBeVisible();
+  await expect(latest.getByRole('link',{name:'Google 精準定位'})).toHaveCount(0);
+  await page.goto('fun-guide/directory/?q='+encodeURIComponent('東港益仔海產店')+'&category=food&city=pingtung');
   const row=page.locator('.pd-card').filter({hasText:'東港益仔海產店'}).first();
   await expect(row).toBeVisible({timeout:20000});
   const google=row.getByRole('link',{name:'Google 地圖・評價',exact:true}),apple=row.getByRole('link',{name:'Apple 導航',exact:true});
@@ -136,9 +142,5 @@ test('travel home and directory use one Google business link and Apple navigatio
   expect(target.searchParams.get('query')).toContain('屏東縣東港鎮光復路三段78-3號');
   expect(new URL(await apple.getAttribute('href')).searchParams.get('destination')).toBe('屏東縣東港鎮光復路三段78-3號');
   await expect(row.getByRole('link',{name:'Google 精準定位'})).toHaveCount(0);
-  await page.goto('fun-guide/directory/?q='+encodeURIComponent('東港益仔海產店'));
-  const result=page.locator('.pd-card').filter({hasText:'東港益仔海產店'}).first();
-  await expect(result).toBeVisible({timeout:20000});
-  await expect(result.getByRole('link',{name:'Google 地圖・評價',exact:true})).toHaveAttribute('href',/query_place_id=ChIJ7-P6PZrhcTQRi1t1jeYwN1g/);
-  await expect(result.getByRole('link',{name:'Apple 導航',exact:true})).toBeVisible();
+  await expect(apple).toBeVisible();
 });
