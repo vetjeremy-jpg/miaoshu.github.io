@@ -1,4 +1,4 @@
-import {manifest,index,findRows,card,queryString,el,categories} from './data.js?v=navlabel-v1-20261224';
+import {manifest,index,findRows,card,queryString,el,categories} from './data.js?v=taxdoor-v4-20261224';
 const $=id=>document.getElementById(id),pageSize=24;let rows=[],m,page=1,qTimer=null;
 const params=new URLSearchParams(location.search);
 function values(){return {category:$('pdCategory').value,city:$('pdCity').value,q:$('pdQuery').value,sort:$('pdSort').value}}
