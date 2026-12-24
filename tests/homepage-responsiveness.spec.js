@@ -25,16 +25,16 @@ test('all three Moonlit sites have visible reciprocal homepage entrances', async
  for (const width of [320,390,1024,1440]) {
   await page.setViewportSize({width,height:844});
   await page.goto('./',{waitUntil:'domcontentloaded'});
-  const network=page.locator('.miaoshu-network');
+  const network=page.locator('.topbar .navlinks');
   await expect(network.getByRole('link',{name:/喵叔寫作工坊/})).toBeVisible();
   await expect(network.getByRole('link',{name:/喵叔的吃喝玩樂情報/})).toBeVisible();
   await expect(network.getByRole('link',{name:/喵叔寫作工坊/})).toHaveAttribute('href','writing-workshop/');
   await expect(network.getByRole('link',{name:/喵叔的吃喝玩樂情報/})).toHaveAttribute('href','fun-guide/');
   const geometry=await network.evaluate(el=>{
-   const r=el.getBoundingClientRect(),hero=el.closest('.hero').getBoundingClientRect();
-   return {inBounds:r.left>=-1&&r.right<=document.documentElement.clientWidth+1&&r.bottom<=hero.bottom+1, overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
+   const links=[...el.querySelectorAll('.miaoshu-network-link')],width=document.documentElement.clientWidth;
+   return {inBounds:links.every(link=>{const r=link.getBoundingClientRect();return r.left>=-1&&r.right<=width+1&&r.top>=0&&r.bottom<=innerHeight&&r.height>=44;}), overflow:document.documentElement.scrollWidth-width};
   });
-  expect(geometry.inBounds, width+'px sister-site entrances remain within homepage hero').toBeTruthy();
+  expect(geometry.inBounds, width+'px sister-site entrances are immediately visible within the homepage navigation').toBeTruthy();
   expect(geometry.overflow).toBeLessThanOrEqual(1);
  }
  await page.goto('writing-workshop/',{waitUntil:'domcontentloaded'});
