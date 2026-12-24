@@ -9,12 +9,12 @@ const VIEWPORTS=[320,375,390,430];
 // removed from aggregate budgets. All other image/interaction gates stay fixed.
 const GALAXY_BASELINE_KB=60;
 const GALAXY_NATIVE_KB=650;
-const GALAXY_NATIVE='moonlit-galaxy-1224-native-lossless.webp';
+const GALAXY_NATIVE='moonlit-galaxy-1224-cloud-depth-lossless.webp';
 
 test('native galaxy is the exact reviewed 2172x724 lossless WebP',()=>{
   const data=readFileSync(resolve(__dirname,'../assets/optimized',GALAXY_NATIVE));
-  expect(data.length).toBe(638638);
-  expect(createHash('sha256').update(data).digest('hex')).toBe('7115ce7724f6dffe2a51e862234d477591a8f572624fe593b6a60ce82a86c369');
+  expect(data.length).toBe(660192);
+  expect(createHash('sha256').update(data).digest('hex')).toBe('f3c72d05a8e342a2e7a74d630cce659ac73e98b7b0b339404193c5bd41077d61');
   expect(data.toString('ascii',12,16)).toBe('VP8L');
   expect(data[20]).toBe(0x2f);
   const bits=data.readUInt32LE(21);
@@ -69,7 +69,7 @@ test.describe('homepage performance regression contract',()=>{
           galleryCatalogRequests:local.filter(r=>r.name.endsWith('/data/gallery-albums.json')).length,
           transferKB:local.reduce((n,r)=>n+bytes(r),0)/1024,
           imageKB:images.reduce((n,r)=>n+bytes(r),0)/1024,
-          largestImageKB:Math.max(0,...images.filter(r=>!r.name.endsWith('/moonlit-galaxy-1224-native-lossless.webp')).map(r=>bytes(r)/1024)),
+          largestImageKB:Math.max(0,...images.filter(r=>!r.name.endsWith('/moonlit-galaxy-1224-cloud-depth-lossless.webp')).map(r=>bytes(r)/1024)),
           lcp:window.__moonlitPerf.lcp,
           cls:window.__moonlitPerf.cls,
           images:imageEls
