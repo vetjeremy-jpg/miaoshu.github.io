@@ -15,12 +15,12 @@ for (const entry of entries.filter(entry => entry.isDirectory() && !entry.name.s
   try { html = await readFile(join(root, entry.name, 'index.html'), 'utf8'); }
   catch { console.error(`${entry.name} 缺少獨立閱讀頁 index.html`); errors++; continue; }
   checked++;
-  if (library && (!library.includes(`data-book-id="${entry.name}"`) || !library.includes(`books/${entry.name}/index.html#toc`))) {
+  if (library && (!library.includes(`data-book-id="${entry.name}"`) || !library.includes(entry.name === "fushengsuiyue" ? "books/fushengsuiyue/index.html?edition=original#toc" : `books/${entry.name}/index.html#toc`))) {
     console.error(`${entry.name} 未加入首頁小說書房`); errors++;
   }
   if (library) {
     const bookHref = `books/${entry.name}/index.html#toc`;
-    const defaultHref = entry.name === "fushengsuiyue" ? "books/fushengsuiyue/fullscreen-trial-20261224.html#chapter-1" : bookHref;
+    const defaultHref = entry.name === "fushengsuiyue" ? "books/fushengsuiyue/trial-20261224.html#toc" : bookHref;
     const linkCount = library.split(defaultHref).length - 1;
     if (linkCount < 2) { console.error(`${entry.name} 的首頁書房卡必須保留封面入口與文字閱讀 CTA`); errors++; }
     const bookMarker = `data-book-id="${entry.name}"`;

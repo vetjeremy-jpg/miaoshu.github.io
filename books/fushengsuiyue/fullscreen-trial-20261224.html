@@ -42,7 +42,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 </head>
 <body>
 <header class="reader-toolbar" aria-label="閱讀工具">
-<a class="control" href="./trial-20261224.html">← 一般版</a>
+<a id="ordinaryReader" class="control" href="./trial-20261224.html#chapter-1">← 一般版</a>
 <label for="chapterSelect"><span>章節</span><select id="chapterSelect" aria-label="選擇章節"><option value="chapter-1">01　楔子</option><option value="chapter-2">02　第一章：貓一樣的女人</option><option value="chapter-3">03　第二章：在戰火中盛開的玫瑰</option><option value="chapter-4">04　第三章：血濺眉心，羅曼史的終結</option><option value="chapter-5">05　第四章：戰火下的情義與白色山茶花</option><option value="chapter-6">06　第五章：亂世浮萍，渡海歸來</option><option value="chapter-7">07　第六章：竹籬笆裡的孤獨與情義</option><option value="chapter-8">08　第七章：被詛咒的幸福與飛蛾的最終一舞</option><option value="chapter-9">09　第八章：三隻小鳥的母親與海洋的呼喚</option><option value="chapter-10">10　第九章：海的呼喚與遲來的寧靜</option><option value="chapter-11">11　第十章：靠岸的人</option><option value="chapter-12">12　第十一章：故事的餘溫</option><option value="chapter-13">13　第十二章：認得的路</option><option value="chapter-14">14　第十三章：遲來的幸福</option><option value="chapter-15">15　第十四章：故事的永恆</option></select></label>
 <span class="grow"></span>
 <button id="smaller" type="button" title="縮小內文字級" aria-label="縮小內文字級">A−</button>
@@ -513,7 +513,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 <p id="chapter-15-trial20261224-p10">電視裡掠過一道亮光。我把筆擱在空白那頁，聽見廚房的水開了。</p>
 </div><nav class="chapter-nav" aria-label="章節切換"><a class="control" href="#chapter-14">← 上一章</a><a class="control" href="#chapter-1">回到楔子</a></nav></section>
 </div>
-<p class="reader-note">左右方向鍵換章；A−、A＋調整文字。Windows 可按 F11 或點「全螢幕」。<a href="./index.html">原正式閱讀版</a></p>
+<p class="reader-note">左右方向鍵換章；A−、A＋調整文字。Windows 可按 F11 或點「全螢幕」。<a href="./index.html?edition=original#toc">原正式閱讀版</a></p>
 </main>
 <p id="status" role="status" aria-live="polite" hidden></p>
 <script>
@@ -524,7 +524,7 @@ let current=0,adjust=0,timer;
 function read(k){try{return localStorage.getItem('fusheng-trial-fullscreen-20261224-'+k)}catch{return null}}
 function write(k,v){try{localStorage.setItem('fusheng-trial-fullscreen-20261224-'+k,String(v))}catch{}}
 function note(msg){status.textContent=msg;status.hidden=false;clearTimeout(timer);timer=setTimeout(()=>status.hidden=true,3000)}
-function show(scroll=true){const id=location.hash.slice(1);const idx=sections.findIndex(c=>c.id===id);current=idx<0?0:idx;sections.forEach((c,i)=>c.hidden=i!==current);sel.value=sections[current].id;if(scroll)window.scrollTo(0,0)}
+function show(scroll=true){const id=location.hash.slice(1);const idx=sections.findIndex(c=>c.id===id);current=idx<0?0:idx;sections.forEach((c,i)=>c.hidden=i!==current);sel.value=sections[current].id;d.getElementById('ordinaryReader').href='./trial-20261224.html#'+sections[current].id;if(scroll)window.scrollTo(0,0)}
 function jump(i){if(i<0||i>=sections.length)return;const id=sections[i].id;if(location.hash==='#'+id)show(true);else location.hash=id}
 sel.addEventListener('change',()=>jump(sections.findIndex(c=>c.id===sel.value)));
 window.addEventListener('hashchange',()=>show(true));
@@ -539,6 +539,7 @@ async function screen(){try{if(full()){const exit=d.exitFullscreen||d.webkitExit
 fs.addEventListener('click',screen);d.addEventListener('fullscreenchange',sync);d.addEventListener('webkitfullscreenchange',sync);
 d.addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('button,select,input,a,textarea'))return;if(e.key==='ArrowRight'){e.preventDefault();jump(current+1)}else if(e.key==='ArrowLeft'){e.preventDefault();jump(current-1)}else if(e.key.toLowerCase()==='f'){e.preventDefault();screen()}});
 show(false);
+const line=new URLSearchParams(location.search).get('line');const anchor=line&&d.getElementById(line);if(anchor&&sections[current].contains(anchor))anchor.scrollIntoView({block:'start'});
 })();
 </script>
 </body>
