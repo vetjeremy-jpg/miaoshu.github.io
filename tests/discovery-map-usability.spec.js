@@ -136,7 +136,8 @@ test('travel cover keeps the original photo and aligns its reviewed sea-only lay
  const base=page.locator('#heroPhoto'),wave=page.locator('#heroWaveOverlay');
  await expect(base).toHaveAttribute('src',/^hero-v3-photo13\.webp/);
  await expect(wave).toHaveAttribute('aria-hidden','true');await expect(wave).toHaveAttribute('alt','');
- await expect(page.locator('.cover-photo figcaption')).toContainText('TAIWAN IN FOCUS');
+ await expect(page.locator('.hero-photo-caption')).toContainText('TAIWAN IN FOCUS');
+ await expect(page.locator('.cover-photo figcaption')).toHaveCount(0);
  await expect.poll(()=>wave.evaluate(e=>[e.naturalWidth,e.naturalHeight])).toEqual([1600,900]);
  for(const width of [1363,1024,768,390,320]){
    await page.setViewportSize({width,height:936});
@@ -145,5 +146,9 @@ test('travel cover keeps the original photo and aligns its reviewed sea-only lay
      return [shape(document.querySelector('#heroPhoto')),shape(document.querySelector('#heroWaveOverlay'))];
    });
    expect(layouts[0].natural).toEqual([1600,900]);expect(layouts[1]).toEqual(layouts[0]);
+   const caption=await page.locator('.hero-photo-caption').boundingBox();
+   expect(caption).not.toBeNull();
+   expect(caption.y).toBeGreaterThan(layouts[0].y+layouts[0].h);
+   expect(Math.abs((caption.x+caption.width/2)-(layouts[0].x+layouts[0].w/2))).toBeLessThan(2);
  }
 });
