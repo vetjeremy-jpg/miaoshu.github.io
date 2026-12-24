@@ -1,0 +1,2 @@
+import {michelin,michelinFilter,michelinCard} from './michelin-data.js';
+const section=document.getElementById('michelinLatest');if(section){(async()=>{try{const data=await michelin(),rows=michelinFilter(data,{change:'latest'});section.querySelector('.pd-status').textContent=data.length+' 家 2026 年入選｜'+rows.length+' 家今年新入選或晉升';const grid=section.querySelector('.pocket-grid');grid.replaceChildren(...rows.slice(0,3).map(r=>michelinCard(r,{mapPath:'map/',compact:true})));}catch{section.querySelector('.pd-status').textContent='指南暫時無法載入。'}})()}
