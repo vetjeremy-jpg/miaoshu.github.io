@@ -152,3 +152,29 @@ test('travel cover keeps the original photo and aligns its reviewed sea-only lay
    expect(Math.abs((caption.x+caption.width/2)-(layouts[0].x+layouts[0].w/2))).toBeLessThan(2);
  }
 });
+
+test('approximate official address coordinates remain distinct from precise pins and navigate by address',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.route('https://**/*',route=>route.abort());
+  const fields=['id','name','category','countyCode','district','lat','lon','shard_offset','curated','added_at','shard_path','sourceKey','address','coordinateQuality'];
+  const a=['reference-fixture','參考門牌測試店','food','taipei','中正區',25.03,121.52,0,false,'2026-12-24','groups/food/taipei-reference.json','taxdoor','臺北市中正區甲路1號','reference'];
+  const b=['normal-fixture','一般測試店','food','taipei','中正區',25.08,121.56,0,false,'2026-12-24','groups/food/taipei-normal.json','restaurant','臺北市中正區乙路2號'];
+  const ma={total:2,reference_coordinate_count:1,county_order:['臺北市'],county_codes:{'臺北市':'taipei'},groups:[{path:a[10],category:'food',countyCode:'taipei',count:1},{path:b[10],category:'food',countyCode:'taipei',count:1}],map_index:{fields,parts:[{path:'map-index-01.json',count:1},{path:'map-index-02.json',count:1}]}};
+  const records={'manifest.json':ma,'map-index-01.json':[a],'map-index-02.json':[b],[a[10]]:[{id:a[0],address:a[12],detail:'官方人工門牌點位僅供參考',coordinateQuality:'reference',sourceKey:'taxdoor'}],[b[10]]:[{id:b[0],address:b[12],detail:'一般介紹'}]};
+  await page.route('**/fun-guide/directory/**/*.json*',route=>{const path=new URL(route.request().url()).pathname.split('/fun-guide/directory/')[1];return Object.hasOwn(records,path)?route.fulfill({json:records[path]}):route.continue()});
+  await page.goto('fun-guide/directory/');
+  const card=page.locator('.pd-card').filter({hasText:'參考門牌測試店'}),normal=page.locator('.pd-card').filter({hasText:'一般測試店'});
+  await expect(page.locator('#pdStatus')).toContainText('含 1 個門牌參考位置');
+  await expect(card).toContainText('門牌參考位置（非精準店門）');
+  await expect(normal).not.toContainText('門牌參考位置');
+  expect(new URL(await card.getByRole('link',{name:'Google 導航、評價'}).getAttribute('href')).searchParams.get('query')).toContain(a[12]);
+  expect(new URL(await card.getByRole('link',{name:'Apple 導航'}).getAttribute('href')).searchParams.get('destination')).toBe(a[12]);
+  await card.getByRole('link',{name:'地圖上看'}).click();
+  await expect(page.locator('#detail h2')).toHaveText(a[1]);
+  await expect(page.locator('#detail')).toContainText('門牌參考位置（非精準店門）');
+  await expect(page.locator('#referenceLegend')).toBeVisible();
+  await expect(page.locator('#pins button.reference-pin').first()).toHaveText('約');
+  await page.setViewportSize({width:1280,height:800});
+  await expect(page.locator('#referenceLegend')).toBeVisible();
+  expect(new URL(await page.locator('#detail').getByRole('link',{name:'Apple 導航'}).getAttribute('href')).searchParams.get('destination')).toBe(a[12]);
+});
