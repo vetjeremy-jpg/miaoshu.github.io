@@ -6,7 +6,8 @@ const novels=[...html.matchAll(/<article class="book">([\s\S]*?)<\/article>/g)].
 const albums=JSON.parse(read('data/gallery-albums.json')).albums;
 const context={window:{}};vm.runInNewContext(read('posts/journeys.js'),context);
 const posts=context.window.MIAOSHU_JOURNEYS;
-const videos=[...read('videos/index.html').matchAll(/class="video-pick"[^>]*data-video="([^"]+)"/g)];
+const videoPage=read('videos/index.html');
+const videos=[...videoPage.matchAll(/class="video-pick"[^>]*data-video="([^"]+)"/g)];
 const comic=JSON.parse(read('books/jiankangjie-tingquanyin/comic/pages.json'));
 const comics=[...read('comics/index.html').matchAll(/<article class="novel-card" data-book-id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)].map(([,id,card])=>{
  const url=card.match(/href="\.\.\/(books\/[^"]+\/comic\/)"/)[1];
