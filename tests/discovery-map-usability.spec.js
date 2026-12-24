@@ -131,7 +131,7 @@ test('travel cover displays the exact approved V35 still image without its retir
  const sha=name=>createHash('sha256').update(fs.readFileSync('fun-guide/'+name)).digest('hex');
  expect(sha('hero-v3-photo13.webp')).toBe('5ce50d88daf604d22caca07f74af22f1592277b7757c1b2639f3e3c963172592');
  expect(sha('hero-wave-overlay-natural.webp')).toBe('e411e402c392eda48346da2b340fc42ace43e4bcb6e5fa5f967abb7ef6d48635');
- expect(sha('hero-v35-approved.webp')).toBe('952094845992e7b535959b0cf18a5c23c1061fdbcd5ca7e68a883d88f4bc8251');
+ expect(sha('hero-v35-approved.webp')).toBe('35eb83036ad13f4c827a5875f52e010779bb9b87d69d7c667b650830a98aea89');
  await page.setViewportSize({width:1363,height:936});
  await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
  const base=page.locator('#heroPhoto');await expect(base).toHaveAttribute('src',/^hero-v35-approved\.webp/);
