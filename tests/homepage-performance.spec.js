@@ -58,7 +58,7 @@ test.describe('homepage performance regression contract',()=>{
 
       expect(metrics.galleryCatalogRequests).toBe(0);
       expect(metrics.sky).toHaveLength(1);
-      expect(metrics.sky[0].name).toContain('moonlit-galaxy-1224-deep-mobile.webp');
+      expect(metrics.sky[0].name).toContain('moonlit-galaxy-1224-narrow-mobile.webp');
       expect(metrics.sky[0].kb).toBeLessThan(60);
       expect(metrics.requests,width+'px request count').toBeLessThanOrEqual(BUDGET.requests);
       expect(metrics.transferKB,width+'px transferred KB').toBeLessThanOrEqual(BUDGET.transferKB);
