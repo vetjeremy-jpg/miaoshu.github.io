@@ -120,13 +120,11 @@
 }
 </style>
 <style id="miaoshu-network-home-links">
-body#top:not([data-book-id])>.topbar .navlinks .miaoshu-network-link{color:#f6e5b9!important;border:1px solid rgba(224,192,129,.55);background:rgba(49,36,60,.85);font-weight:700;letter-spacing:0;min-height:44px;display:inline-flex;align-items:center;flex-shrink:0}
-body#top:not([data-book-id])>.topbar .navlinks .miaoshu-network-link:is(:hover,:focus-visible){background:#37274a;outline:2px solid #dcbf8b;outline-offset:-2px}
-@media(max-width:700px){body#top:not([data-book-id])>.topbar .navlinks .miaoshu-network-link{padding-inline:7px!important}}
-@media(min-width:701px){body#top:not([data-book-id])>.topbar .navlinks{min-width:0;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}body#top:not([data-book-id])>.topbar .navlinks a{flex-shrink:0}}
+body#top:not([data-book-id])>header.hero .homepage-shortcuts .miaoshu-network-link{border-color:rgba(224,192,129,.65);background:#30243ee8;color:#f6e5b9;font-weight:700}
+body#top:not([data-book-id])>header.hero .homepage-shortcuts .miaoshu-network-link span{color:#e0d7e9;font-weight:400}
+@media(min-width:981px){body#top:not([data-book-id])>header.hero .homepage-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
-<link rel="stylesheet" href="assets/mobile-safety.css?v=20261004-books1">
-</head>
+<link rel="stylesheet" href="assets/mobile-safety.css?v=20261004-books1"></head>
 <body id="top">
 
 <div class="progress" id="progress"></div>
@@ -137,7 +135,7 @@ body#top:not([data-book-id])>.topbar .navlinks .miaoshu-network-link:is(:hover,:
     <img src="assets/optimized/logo.webp" alt="喵叔 Logo" width="512" height="512" onerror="this.style.display='none'" decoding="async" fetchpriority="auto">
     <span>喵叔 Moonlit Stories</span>
   </a>
-  <nav class="navlinks" aria-label="網站導覽"><a class="miaoshu-network-link" href="writing-workshop/">喵叔寫作工坊</a><a class="miaoshu-network-link" href="fun-guide/">喵叔的吃喝玩樂情報</a><a href="./" aria-current="page">首頁</a><a href="#book">小說</a><a href="comics/index.html">漫畫</a><a href="gallery/">攝影</a><a href="works/">作品星圖</a><a href="posts/">札記</a><a href="videos/">影片</a><a href="games/">遊戲館</a><a href="about/?v=20261002-pwa2">關於</a><a href="#newsletter">月光來信</a><a class="moonlit-search-link" href="search/" aria-label="搜尋小說、章節與創作">⌕ 搜尋</a></nav>
+  <nav class="navlinks" aria-label="網站導覽"><a href="./" aria-current="page">首頁</a><a href="#book">小說</a><a href="comics/index.html">漫畫</a><a href="gallery/">攝影</a><a href="works/">作品星圖</a><a href="posts/">札記</a><a href="videos/">影片</a><a href="games/">遊戲館</a><a href="about/?v=20261002-pwa2">關於</a><a href="#newsletter">月光來信</a><a class="moonlit-search-link" href="search/" aria-label="搜尋小說、章節與創作">⌕ 搜尋</a></nav>
 </header>
 
 <header class="hero">
@@ -151,7 +149,7 @@ body#top:not([data-book-id])>.topbar .navlinks .miaoshu-network-link:is(:hover,:
       <h1><span>故事，</span><span>在夜裡發亮。</span></h1>
       <p class="hero-lede">在這裡讀原創小說、翻漫畫、看攝影與影像。<br>歡迎來坐一會兒，翻開喜歡的故事。</p>
       <div class="hero-actions"><a class="cta hero-primary" href="#tonight">探索新作品 <span aria-hidden="true">↓</span></a><a class="cta secondary hero-comic" href="comics/index.html" aria-label="瀏覽漫畫書架">翻閱漫畫 <span aria-hidden="true">↗</span></a><a class="hero-text-link" href="start/">第一次來？從這裡逛起 →</a></div>
-      <nav class="homepage-shortcuts" aria-label="快速選擇作品"><a href="books/">全部小說 <span>15 本完整作品</span></a><a href="posts/">旅行札記 <span>旅途上的見聞</span></a><a href="comics/index.html">漫畫書 <span>俠客行・建康劫</span></a><a href="gallery/">攝影館 <span>按相簿欣賞</span></a><a href="videos/">影片 <span>按編號挑選</span></a><a href="games/">遊戲館 <span>5 款隨時開始</span></a></nav>
+      <nav class="homepage-shortcuts" aria-label="快速選擇作品"><a class="miaoshu-network-link" href="writing-workshop/">喵叔寫作工坊 <span>創作・讀書・研習</span></a><a class="miaoshu-network-link" href="fun-guide/">喵叔的吃喝玩樂情報 <span>吃喝・探索・旅行</span></a><a href="books/">全部小說 <span>15 本完整作品</span></a><a href="posts/">旅行札記 <span>旅途上的見聞</span></a><a href="comics/index.html">漫畫書 <span>俠客行・建康劫</span></a><a href="gallery/">攝影館 <span>按相簿欣賞</span></a><a href="videos/">影片 <span>按編號挑選</span></a><a href="games/">遊戲館 <span>5 款隨時開始</span></a></nav>
       <div class="hero-index" aria-label="作品總覽" data-homepage-live-stats aria-live="polite" aria-atomic="true"><a data-homepage-stat="novels" href="#book"><b>15</b><span>本小說</span></a><a data-homepage-stat="comics" href="comics/index.html"><b>2</b><span>部漫畫</span></a><a data-homepage-stat="photos" href="gallery/"><b>831</b><span>張外部相片</span></a><a data-homepage-stat="videos" href="videos/"><b>51</b><span>支影片</span></a></div>
     </div>
     
