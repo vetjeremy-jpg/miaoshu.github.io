@@ -101,6 +101,8 @@ test('@reader Fusheng defaults to normal and the chosen fullscreen uses the appr
   await card.locator('.book-read').click();
   await expect(page).toHaveURL(/\/trial-20261224\.html#toc$/);
   await expect(page.locator('body')).not.toHaveClass(/moonlit-focus-mode/);
+  await expect(page.locator('#chapter-9-trial20261224-p1')).toContainText('明天上學，還要不要叫何家那幾個孩子一起走？');
+  await expect(page.locator('#chapter-9-trial20261224-p1')).toContainText('別去她家門口喊。');
   const ordinary=page.locator('#chapter-11 .chapter-body p').first();
   await expect.poll(()=>ordinary.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBe(18);
   await expect.poll(()=>ordinary.evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(700);
@@ -108,6 +110,8 @@ test('@reader Fusheng defaults to normal and the chosen fullscreen uses the appr
   await page.locator('.reader-dock-settings summary').click();
   await page.locator('.reader-dock-settings [data-act="focus"]').click();
   await expect(page).toHaveURL(/fullscreen-trial-20261224\.html(?:\?[^#]*)?#chapter-11$/);
+  await expect(page.locator('#chapter-9-trial20261224-p1')).toContainText('明天上學，還要不要叫何家那幾個孩子一起走？');
+  await expect(page.locator('#chapter-9-trial20261224-p1')).toContainText('別去她家門口喊。');
   const paragraph=page.locator('#chapter-11 .chapter-body p').first();
   const font=()=>paragraph.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
   await expect.poll(font).toBe(24);
