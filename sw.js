@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v104';
+const CACHE='moonlit-shell-v105';
 const PAGES='moonlit-pages-v4';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
@@ -15,7 +15,7 @@ const sharedRuntimeAliases=['20261018-runtime31','20261106-album-focus','2026112
 const SHELL=[
  SCOPE,
  SCOPE+'site.webmanifest',
- SCOPE+'assets/homepage-inline.css?v=20261224-galaxy2',
+ SCOPE+'assets/homepage-inline.css?v=20261224-galaxy2-network',
  SCOPE+'assets/moonlit-v2.js?v=20261224-copy1',
  SCOPE+'assets/moonlit-home-loader.js?v=20261211-photo-only1',
  SCOPE+'assets/mobile-safety.css?v=20261004-books1'

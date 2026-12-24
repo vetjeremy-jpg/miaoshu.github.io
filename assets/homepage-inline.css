@@ -386,3 +386,10 @@ body:not([data-book-id]) > header.hero .hero-index a:focus-visible {
     padding-inline: 8px;
   }
 }
+
+/* Sister-site entrances: keep the primary CTA and the six original shortcuts untouched. */
+body:not([data-book-id])>header.hero .hero-sister-sites{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:8px 0 0}
+body:not([data-book-id])>header.hero .hero-sister-sites a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 9px;white-space:nowrap;font-size:13px;font-weight:600;color:#f4e0ae;text-decoration:none;border:1px solid #d4bc8255;background:#101c2dba;border-radius:4px;line-height:1.3;letter-spacing:.01em}
+body:not([data-book-id])>header.hero .hero-sister-sites a:is(:hover,:focus-visible){border-color:#e6cf9c;background:#1d3145;color:#fff1cf}
+@media(min-width:981px){body:not([data-book-id])>header.hero .hero-sister-sites{position:absolute;left:3%;top:73%;margin:0;max-width:48%;z-index:3}}
+@media(max-width:700px){body:not([data-book-id])>header.hero .hero-sister-sites{gap:4px 6px;margin:6px 0 0}body:not([data-book-id])>header.hero .hero-sister-sites a{font-size:12px;padding:6px 7px}}
