@@ -16,6 +16,10 @@ for(const width of [390,1280]){
   expect(style.size).toContain(width<701?'auto 225px':'100% auto');
   expect(style.mask).toContain('linear-gradient');
   expect(style.mask).toContain(width<701?'205px':'76%');
+  const starLayer=await band.evaluate(el=>getComputedStyle(el,'::after').backgroundImage);
+  expect(starLayer).toContain('at 12% 84%');
+  expect(starLayer).toContain('0.84px');
+  expect(starLayer).toContain('at 29% 94%');
   const heroBox=await page.locator('header.hero').boundingBox(),skyBox=await sky.boundingBox();
   expect(skyBox.height).toBeGreaterThanOrEqual(heroBox.height-2);
   await expect(page.locator('.moonlight-emblem')).toBeVisible();
