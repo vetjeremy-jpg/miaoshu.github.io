@@ -45,3 +45,13 @@ footer{background:#35234d;color:#f2e7d0}footer strong,footer a{color:#f4e1b8}:fo
 .week:nth-child(4n+3) summary strong{color:#375b52}.week:nth-child(4n+2) summary strong{color:#76364d}.week[open] summary{background:#f2e3d8}.week-practice{background:#f5e9cf;border-left-color:#a67a36}
 .method-lead{background:linear-gradient(135deg,#35234d,#6b3451)}.method-lead:hover{background:#6b3451}.notebook-grid a:first-child{background:#efddbb}.notebook-grid a:nth-child(2){background:#f3e2e1}.notebook-grid a:nth-child(3){background:#e2e9df}
 .notebook-grid a:hover{background:#e9d5bc}.revision{background:#35234d}.panel,.card{background:#fffaf0}.reading-index a:nth-child(3n+2){background:#f6e8dd}.reading-index a:nth-child(3n){background:#e8ece1}.reading-index a:hover{background:#ecdcc7}
+
+/* Mobile book object only: retain the desktop cover proportions and artwork positions. */
+@media (max-width:630px){
+ .cover-plate{width:min(100%,350px);margin:0 auto;padding:0 11px 0 2px}
+ .cover-plate .plate-page{min-height:0;aspect-ratio:.86;padding:clamp(1.15rem,5vw,1.75rem);border-radius:2px 3px 3px 2px;box-shadow:1px 1px 0 #e6d9b9,3px 3px 0 #f3e8cc,4px 4px 0 #b39a70,6px 6px 0 #eee0bc,7px 7px 0 #b09a6c,9px 9px 0 #a88650,-4px 14px 26px #140d1c99}
+ .plate-page:after{content:"";position:absolute;inset:0 auto 0 0;width:9px;background:linear-gradient(90deg,#73542e55,#c9ab7344 35%,#fff8e933 75%,transparent);pointer-events:none}
+ .plate-text{top:24%}.plate-text p{font-size:clamp(1.35rem,6.2vw,2.15rem)}
+ .plate-moon{width:35%;top:11%}.plate-ink{width:59%;bottom:8%}.plate-bottom{bottom:5%}
+ .cover-plate figcaption{margin-top:1.4rem}
+}
