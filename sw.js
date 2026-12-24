@@ -136,6 +136,14 @@ self.addEventListener('fetch',event=>{
    try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('reader unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await cache.match(priorImmersive.href)||await cache.match(lastStable.href)||await cache.match(previousRelease.href)||await cache.match(priorDock.href)||await cache.match(startup.href)||await cache.match(previous.href)||await cache.match(req)||Response.error()}
   }));return;
  }
+ // Older warmed reader HTML must receive the same approved immersive stylesheet.
+ if(url.pathname===SCOPE+'assets/moonlit-refinement-reader.css'&&['20261003-paper1','reader-controls-20261221'].includes(url.searchParams.get('v'))){
+  const current=new URL(url.href);current.searchParams.set('v','reader-immersive-20261224-v2');
+  event.respondWith(caches.open(CACHE).then(async cache=>{
+   const hit=await cache.match(current.href);if(hit)return hit;
+   try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('reader styles unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await caches.match(req)||Response.error()}
+  }));return;
+ }
  if(url.pathname===SCOPE+'books/reader-audio-fallback.js'&&url.searchParams.get('v')==='20261018-response2'){
   const current=new URL(url.href);current.searchParams.set('v','20261101-controls2');
   event.respondWith(caches.open(RUNTIME).then(async cache=>{const hit=await cache.match(current.href);if(hit)return hit;try{const res=await fetch(current.href,{cache:'reload'});if(!res.ok)throw Error('audio reader unavailable');const copy=res.clone();keepAlive(event,cache.put(current.href,copy));return res}catch{return await cache.match(req)||Response.error()}}));return;
