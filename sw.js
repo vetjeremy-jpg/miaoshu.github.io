@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v106';
+const CACHE='moonlit-shell-v107';
 const PAGES='moonlit-pages-v4';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
@@ -25,6 +25,8 @@ const LAZY_ASSETS=[
  SCOPE+'assets/icons/icon-512.png',
  SCOPE+'assets/icons/moonlit-goldcat-192-1224.png',
  SCOPE+'assets/icons/moonlit-goldcat-512-1224.png',
+ SCOPE+'assets/icons/moonlit-goldcat-large-192-1224.png',
+ SCOPE+'assets/icons/moonlit-goldcat-large-512-1224.png',
  SCOPE+'assets/moonlit-home-content.js?v=20261004-curation-retired1',
  SCOPE+'assets/moonlit-home-idle.js?v=20261207-scroll-range-cache1',
  SCOPE+'assets/moonlit-home-reading-state.js?v=20261101-live-state1',
