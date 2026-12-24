@@ -9,12 +9,13 @@ for(const width of [390,1280]){
   await expect(sky).toHaveAttribute('aria-hidden','true');
   await expect(sky).toHaveCSS('pointer-events','none');
   const variant=width<701?'mobile':'desktop';
-  expect(await sky.locator('.hero-galaxy-band').evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('moonlit-galaxy-1224-deep-'+variant+'.webp');
+  expect(await sky.locator('.hero-galaxy-band').evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('moonlit-galaxy-1224-narrow-'+variant+'.webp');
   await expect(page.locator('.hero-sky-credit')).toHaveCount(0);
   const band=sky.locator('.hero-galaxy-band');
   const style=await band.evaluate(el=>{const c=getComputedStyle(el,'::before');return {size:c.backgroundSize,mask:c.maskImage};});
-  expect(style.size).toContain('cover');
-  expect(style.mask).toBe('none');
+  expect(style.size).toContain(width<701?'auto 225px':'100% auto');
+  expect(style.mask).toContain('linear-gradient');
+  expect(style.mask).toContain(width<701?'205px':'76%');
   const heroBox=await page.locator('header.hero').boundingBox(),skyBox=await sky.boundingBox();
   expect(skyBox.height).toBeGreaterThanOrEqual(heroBox.height-2);
   await expect(page.locator('.moonlight-emblem')).toBeVisible();

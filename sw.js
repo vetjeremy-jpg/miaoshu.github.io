@@ -1,9 +1,9 @@
-const CACHE='moonlit-shell-v107';
+const CACHE='moonlit-shell-v108';
 const PAGES='moonlit-pages-v4';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
 const RUNTIME='moonlit-runtime-v1';
-const SKY_ASSETS=new Set(['milky-way-bardon-desktop.webp','milky-way-bardon-mobile.webp','milky-way-eso-panorama-desktop.webp','milky-way-eso-panorama-mobile.webp','moonlit-galaxy-1224-desktop.webp','moonlit-galaxy-1224-mobile.webp','moonlit-galaxy-1224-tall-desktop.webp','moonlit-galaxy-1224-tall-mobile.webp','moonlit-galaxy-1224-deep-desktop.webp','moonlit-galaxy-1224-deep-mobile.webp']);
+const SKY_ASSETS=new Set(['milky-way-bardon-desktop.webp','milky-way-bardon-mobile.webp','milky-way-eso-panorama-desktop.webp','milky-way-eso-panorama-mobile.webp','moonlit-galaxy-1224-desktop.webp','moonlit-galaxy-1224-mobile.webp','moonlit-galaxy-1224-tall-desktop.webp','moonlit-galaxy-1224-tall-mobile.webp','moonlit-galaxy-1224-deep-desktop.webp','moonlit-galaxy-1224-deep-mobile.webp','moonlit-galaxy-1224-narrow-desktop.webp','moonlit-galaxy-1224-narrow-mobile.webp']);
 
 const MAX_RUNTIME=64;
 const keepAlive=(event,work)=>event.waitUntil(work.catch(()=>{}));
@@ -15,7 +15,7 @@ const sharedRuntimeAliases=['20261018-runtime31','20261106-album-focus','2026112
 const SHELL=[
  SCOPE,
  SCOPE+'site.webmanifest',
- SCOPE+'assets/homepage-inline.css?v=20261224-galaxy3-deep',
+ SCOPE+'assets/homepage-inline.css?v=20261224-galaxy4-narrow',
  SCOPE+'assets/moonlit-v2.js?v=20261224-copy1',
  SCOPE+'assets/moonlit-home-loader.js?v=20261211-photo-only1',
  SCOPE+'assets/mobile-safety.css?v=20261004-books1'
@@ -145,9 +145,9 @@ self.addEventListener('fetch',event=>{
   return;
  }
  // An old home HTML may still be displayed once while the app updates. Its
- // two previous sky stylesheet aliases must render the new home visual too.
- if(url.pathname===SCOPE+'assets/homepage-inline.css'&&['20261224-galaxy1','20261224-galaxy2'].includes(url.searchParams.get('v'))){
-  const current=SCOPE+'assets/homepage-inline.css?v=20261224-galaxy3-deep';
+ // previous sky stylesheet aliases must render the new home visual too.
+ if(url.pathname===SCOPE+'assets/homepage-inline.css'&&['20261224-galaxy1','20261224-galaxy2','20261224-galaxy3-deep'].includes(url.searchParams.get('v'))){
+  const current=SCOPE+'assets/homepage-inline.css?v=20261224-galaxy4-narrow';
   event.respondWith(caches.open(CACHE).then(async cache=>{
    const hit=await cache.match(current);if(hit)return hit;
    try{const response=await fetch(current,{cache:'reload'});if(response.ok)keepAlive(event,cache.put(current,response.clone()));return response}catch{return await caches.match(req)||Response.error()}
