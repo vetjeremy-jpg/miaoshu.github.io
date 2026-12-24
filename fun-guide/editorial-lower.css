@@ -25,15 +25,39 @@
 #weekly-picks .weekly-card:focus-visible{outline:3px solid #aa7b3c;outline-offset:3px}
 @media(max-width:640px){#pocketDirectory .category-entry-photo figure{grid-template-columns:1fr}#pocketDirectory .category-entry-photo img{height:auto;max-height:240px;aspect-ratio:3/2}#news .latest-editorial-banner img{aspect-ratio:2/1}#weekly-picks .weekly-grid{grid-template-columns:1fr}#pocketDirectory .category-entry-photo figcaption,#news .latest-editorial-banner figcaption{padding:.7rem .8rem}#weekly-picks .weekly-card-content{padding:.85rem}}
 
-/* The overlays follow exactly the image crop, not card-width percentages. */
-.inspiration-card .inspiration-motion{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;overflow:hidden;transition:transform .3s ease}
+/* Local flame and dappled-light overlays follow the photo crop, above the tint and below the text. */
+.inspiration-card .inspiration-motion{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden;transition:transform .3s ease}
+.inspiration-card span{position:relative;z-index:1}
 .inspiration-card:hover .inspiration-motion{transform:scale(1.04)}
-.inspiration-card .torch-flicker{transform-origin:875px 280px;animation:torchFlicker .9s ease-in-out infinite alternate}
-.inspiration-card .torch-tip{transform-origin:895px 330px;animation:torchTip .64s ease-in-out infinite alternate}
-.inspiration-card .town-light{animation:townGlimmer 5.7s ease-in-out infinite alternate;opacity:.13}
-.inspiration-card .town-light.two{animation-delay:-2.4s}
-.inspiration-card .town-light.three{animation-delay:-3.9s}
-@keyframes torchFlicker{0%{opacity:.26;transform:scale(1)}27%{opacity:.65;transform:scale(.984,1.012)}50%{opacity:.42;transform:scale(1.025,.98)}74%{opacity:.73;transform:scale(.997,1.018)}100%{opacity:.48;transform:scale(1.01,.99)}}
-@keyframes torchTip{0%{opacity:.15;transform:translate(0,0)}54%{opacity:.68;transform:translate(2px,1px)}100%{opacity:.3;transform:translate(0,-1px)}}
-@keyframes townGlimmer{0%{opacity:.07;transform:translate(-2px,0)}45%{opacity:.27;transform:translate(2px,-1px)}100%{opacity:.12;transform:translate(3px,2px)}}
+.inspiration-card .torch-blue{transform-origin:873px 279px;animation:torchBlue .68s ease-in-out infinite alternate}
+.inspiration-card .torch-flicker{transform-origin:892px 323px;animation:torchFlicker .82s ease-in-out infinite alternate}
+.inspiration-card .torch-tip{transform-origin:895px 330px;animation:torchTip .69s ease-in-out infinite alternate}
+.inspiration-card .town-light{animation:townGlimmer 4.6s ease-in-out infinite alternate;opacity:.23}
+.inspiration-card .town-light.two{animation-delay:-1.7s;animation-duration:3.8s}
+.inspiration-card .town-light.three{animation-delay:-3.1s;animation-duration:5.2s}
+.inspiration-card .town-light.dim{animation-name:townDim}
+@keyframes torchBlue{0%{opacity:.18;transform:scale(.94,.97)}48%{opacity:.82;transform:scale(1.06,1.035)}100%{opacity:.34;transform:scale(1.01,.98)}}
+@keyframes torchFlicker{0%{opacity:.22;transform:scale(.65,.89) rotate(-1.5deg)}18%{opacity:.94;transform:scale(1.17,1.11) rotate(2deg)}38%{opacity:.43;transform:scale(.84,.99) rotate(-1deg)}63%{opacity:.89;transform:scale(1.24,1.055) rotate(1.1deg)}82%{opacity:.55;transform:scale(.92,1.03)}100%{opacity:.30;transform:scale(.72,.92) rotate(-2deg)}}
+@keyframes torchTip{0%{opacity:.13;transform:translate(-4px,-1px) scaleX(.75)}47%{opacity:.78;transform:translate(7px,2px) scaleX(1.14)}100%{opacity:.28;transform:translate(-2px,-1px) scaleX(.87)}}
+@keyframes townGlimmer{0%{opacity:.12;transform:translate(-9px,-3px) scale(.84)}43%{opacity:.67;transform:translate(8px,3px) scale(1.12)}100%{opacity:.2;transform:translate(13px,7px) scale(.96)}}
+@keyframes townDim{0%{opacity:.09;transform:translate(-5px,-2px)}49%{opacity:.34;transform:translate(8px,2px)}100%{opacity:.15;transform:translate(10px,4px)}}
 @media(prefers-reduced-motion:reduce){.inspiration-card .inspiration-motion{display:none!important}.inspiration-card:hover img{transform:none}}
+
+/* Synchronized slight nozzle aiming; the original photo remains underneath and only the nozzle mask is painted. */
+.inspiration-card .torch-aim{transform-origin:843px 160px;animation:torchAim 1.9s ease-in-out infinite alternate}
+@keyframes torchAim{0%{transform:rotate(-.9deg)}53%{transform:rotate(1.15deg)}100%{transform:rotate(.15deg)}}
+.cover-photo .hero-coast-motion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:hidden}
+#heroPhoto[hidden]+.hero-coast-motion{display:none}
+.hero-coast-motion .coast-mid{transform-origin:1090px 600px;animation:coastMid 3.3s ease-in-out infinite alternate}
+.hero-coast-motion .coast-front{transform-origin:940px 710px;animation:coastFront 2.7s ease-in-out infinite alternate}
+.hero-coast-motion .coast-edge{transform-origin:912px 789px;animation:coastEdge 3.9s ease-in-out infinite alternate}
+.hero-coast-motion .crest-move{animation:coastCrest 2.7s ease-in-out infinite alternate}
+.hero-coast-motion .gold-ripple{animation:goldWater 3.6s ease-in-out infinite alternate}
+.hero-coast-motion .gold-ripple.two{animation-delay:-1.25s;animation-duration:2.8s}
+.hero-coast-motion .gold-ripple.three{animation-delay:-2.5s;animation-duration:4.4s}
+@keyframes coastMid{0%{transform:translate(4px,-2px)}100%{transform:translate(-11px,7px) scaleY(1.012)}}
+@keyframes coastFront{0%{transform:translate(5px,-4px)}100%{transform:translate(-14px,10px) scaleY(1.02)}}
+@keyframes coastEdge{0%{transform:translate(4px,-3px)}100%{transform:translate(-9px,8px)}}
+@keyframes coastCrest{0%{opacity:.14;transform:translate(5px,-3px)}65%{opacity:.73;transform:translate(-10px,7px)}100%{opacity:.4;transform:translate(-14px,10px)}}
+@keyframes goldWater{0%{opacity:.12;transform:translate(-4px,-1px)}42%{opacity:.85;transform:translate(7px,1px)}100%{opacity:.26;transform:translate(12px,3px)}}
+@media(prefers-reduced-motion:reduce){.cover-photo .hero-coast-motion{display:none!important}}

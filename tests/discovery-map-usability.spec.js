@@ -225,3 +225,44 @@ test('weekly recommendations publish only three complete distinct verified entri
   await expect(weekly).toContainText('測試主題');await expect(weekly.locator('.weekly-card').first()).toContainText('原創 AI 意象');
   await weekly.locator('.weekly-card').first().click();await expect(page.locator('h1')).toHaveText('測試詳細頁');
 });
+
+function decodeMotionPng(buffer){
+ const {inflateSync}=require('node:zlib');let pos=8,width,height,channels,parts=[];
+ while(pos<buffer.length){const length=buffer.readUInt32BE(pos),type=buffer.toString('ascii',pos+4,pos+8),data=buffer.subarray(pos+8,pos+8+length);pos+=12+length;
+  if(type==='IHDR'){width=data.readUInt32BE(0);height=data.readUInt32BE(4);if(data[8]!==8||data[12]!==0)throw Error('Unsupported test screenshot');channels=data[9]===6?4:data[9]===2?3:0;if(!channels)throw Error('Unsupported test screenshot colour type '+data[9]);}
+  else if(type==='IDAT')parts.push(data);else if(type==='IEND')break;
+ }
+ const raw=inflateSync(Buffer.concat(parts)),stride=width*channels,pixels=Buffer.alloc(stride*height);let cursor=0;
+ function paeth(a,b,c){const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c);return pa<=pb&&pa<=pc?a:pb<=pc?b:c}
+ for(let y=0;y<height;y++){const filter=raw[cursor++];for(let x=0;x<stride;x++){const i=y*stride+x,a=x>=channels?pixels[i-channels]:0,b=y?pixels[i-stride]:0,c=y&&x>=channels?pixels[i-stride-channels]:0;let value=raw[cursor++];if(filter===1)value+=a;else if(filter===2)value+=b;else if(filter===3)value+=Math.floor((a+b)/2);else if(filter===4)value+=paeth(a,b,c);else if(filter!==0)throw Error('Unsupported PNG filter');pixels[i]=value&255}}
+ return {width,height,channels,pixels};
+}
+function compareMotionFrames(first,second,stableRegion){
+ const a=decodeMotionPng(first),b=decodeMotionPng(second);expect([a.width,a.height,a.channels]).toEqual([b.width,b.height,b.channels]);let changed=0,stableChanged=0,stablePixels=0;
+ for(let y=0;y<a.height;y++)for(let x=0;x<a.width;x++){const p=(y*a.width+x)*a.channels;let delta=0;for(let c=0;c<3;c++)delta+=Math.abs(a.pixels[p+c]-b.pixels[p+c]);delta/=3;const stable=stableRegion(x/a.width,y/a.height);if(stable)stablePixels++;if(delta>5){changed++;if(stable)stableChanged++}}
+ return {changed,stableChanged,stablePixels};
+}
+test('visible localized motion changes pixels while the mountain and still photo regions remain unchanged',async({page},testInfo)=>{
+ await page.route('https://**/*',r=>r.abort());
+ for(const width of [1280,390]){
+  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
+  await expect.poll(()=>page.locator('#heroPhoto').evaluate(i=>i.naturalWidth)).toBe(1672);
+  await expect(page.locator('#heroWaveOverlay')).toHaveCount(0);
+  await expect(page.locator('#heroCoastMotion')).toBeVisible();
+  const cards=[{name:'coast',selector:'.cover-photo',stable:(x,y)=>y<.35||x<.1||y>.94},{name:'nozzle',selector:'.inspiration-card.taste',stable:(x,y)=>x<.48},{name:'town',selector:'.inspiration-card.culture',stable:(x,y)=>x>.9}];
+  for(const {name,selector,stable} of cards){
+    const card=page.locator(selector);await card.scrollIntoViewIfNeeded();await page.mouse.move(0,0);
+    await expect.poll(()=>card.locator('img').evaluate(i=>i.naturalWidth)).toBeGreaterThan(0);
+    async function frame(ms){await card.evaluate((n,time)=>{for(const a of n.getAnimations({subtree:true})){a.pause();a.currentTime=time}},ms);return await card.screenshot({animations:'allow'})}
+    const one=await frame(200),two=await frame(1550);
+    const stats=compareMotionFrames(one,two,stable);
+    await testInfo.attach(width+'-'+name+'-frame-a',{body:one,contentType:'image/png'});await testInfo.attach(width+'-'+name+'-frame-b',{body:two,contentType:'image/png'});
+    console.log('MOTION_PIXELS',width,name,stats);
+    expect(stats.changed).toBeGreaterThan(40);
+    expect(stats.stableChanged).toBeLessThanOrEqual(Math.max(12,Math.floor(stats.stablePixels*.002)));
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(page.locator('#heroCoastMotion')).toBeHidden();await expect(page.locator('.inspiration-card.taste svg')).toBeHidden();await expect(page.locator('.inspiration-card.culture svg')).toBeHidden();
+ }
+});
