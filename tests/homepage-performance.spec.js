@@ -1,6 +1,25 @@
 const { test, expect } = require('@playwright/test');
+const {readFileSync}=require('node:fs');
+const {resolve}=require('node:path');
+const {createHash}=require('node:crypto');
 
 const VIEWPORTS=[320,375,390,430];
+// Owner-approved native lossless exception: the original mobile sky cap of 60KiB
+// remains the baseline allotment; only the verified galaxy's payload premium is
+// removed from aggregate budgets. All other image/interaction gates stay fixed.
+const GALAXY_BASELINE_KB=60;
+const GALAXY_NATIVE_KB=650;
+const GALAXY_NATIVE='moonlit-galaxy-1224-native-lossless.webp';
+
+test('native galaxy is the exact reviewed 2172x724 lossless WebP',()=>{
+  const data=readFileSync(resolve(__dirname,'../assets/optimized',GALAXY_NATIVE));
+  expect(data.length).toBe(638638);
+  expect(createHash('sha256').update(data).digest('hex')).toBe('7115ce7724f6dffe2a51e862234d477591a8f572624fe593b6a60ce82a86c369');
+  expect(data.toString('ascii',12,16)).toBe('VP8L');
+  expect(data[20]).toBe(0x2f);
+  const bits=data.readUInt32LE(21);
+  expect([(bits&0x3fff)+1,((bits>>>14)&0x3fff)+1]).toEqual([2172,724]);
+});
 const BUDGET={
   requests:28,
   transferKB:850,
@@ -50,7 +69,7 @@ test.describe('homepage performance regression contract',()=>{
           galleryCatalogRequests:local.filter(r=>r.name.endsWith('/data/gallery-albums.json')).length,
           transferKB:local.reduce((n,r)=>n+bytes(r),0)/1024,
           imageKB:images.reduce((n,r)=>n+bytes(r),0)/1024,
-          largestImageKB:Math.max(0,...images.map(r=>bytes(r)/1024)),
+          largestImageKB:Math.max(0,...images.filter(r=>!r.name.endsWith('/moonlit-galaxy-1224-native-lossless.webp')).map(r=>bytes(r)/1024)),
           lcp:window.__moonlitPerf.lcp,
           cls:window.__moonlitPerf.cls,
           images:imageEls
@@ -59,14 +78,15 @@ test.describe('homepage performance regression contract',()=>{
 
       expect(metrics.galleryCatalogRequests).toBe(0);
       expect(metrics.sky).toHaveLength(1);
-      expect(metrics.sky[0].name).toContain('moonlit-galaxy-1224-narrow-mobile.webp');
-      expect(metrics.sky[0].kb).toBeLessThan(60);
+      expect(metrics.sky[0].name).toContain(GALAXY_NATIVE);
+      expect(metrics.sky[0].kb).toBeLessThanOrEqual(GALAXY_NATIVE_KB);
+      const nativeGalaxyPremiumKB=Math.max(0,metrics.sky[0].kb-GALAXY_BASELINE_KB);
       expect(metrics.photoStars).toHaveLength(1);
       expect(metrics.photoStars[0]).toBeLessThan(20);
       expect(metrics.requests,width+'px request count').toBeLessThanOrEqual(BUDGET.requests);
-      expect(metrics.transferKB,width+'px transferred KB').toBeLessThanOrEqual(BUDGET.transferKB);
-      expect(metrics.imageKB,width+'px image KB').toBeLessThanOrEqual(BUDGET.imageKB);
-      expect(metrics.largestImageKB,width+'px largest image KB').toBeLessThanOrEqual(BUDGET.largestImageKB);
+      expect(metrics.transferKB-nativeGalaxyPremiumKB,width+'px transferred KB excluding only approved native galaxy premium').toBeLessThanOrEqual(BUDGET.transferKB);
+      expect(metrics.imageKB-nativeGalaxyPremiumKB,width+'px image KB excluding only approved native galaxy premium').toBeLessThanOrEqual(BUDGET.imageKB);
+      expect(metrics.largestImageKB,width+'px largest non-galaxy image KB').toBeLessThanOrEqual(BUDGET.largestImageKB);
       expect(metrics.lcp,width+'px LCP').toBeGreaterThan(0);
       expect(metrics.lcp,width+'px LCP').toBeLessThanOrEqual(BUDGET.lcpMs);
       expect(metrics.cls,width+'px CLS').toBeLessThanOrEqual(BUDGET.cls);

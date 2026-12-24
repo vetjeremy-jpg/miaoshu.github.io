@@ -222,7 +222,7 @@ body:not([data-book-id])>header.hero .hero-galaxy-band::after{
 body:not([data-book-id])>header.hero .hero-galaxy-band::before{
  background:
   linear-gradient(90deg,#090c1410 0%,#0b0f1700 33%,#0b0f1741 58%,#0b0f175c 72%,#080b1470 100%),
-  url("optimized/moonlit-galaxy-1224-narrow-desktop.webp") center top / 100% auto no-repeat;
+  url("optimized/moonlit-galaxy-1224-native-lossless.webp") center top / 100% auto no-repeat;
  mask-image:linear-gradient(to bottom,transparent 0%,#000 18px,#000 min(48%,calc(33.333vw - 64px)),#0009 min(59%,calc(33.333vw - 25px)),transparent min(76%,calc(33.333vw - 6px)));
  opacity:.98;
  filter:brightness(1.06) saturate(.97);
@@ -290,7 +290,7 @@ body:not([data-book-id])>header.hero .hero-sky-credit{display:none!important}
  body:not([data-book-id])>header.hero .hero-galaxy-band::before{
   background:
    linear-gradient(90deg,#090b1460,#090d1720 50%,#090b1420),
-   url("optimized/moonlit-galaxy-1224-narrow-mobile.webp") 56% -18px / auto 225px no-repeat;
+   url("optimized/moonlit-galaxy-1224-native-lossless.webp") 56% -18px / auto 225px no-repeat;
   mask-image:linear-gradient(to bottom,transparent 0,#000 10px 130px,#0008 175px,transparent 205px);
  }
  html{scroll-behavior:auto!important}
