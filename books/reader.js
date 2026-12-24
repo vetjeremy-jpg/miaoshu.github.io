@@ -88,7 +88,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  const focus=document.createElement('button');focus.type='button';focus.className='moonlit-focus-toggle';focus.textContent='專注閱讀';
  comfort.append(spacing,focus);(document.querySelector('#continue-reading')||document.querySelector('#toc')||document.querySelector('main'))?.before(comfort);
  let wide=get('wide-spacing')==='1';function applySpacing(){document.body.classList.toggle('moonlit-wide-spacing',wide);spacing.textContent=wide?'行距：寬鬆':'行距：舒適';spacing.setAttribute('aria-pressed',String(wide));spacing.setAttribute('aria-label',wide?'切換為舒適行距；目前寬鬆':'切換為寬鬆行距；目前舒適')}applySpacing();spacing.addEventListener('click',()=>{wide=!wide;set('wide-spacing',wide?'1':'0');applySpacing()});
- let focused=get('focus-mode')==='1';
+ let focused=false; // Normal reading opens normally; immersion is a fresh explicit choice.
  // Only a direct reader action requests the native Fullscreen API. Restoring
  // an old device-local focus preference never surprises readers with fullscreen.
  const fullscreenRoot=document.documentElement;
@@ -121,7 +121,7 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
  }
  function syncQuickFocus(){const button=document.querySelector('.moonlit-reader-dock [data-act="focus"]');if(!button)return;button.setAttribute('aria-pressed',String(focused));button.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');button.title=focused?'退出專注閱讀':'啟用專注閱讀（全螢幕）';button.textContent=focused?'退出專注':'專注閱讀'}
  function applyFocus(){document.body.classList.toggle('moonlit-focus-mode',focused);focus.textContent=focused?'退出專注閱讀':'專注閱讀（全螢幕）';focus.setAttribute('aria-pressed',String(focused));focus.setAttribute('aria-label',focused?'退出專注閱讀':'啟用專注閱讀');immersiveExit.hidden=!focused;syncQuickFocus()}
- function updateFocus(value,anchor){focused=value;set('focus-mode',value?'1':'0');applyFocus();restoreReadingAnchor(anchor)}
+ function updateFocus(value,anchor){focused=value;applyFocus();restoreReadingAnchor(anchor)}
  function leaveNativeFullscreen(){
   if(!fullscreenOwned||fullscreenElement()!==fullscreenRoot||!exitFullscreen)return;
   function onExitFailure(){
@@ -134,6 +134,13 @@ const requestLikes=async(url,options={})=>{const controller=new AbortController(
   if(fullscreenOwned)leaveNativeFullscreen();
  }
  function enterFocus(){
+  if(bookId==='fushengsuiyue-trial-20261224'){
+   const anchor=captureReadingAnchor(),hashChapter=chapters.find(c=>'#'+c.id===location.hash),chapter=hashChapter||anchor?.node.closest('.chapter')||chapters.find(c=>!c.hidden)||chapters[0];
+   const target=new URL('./fullscreen-trial-20261224.html',location.href);
+   target.hash=chapter?.id||'chapter-1';
+   if(anchor?.node.id&&chapter?.contains(anchor.node)&&anchor.node.matches('.chapter-body p'))target.searchParams.set('line',anchor.node.id);
+   location.assign(target.href);return;
+  }
   const generation=++focusGeneration,anchor=captureReadingAnchor();transitionAnchor=anchor;updateFocus(true,anchor);
   const fullscreenDisabled=fullscreenRoot.requestFullscreen?document.fullscreenEnabled===false:document.webkitFullscreenEnabled===false;
   if(!requestFullscreen||!exitFullscreen||fullscreenDisabled){
