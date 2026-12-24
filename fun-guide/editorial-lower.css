@@ -32,15 +32,12 @@
 .inspiration-card .torch-blue{transform-origin:873px 279px;animation:torchBlue .68s ease-in-out infinite alternate}
 .inspiration-card .torch-flicker{transform-origin:892px 323px;animation:torchFlicker .82s ease-in-out infinite alternate}
 .inspiration-card .torch-tip{transform-origin:895px 330px;animation:torchTip .69s ease-in-out infinite alternate}
-.inspiration-card .town-light{animation:townGlimmer 4.6s ease-in-out infinite alternate;opacity:.23}
-.inspiration-card .town-light.two{animation-delay:-1.7s;animation-duration:3.8s}
-.inspiration-card .town-light.three{animation-delay:-3.1s;animation-duration:5.2s}
-.inspiration-card .town-light.dim{animation-name:townDim}
+.inspiration-card .town-light{animation:townGlimmer 7.6s ease-in-out infinite;opacity:.23}
+.inspiration-card .town-light.two{animation-delay:-2.8s;animation-duration:8.8s}
 @keyframes torchBlue{0%{opacity:.18;transform:scale(.94,.97)}48%{opacity:.82;transform:scale(1.06,1.035)}100%{opacity:.34;transform:scale(1.01,.98)}}
 @keyframes torchFlicker{0%{opacity:.22;transform:scale(.65,.89) rotate(-1.5deg)}18%{opacity:.94;transform:scale(1.17,1.11) rotate(2deg)}38%{opacity:.43;transform:scale(.84,.99) rotate(-1deg)}63%{opacity:.89;transform:scale(1.24,1.055) rotate(1.1deg)}82%{opacity:.55;transform:scale(.92,1.03)}100%{opacity:.30;transform:scale(.72,.92) rotate(-2deg)}}
 @keyframes torchTip{0%{opacity:.13;transform:translate(-4px,-1px) scaleX(.75)}47%{opacity:.78;transform:translate(7px,2px) scaleX(1.14)}100%{opacity:.28;transform:translate(-2px,-1px) scaleX(.87)}}
-@keyframes townGlimmer{0%{opacity:.12;transform:translate(-9px,-3px) scale(.84)}43%{opacity:.67;transform:translate(8px,3px) scale(1.12)}100%{opacity:.2;transform:translate(13px,7px) scale(.96)}}
-@keyframes townDim{0%{opacity:.09;transform:translate(-5px,-2px)}49%{opacity:.34;transform:translate(8px,2px)}100%{opacity:.15;transform:translate(10px,4px)}}
+@keyframes townGlimmer{0%,100%{opacity:.26;transform:translate(-.8px,-.5px)}35%{opacity:.68;transform:translate(1.4px,.6px)}68%{opacity:.34;transform:translate(.3px,1px)}}
 @media(prefers-reduced-motion:reduce){html:not([data-travel-motion=on]) .inspiration-card .inspiration-motion{display:none!important}.inspiration-card:hover img{transform:none}}
 
 /* Synchronized slight nozzle aiming; the original photo remains underneath and only the nozzle mask is painted. */
@@ -48,24 +45,26 @@
 @keyframes torchAim{0%{transform:rotate(-.9deg)}53%{transform:rotate(1.15deg)}100%{transform:rotate(.15deg)}}
 .cover-photo .hero-coast-motion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:hidden}
 #heroPhoto[hidden]+.hero-coast-motion{display:none}
-.hero-coast-motion .coast-mid{transform-origin:1090px 600px;animation:coastMid 3.3s ease-in-out infinite alternate}
-.hero-coast-motion .coast-front{transform-origin:940px 710px;animation:coastFront 2.7s ease-in-out infinite alternate}
-.hero-coast-motion .coast-edge{transform-origin:912px 789px;animation:coastEdge 3.9s ease-in-out infinite alternate}
-.hero-coast-motion .crest-move{animation:coastCrest 2.7s ease-in-out infinite alternate}
+.hero-coast-motion .coast-mid{animation:coastMid 7.2s linear infinite normal;animation-delay:-1.6s;opacity:0}
+.hero-coast-motion .coast-front{animation:coastFront 6.4s linear infinite normal;animation-delay:-3.1s;opacity:0}
+.hero-coast-motion .coast-edge{animation:coastEdge 7.9s linear infinite normal;animation-delay:-4.7s;opacity:0}
+.hero-coast-motion .crest-move{animation:coastCrest 6.8s linear infinite normal;opacity:0}.hero-coast-motion .crest-move.two{animation-delay:-2.3s;animation-duration:7.3s}.hero-coast-motion .crest-move.three{animation-delay:-4.4s;animation-duration:6.5s}.hero-coast-motion .shore-foam{animation:shoreFoam 6.9s ease-in-out infinite normal;animation-delay:-2.8s;opacity:0}
 .hero-coast-motion .gold-ripple{animation:goldWater 3.6s ease-in-out infinite alternate}
 .hero-coast-motion .gold-ripple.two{animation-delay:-1.25s;animation-duration:2.8s}
 .hero-coast-motion .gold-ripple.three{animation-delay:-2.5s;animation-duration:4.4s}
-@keyframes coastMid{0%{transform:translate(4px,-2px)}100%{transform:translate(-11px,7px) scaleY(1.012)}}
-@keyframes coastFront{0%{transform:translate(5px,-4px)}100%{transform:translate(-14px,10px) scaleY(1.02)}}
-@keyframes coastEdge{0%{transform:translate(4px,-3px)}100%{transform:translate(-9px,8px)}}
-@keyframes coastCrest{0%{opacity:.14;transform:translate(5px,-3px)}65%{opacity:.73;transform:translate(-10px,7px)}100%{opacity:.4;transform:translate(-14px,10px)}}
+@keyframes coastMid{0%{opacity:0;transform:translate(16px,-10px)}16%{opacity:.82}77%{opacity:.82}100%{opacity:0;transform:translate(-18px,12px)}}
+@keyframes coastFront{0%{opacity:0;transform:translate(18px,-12px)}17%{opacity:.9}76%{opacity:.9}100%{opacity:0;transform:translate(-21px,14px)}}
+@keyframes coastEdge{0%{opacity:0;transform:translate(13px,-8px)}18%{opacity:.87}75%{opacity:.87}100%{opacity:0;transform:translate(-14px,10px)}}
+@keyframes coastCrest{0%{opacity:0;transform:translate(13px,-9px)}18%{opacity:.55}70%{opacity:.63}100%{opacity:0;transform:translate(-17px,12px)}}
+/* Only the white foam at the shoreline may gently wash back after the crest has broken. */
+@keyframes shoreFoam{0%{opacity:0;transform:translate(5px,-3px)}35%{opacity:.48;transform:translate(-7px,5px)}70%{opacity:.16;transform:translate(-3px,2px)}100%{opacity:0;transform:translate(0,0)}}
 @keyframes goldWater{0%{opacity:.12;transform:translate(-4px,-1px)}42%{opacity:.85;transform:translate(7px,1px)}100%{opacity:.26;transform:translate(12px,3px)}}
 @media(prefers-reduced-motion:reduce){html:not([data-travel-motion=on]) .cover-photo .hero-coast-motion{display:none!important}}
 
 /* Travel-site motion only; system setting remains unchanged. Explicit choice can override default. */
 html[data-travel-motion=off] .inspiration-card .inspiration-motion,html[data-travel-motion=off] .cover-photo .hero-coast-motion{display:none!important}
 .hero-coast-motion image,.hero-coast-motion path,.inspiration-motion image,.inspiration-motion g,.inspiration-motion circle,.inspiration-motion ellipse,.inspiration-motion path{transform-box:view-box}
-.travel-motion-control{display:block;margin-top:5px;text-align:center;line-height:1.2}
-.travel-motion-toggle{background:transparent;border:1px solid #d5c4a9;border-radius:999px;color:#745e44;font:inherit;font-size:.68rem;letter-spacing:0;padding:.25rem .65rem;cursor:pointer;min-height:28px}
+.travel-motion-control{display:block;margin-top:.45rem;text-align:center;line-height:1.2}.travel-motion-control[hidden]{display:none}
+.travel-motion-toggle{background:transparent;border:0;color:inherit;font:inherit;font-size:.75rem;letter-spacing:0;padding:.35rem .65rem;cursor:pointer;min-height:32px;text-decoration:underline;text-underline-offset:.15em}
 .travel-motion-toggle:focus-visible{outline:2px solid #735682;outline-offset:2px}
 .travel-motion-toggle[hidden]{display:none}

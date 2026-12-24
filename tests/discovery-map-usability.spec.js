@@ -288,3 +288,21 @@ test('public travel guide exposes only public research and no private collection
  expect(Object.keys(source.merged)).toHaveLength(0);
  expect(source.new.every(p=>p.id.startsWith('pub-')&&p.src.every(s=>s==='推薦'||s==='捷運參考'))).toBeTruthy();
 });
+
+async function validateWaveTravel(page){
+ const report=await page.locator('#heroCoastMotion').evaluate(svg=>{
+   const out=[];
+   for(const el of svg.querySelectorAll('.coast-mid,.coast-front,.coast-edge,.crest-move')){
+     const a=el.getAnimations()[0];if(!a)throw Error('missing wave animation');a.pause();const timing=a.effect.getTiming(),duration=Number(timing.duration),delay=Number(timing.delay);const samples=[];
+     for(const p of [.01,.15,.35,.55,.75,.9,.99]){a.currentTime=duration+delay+p*duration;const cs=getComputedStyle(el),m=new DOMMatrixReadOnly(cs.transform==='none'?'matrix(1,0,0,1,0,0)':cs.transform);samples.push({phase:p,x:m.e,y:m.f,opacity:Number(cs.opacity)});}
+     out.push({className:el.getAttribute('class'),direction:timing.direction,iterations:timing.iterations===Infinity?'infinite':timing.iterations,duration,samples});
+   }return out;
+ });
+ expect(report).toHaveLength(6);
+ for(const row of report){expect(row.direction).toBe('normal');expect(row.iterations).toBe('infinite');expect(row.duration).toBeGreaterThanOrEqual(6000);expect(row.samples[0].opacity).toBeLessThan(.1);expect(row.samples.at(-1).opacity).toBeLessThan(.1);for(let i=1;i<row.samples.length;i++){expect(row.samples[i].x).toBeLessThan(row.samples[i-1].x);expect(row.samples[i].y).toBeGreaterThan(row.samples[i-1].y)}}
+ const lights=await page.locator('.town-glimmer').evaluate(svg=>[...svg.querySelectorAll('.town-light')].map(el=>{const a=el.getAnimations()[0],t=a.effect.getTiming(),dur=Number(t.duration),delay=Number(t.delay);a.pause();const points=[];for(const p of [0,.2,.4,.6,.8,1]){a.currentTime=dur+delay+p*dur;const s=getComputedStyle(el),m=new DOMMatrixReadOnly(s.transform==='none'?'matrix(1,0,0,1,0,0)':s.transform);points.push({x:m.e,y:m.f,opacity:Number(s.opacity)})}return {cx:Number(el.getAttribute('cx')),cy:Number(el.getAttribute('cy')),duration:dur,points}}));
+ expect(lights).toHaveLength(2);for(const l of lights){expect(l.cx).toBeLessThan(210);expect(l.cy).toBeLessThan(235);expect(l.duration).toBeGreaterThan(7000);expect(Math.max(...l.points.map(p=>p.x))-Math.min(...l.points.map(p=>p.x))).toBeLessThan(3);expect(Math.max(...l.points.map(p=>p.y))-Math.min(...l.points.map(p=>p.y))).toBeLessThan(2);expect(Math.max(...l.points.map(p=>p.opacity))-Math.min(...l.points.map(p=>p.opacity))).toBeGreaterThan(.2)}
+ console.log('WAVE_CYCLE',JSON.stringify({report,lights}));
+}
+
+test('Chromium mobile offshore crests advance continuously and wall glints stay anchored',async({page})=>{await page.route('https://**/*',r=>r.abort());await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('#travelMotionToggle')).toHaveText('暫停動態效果');await validateWaveTravel(page);await page.reload();await expect(page.locator('#travelMotionToggle')).toHaveText('暫停動態效果');});
