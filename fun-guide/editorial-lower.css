@@ -35,9 +35,9 @@
 .inspiration-card .town-light{animation:townGlimmer 7.6s ease-in-out infinite;opacity:.23}
 .inspiration-card .town-light.two{animation-delay:-2.8s;animation-duration:8.8s}
 @keyframes torchBlue{0%{opacity:.18;transform:scale(.94,.97)}48%{opacity:.82;transform:scale(1.06,1.035)}100%{opacity:.34;transform:scale(1.01,.98)}}
-@keyframes torchFlicker{0%{opacity:.22;transform:scale(.65,.89) rotate(-1.5deg)}18%{opacity:.94;transform:scale(1.17,1.11) rotate(2deg)}38%{opacity:.43;transform:scale(.84,.99) rotate(-1deg)}63%{opacity:.89;transform:scale(1.24,1.055) rotate(1.1deg)}82%{opacity:.55;transform:scale(.92,1.03)}100%{opacity:.30;transform:scale(.72,.92) rotate(-2deg)}}
+@keyframes torchFlicker{0%{opacity:.22;transform:scale(.65,.89) rotate(-1.5deg)}18%{opacity:.94;transform:scale(1.28,1.17) rotate(2deg)}38%{opacity:.43;transform:scale(.84,.99) rotate(-1deg)}63%{opacity:.89;transform:scale(1.34,1.12) rotate(1.1deg)}82%{opacity:.55;transform:scale(.92,1.03)}100%{opacity:.30;transform:scale(.72,.92) rotate(-2deg)}}
 @keyframes torchTip{0%{opacity:.13;transform:translate(-4px,-1px) scaleX(.75)}47%{opacity:.78;transform:translate(7px,2px) scaleX(1.14)}100%{opacity:.28;transform:translate(-2px,-1px) scaleX(.87)}}
-@keyframes townGlimmer{0%,100%{opacity:.26;transform:translate(-.8px,-.5px)}35%{opacity:.68;transform:translate(1.4px,.6px)}68%{opacity:.34;transform:translate(.3px,1px)}}
+@keyframes townGlimmer{0%,100%{opacity:.13;transform:translate(-1.1px,-.6px)}35%{opacity:.96;transform:translate(1.5px,.7px)}68%{opacity:.45;transform:translate(.3px,1px)}}
 @media(prefers-reduced-motion:reduce){html:not([data-travel-motion=on]) .inspiration-card .inspiration-motion{display:none!important}.inspiration-card:hover img{transform:none}}
 
 /* Synchronized slight nozzle aiming; the original photo remains underneath and only the nozzle mask is painted. */
@@ -52,12 +52,12 @@
 .hero-coast-motion .gold-ripple{animation:goldWater 3.6s ease-in-out infinite alternate}
 .hero-coast-motion .gold-ripple.two{animation-delay:-1.25s;animation-duration:2.8s}
 .hero-coast-motion .gold-ripple.three{animation-delay:-2.5s;animation-duration:4.4s}
-@keyframes coastMid{0%{opacity:0;transform:translate(16px,-10px)}16%{opacity:.82}77%{opacity:.82}100%{opacity:0;transform:translate(-18px,12px)}}
-@keyframes coastFront{0%{opacity:0;transform:translate(18px,-12px)}17%{opacity:.9}76%{opacity:.9}100%{opacity:0;transform:translate(-21px,14px)}}
-@keyframes coastEdge{0%{opacity:0;transform:translate(13px,-8px)}18%{opacity:.87}75%{opacity:.87}100%{opacity:0;transform:translate(-14px,10px)}}
-@keyframes coastCrest{0%{opacity:0;transform:translate(13px,-9px)}18%{opacity:.55}70%{opacity:.63}100%{opacity:0;transform:translate(-17px,12px)}}
+@keyframes coastMid{0%{opacity:0;transform:translate(27px,-17px)}16%{opacity:.82}77%{opacity:.82}100%{opacity:0;transform:translate(-28px,18px)}}
+@keyframes coastFront{0%{opacity:0;transform:translate(30px,-20px)}17%{opacity:.9}76%{opacity:.9}100%{opacity:0;transform:translate(-32px,21px)}}
+@keyframes coastEdge{0%{opacity:0;transform:translate(22px,-14px)}18%{opacity:.87}75%{opacity:.87}100%{opacity:0;transform:translate(-22px,14px)}}
+@keyframes coastCrest{0%{opacity:0;transform:translate(25px,-16px)}18%{opacity:.82}70%{opacity:.91}100%{opacity:0;transform:translate(-27px,18px)}}
 /* Only the white foam at the shoreline may gently wash back after the crest has broken. */
-@keyframes shoreFoam{0%{opacity:0;transform:translate(5px,-3px)}35%{opacity:.48;transform:translate(-7px,5px)}70%{opacity:.16;transform:translate(-3px,2px)}100%{opacity:0;transform:translate(0,0)}}
+@keyframes shoreFoam{0%{opacity:0;transform:translate(5px,-3px)}35%{opacity:.72;transform:translate(-9px,6px)}70%{opacity:.22;transform:translate(-3px,2px)}100%{opacity:0;transform:translate(0,0)}}
 @keyframes goldWater{0%{opacity:.12;transform:translate(-4px,-1px)}42%{opacity:.85;transform:translate(7px,1px)}100%{opacity:.26;transform:translate(12px,3px)}}
 @media(prefers-reduced-motion:reduce){html:not([data-travel-motion=on]) .cover-photo .hero-coast-motion{display:none!important}}
 
