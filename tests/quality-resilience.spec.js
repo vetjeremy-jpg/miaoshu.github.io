@@ -62,3 +62,61 @@ test('pagehide restores idle audio controls and preserves position',async({page}
  await expect(page.locator('#audio-play')).toContainText('開始朗讀');await expect(page.locator('#audio-status')).toContainText('已保留朗讀位置');
  await page.locator('#audio-play').click();await expect.poll(()=>page.evaluate(()=>window.__spoken.length)).toBe(2);expect(await page.evaluate(()=>window.__spoken[0]===window.__spoken[1])).toBe(true);
 });
+
+for(const viewport of [{width:1280,height:800},{width:390,height:844},{width:320,height:700}]){
+ test('travel map fullscreen retains actual data and operable overlays at '+viewport.width,async({page})=>{
+  test.setTimeout(90000);
+  await page.setViewportSize(viewport);
+  await page.goto('fun-guide/map/');
+  // Actual checked-in directory manifest and shards; test.beforeEach blocks external OSM tiles.
+  await expect(page.locator('#count')).toContainText('共 13,195 個已定位地點',{timeout:30000});
+  const place=page.locator('#places button').first();
+  await expect(place).toBeVisible();
+  const name=await place.evaluate(el=>el.firstChild.textContent.trim().replace(/^[^ ]+ /,''));
+  expect(name.length).toBeGreaterThan(0);
+  const togg=page.locator('#fullscreenMap'),filters=page.locator('#mapFilterToggle'),places=page.locator('#mapPlacesToggle');
+  await togg.click();
+  await expect(togg).toHaveText('退出全螢幕');
+  await expect(togg).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('header')).not.toBeVisible();
+  await expect(page.locator('.toolbar')).not.toBeVisible();
+  await expect(page.locator('.sidebar')).not.toBeVisible();
+  const mapRect=await page.locator('#map').boundingBox();
+  expect(mapRect.width).toBeGreaterThanOrEqual(viewport.width-2);
+  expect(mapRect.height).toBeGreaterThanOrEqual(viewport.height-2);
+  await expect(page.getByRole('link',{name:'OpenStreetMap 貢獻者'})).toBeVisible();
+  await filters.click();
+  await expect(page.locator('.toolbar')).toBeVisible();
+  await page.locator('#query').fill(name);
+  await expect(page.locator('#count')).not.toContainText('13,195 個符合地點');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.toolbar')).not.toBeVisible();
+  await expect(page.locator('#query')).toHaveValue(name);
+  await places.click();
+  await expect(page.locator('.sidebar')).toBeVisible();
+  await expect(place).toBeVisible();
+  await place.click();
+  await expect(page.locator('#detail h2')).toHaveText(name);
+  await expect(page.locator('#detail')).not.toContainText('讀取地址與介紹…',{timeout:15000});
+  await expect(page.locator('#detail')).not.toContainText('詳細資料暫時無法讀取');
+  await expect(page.getByRole('link',{name:'Google 地圖定位'})).toHaveAttribute('href',/query=[\d.%,-]+/);
+  await expect(page.getByRole('link',{name:'Apple 導航'})).toHaveAttribute('href',/maps\.apple\.com\/directions\?destination=/);
+  await places.click();
+  await expect(page.locator('.sidebar')).not.toBeVisible();
+  const selectedPin=page.locator('#pins button[aria-pressed="true"]');
+  await expect(selectedPin).toBeVisible();
+  await selectedPin.click();
+  await expect(page.locator('.sidebar')).toBeVisible();
+  await expect(page.locator('#detail h2')).toHaveText(name);
+  await expect(page.getByRole('link',{name:'OpenStreetMap 貢獻者'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.sidebar')).not.toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(togg).toHaveText('全螢幕地圖');
+  await expect(page.locator('header')).toBeVisible();
+  await expect(page.locator('#query')).toHaveValue(name);
+  await expect(page.locator('#detail h2')).toHaveText(name);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ });
+}
