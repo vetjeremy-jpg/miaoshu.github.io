@@ -3,10 +3,10 @@ const works=window.MOONLIT_CATALOG?.works||[
  {id:"fusheng",featured:true,type:"小說",title:"《浮生歲月》",note:"一個高雄的暑假，牽出沈清如在戰火和離別中的一生。",url:"books/fushengsuiyue/index.html#toc"},
  {id:"sky1",type:"小說",title:"《兩種天空》",note:"從傘兵凌雲與外公留下的手札，翻開家族往事。",url:"books/liangzhongtiankong/index.html#toc"},
  {id:"sky2",type:"小說",title:"《兩種天空 II》",note:"跟著凌雲循家書與戰友的記憶，讀完前一代的往事。",url:"books/liangzhongtiankong-part2/index.html#toc"},
- {id:"wuxi",type:"小說",title:"《烏溪月》",note:"舊宅、家族與月色裡被重新翻開的往事。",url:"books/wuxiyue/index.html#toc"},
- {id:"jiankang",featured:true,type:"小說",title:"《建康劫·聽泉引》",note:"亂世刀兵之外，追問守護與代價。",url:"books/jiankangjie-tingquanyin/index.html#toc"},
- {id:"hiiro",featured:true,type:"小說",title:"《緋色雪月抄》",note:"雪色、鋒刃與想要守護重要之人的心。",url:"books/hiiro-setsugetsusho/index.html#toc"},
- {id:"fengmen",type:"小說",title:"《風門夜譚》",note:"提一盞燈，走進夜裡未說完的故事。",url:"books/fengmen-yetan/index.html#toc"},
+ {id:"wuxi",type:"小說",title:"《烏溪月》",note:"霧峰林家的舊手札裡，藏著一段烏溪畔的往事。",url:"books/wuxiyue/index.html#toc"},
+ {id:"jiankang",featured:true,type:"小說",title:"《建康劫·聽泉引》",note:"建康城烽火四起，讀盲眼劍客衛宸的故事。",url:"books/jiankangjie-tingquanyin/index.html#toc"},
+ {id:"hiiro",featured:true,type:"小說",title:"《緋色雪月抄》",note:"赤髮少年心太與芽依在亂世相遇。",url:"books/hiiro-setsugetsusho/index.html#toc"},
+ {id:"fengmen",type:"小說",title:"《風門夜譚》",note:"柳毅赴京途中，在風門屯遇上一段人鬼奇緣。",url:"books/fengmen-yetan/index.html#toc"},
  {id:"alien",type:"小說",title:"《異形：起源之沙》",note:"尼羅河畔的永生實驗，喚醒金字塔深處的未知生物。",url:"books/alien-origin-sands/index.html#toc"},
  {id:"sleep",type:"小說",title:"《沉睡的呼喚》",note:"沿著夢境的救生索，潛入沉睡深處。",url:"books/chenshui-de-huhuan/index.html#toc"},
  {id:"dragon",type:"小說",title:"《殘照寫龍契》",note:"從蟬鳴與殘照讀起，探進古墓和人心的謎局。",url:"books/canzhao-xie-longqi/index.html#toc"},
@@ -18,11 +18,11 @@ const works=window.MOONLIT_CATALOG?.works||[
 ];
 const modes={
  all:{label:"全部作品",intro:"沒有特別想看的？就從全站隨機挑一件。",pool:()=>works,reason:w=>"這次從 "+w.type+" 類作品裡選出這一件。"},
- read:{label:"今夜適合閱讀",intro:"如果今晚想安靜讀幾頁，就從小說或札記挑一篇。",pool:()=>works.filter(w=>w.type==="小說"||w.type==="札記"),reason:w=>w.type==="札記"?"今晚適合讀一段真實走過的路。":"今晚適合把燈調暗，從一段故事開始。"},
+ read:{label:"今夜適合閱讀",intro:"如果今晚想安靜讀幾頁，就從小說或札記挑一篇。",pool:()=>works.filter(w=>w.type==="小說"||w.type==="札記"),reason:w=>w.type==="札記"?"今晚適合讀一段真實走過的路。":"想讀小說？挑一本慢慢讀。"},
  image:{label:"今夜適合看影像",intro:"今晚不想讀太多字，就看幾張照片。",pool:()=>works.filter(w=>w.type==="攝影"),reason:w=>"慢慢看「"+w.title+"」吧。"},
- hidden:{label:"今夜適合探索冷門作品",intro:"這次先略過首頁常推薦的作品，或許能發現一本沒有讀過的書。",pool:()=>works.filter(w=>!w.featured),reason:w=>"略過平常的主推薦，這次挑了 "+w.title+"。"},
+ hidden:{label:"今夜適合探索冷門作品",intro:"先略過首頁常推薦的作品，找找還沒讀過的故事。",pool:()=>works.filter(w=>!w.featured),reason:w=>"略過平常的主推薦，這次挑了 "+w.title+"。"},
  quick:{label:"只給我 5 分鐘",intro:"只有五分鐘？先看看一組照片，或讀一篇短札記。",pool:()=>works.filter(w=>w.type==="札記"||w.type==="攝影"),reason:w=>"只有五分鐘，就從 "+w.title+" 開始；不需要準備，也不用趕著看完。"},
- dark:{label:"今晚想看暗一點的",intro:"把光調低，往懸疑、夜色與未知的方向走。",pool:()=>works.filter(w=>["fengmen","alien","sleep","dragon","jiankang","taipei"].includes(w.id)),reason:w=>"這次選了另一種夜色："+w.title+"。"}
+ dark:{label:"今晚想看暗一點的",intro:"從懸疑或奇幻作品裡挑一本。",pool:()=>works.filter(w=>["fengmen","alien","sleep","dragon","jiankang","taipei"].includes(w.id)),reason:w=>"這次選了另一種夜色："+w.title+"。"}
 };
 const key=m=>"moonlit-theme-bag-"+m;
 function freshBag(mode){const a=modes[mode].pool().map(w=>w.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}

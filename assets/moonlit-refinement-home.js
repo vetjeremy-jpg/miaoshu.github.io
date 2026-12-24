@@ -18,9 +18,9 @@ if(hero&&canHover){
    Tier 3 keeps Featured + free exploration together, with mood guidance as a nested tool. */
 if(homeMain&&!$('.moonlit-editorial-feature')){
  const features=[
-  {k:"EDITOR'S PICK · FICTION",t:"《建康劫·聽泉引》",d:"從一座將傾的城開始，看人在刀兵之外仍想守住什麼。",u:"books/jiankangjie-tingquanyin/"},
+  {k:"EDITOR'S PICK · FICTION",t:"《建康劫·聽泉引》",d:"建康城危在旦夕，盲眼劍客衛宸走進亂世。",u:"books/jiankangjie-tingquanyin/"},
   {k:"EDITOR'S PICK · PHOTOGRAPHY",t:"雪庭舞劍",d:"雪色、衣袂與劍光，把一段未說出口的故事留在影像裡。",u:"gallery/#snow-sword"},
-  {k:"EDITOR'S PICK · NOTE",t:"把臺北走成一封給自己的信",d:"一條步道不只通往終點，也通往一個稍微不同的自己。",u:"posts/taipei-grand-trail-20260928/"},
+  {k:"EDITOR'S PICK · NOTE",t:"把臺北走成一封給自己的信",d:"沿臺北大縱走第五段，看飛機、城市和暮色。",u:"posts/taipei-grand-trail-20260928/"},
   {k:"EXPLORE · CONSTELLATION",t:"作品星圖",d:"不照分類走，沿著歷史、夜色、雪、旅行與光影，在作品之間漫遊。",u:"works/"}
  ];
  const day=Math.floor(Date.now()/86400000),pick=features[day%features.length],box=document.createElement('aside');
@@ -34,11 +34,11 @@ const moodBox=$('.moonlit-mood-selector');
 if(homeMain&&moodBox&&!moodBox.dataset.moonlitMounted){
  moodBox.dataset.moonlitMounted='1';
  const works=window.MOONLIT_CATALOG?.works.map(w=>({...w,t:w.title,d:w.note,u:w.url,m:w.type==='攝影'?'image':w.type==='札記'?'note':w.type==='漫畫'?'rare':'read'}))||[
-  {m:'read',t:'《建康劫·聽泉引》',d:'今晚適合走進亂世與人心之間，慢慢讀一段有重量的故事。',u:'books/jiankangjie-tingquanyin/index.html#toc'},
-  {m:'read',t:'《浮生歲月》',d:'如果今晚想讀記憶、時間與人的選擇，就從這裡開始。',u:'books/fushengsuiyue/index.html#toc'},
+  {m:'read',t:'《建康劫·聽泉引》',d:'從建康城烽火裡的盲眼劍客讀起。',u:'books/jiankangjie-tingquanyin/index.html#toc'},
+  {m:'read',t:'《浮生歲月》',d:'從一九八五年的高雄，聽梅講母親的往事。',u:'books/fushengsuiyue/index.html#toc'},
   {m:'image',t:'雪庭舞劍',d:'今晚少一點文字，讓雪色、衣袖與劍光替你說故事。',u:'gallery/index.html#snow-sword'},
   {m:'image',t:'台北夜色',d:'沿著暮光走進城市的燈海，看白晝如何慢慢交給夜晚。',u:'gallery/index.html#taipei-night'},
-  {m:'rare',t:'《風門夜譚》',d:'繞開最醒目的入口，去讀一個夜裡還沒說完的故事。',u:'books/fengmen-yetan/index.html#toc'},
+  {m:'rare',t:'《風門夜譚》',d:'讀書生柳毅在風門屯遇見的奇緣。',u:'books/fengmen-yetan/index.html#toc'},
   {m:'rare',t:'《烏溪月》',d:'舊宅、家族與月色，是今晚比較安靜的一條路。',u:'books/wuxiyue/index.html#toc'},
   {m:'note',t:'把臺北走成一封給自己的信',d:'如果今晚不想進小說，就跟著腳步重新走一次臺北。',u:'posts/taipei-grand-trail-20260928/index.html'}
  ];
