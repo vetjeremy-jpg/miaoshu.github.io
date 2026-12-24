@@ -95,8 +95,11 @@ test('legacy reader stylesheet requests current immersive style even when old st
  const w=worker({cached:false});
  const old=origin+'/miaoshu.github.io/assets/moonlit-refinement-reader.css?v=reader-controls-20261221';
  const latest=origin+'/miaoshu.github.io/assets/moonlit-refinement-reader.css?v=reader-immersive-20261224-v2';
- w.stores.set('moonlit-shell-v114',new Map([[old,new Response('old style')]]));
+ const shellCache=fs.readFileSync('sw.js','utf8').match(/^const CACHE='([^']+)'/m)?.[1];
+ assert.ok(shellCache,'current versioned service-worker cache is declared');
+ w.stores.set(shellCache,new Map([[old,new Response('old style')]]));
  const event=w.start(old,'cors','style');await flush();assert.equal(w.requests(),1);
  w.release('new style');assert.equal(await(await event.result).text(),'new style');await event.finish();
- assert.equal(await w.stores.get('moonlit-shell-v114').get(latest).text(),'new style');
+ assert.equal(await w.stores.get(shellCache).get(latest).text(),'new style');
+ assert.equal(await w.stores.get(shellCache).get(old).text(),'old style','preserve previous offline fallback');
 });
