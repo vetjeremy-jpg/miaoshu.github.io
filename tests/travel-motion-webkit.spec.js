@@ -52,7 +52,7 @@ test('WebKit mobile travel motion is local, visible and voluntarily enabled on r
   async function frame(ms){await card.evaluate((n,time)=>{for(const a of n.getAnimations({subtree:true})){a.pause();a.currentTime=time}},ms);return await card.screenshot({animations:'allow'})}
   const a=await frame(200),b=await frame(1550),stats=compareMotionFrames(a,b,stable);
   console.log('WEBKIT_MOTION_PIXELS',name,stats);await testInfo.attach(name+'-A',{body:a,contentType:'image/png'});await testInfo.attach(name+'-B',{body:b,contentType:'image/png'});
-  expect(stats.changed).toBeGreaterThan(40);expect(stats.stableChanged).toBeLessThanOrEqual(Math.max(12,Math.floor(stats.stablePixels*.002)));
+  expect(stats.changed).toBeGreaterThan(name==='town'?350:name==='coast'?2200:850);expect(stats.stableChanged).toBeLessThanOrEqual(Math.max(12,Math.floor(stats.stablePixels*.002)));
  }
  await validateWaveTravel(page);
  await toggle.click();await expect(toggle).toHaveText('開啟動態效果');await expect(page.locator('#heroCoastMotion')).toBeHidden();
@@ -60,3 +60,5 @@ test('WebKit mobile travel motion is local, visible and voluntarily enabled on r
  await page.emulateMedia({reducedMotion:'no-preference'});await expect(toggle).toHaveText('開啟動態效果');
  await toggle.click();await expect(page.locator('#heroCoastMotion')).toBeVisible();
 });
+
+test('explicit site motion link revives old off choice and persists without changing system preference',async({page})=>{await page.route('https://**/*',r=>r.abort());await page.emulateMedia({reducedMotion:'reduce'});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>localStorage.setItem('miaoshu.travel.motion.preference.v1','off'));await page.goto('fun-guide/?motion=on',{waitUntil:'domcontentloaded'});await expect(page.locator('#travelMotionToggle')).toHaveText('暫停動態效果');await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('.town-glimmer')).toBeVisible();expect(await page.evaluate(()=>({selected:localStorage.getItem('miaoshu.travel.motion.preference.v1'),system:matchMedia('(prefers-reduced-motion:reduce)').matches}))).toEqual({selected:'on',system:true});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await expect(page.locator('#travelMotionToggle')).toHaveText('暫停動態效果');await expect(page.locator('#heroCoastMotion')).toBeVisible();await page.locator('#travelMotionToggle').click();await page.reload();await expect(page.locator('#heroCoastMotion')).toBeHidden();});
