@@ -59,8 +59,15 @@ test.describe('Moonlit PWA lifecycle', () => {
     const shelfNovel = page.locator('#book .novel-card[data-book-id="fushengsuiyue"] .book-read');
     await expect(shelfNovel).toBeVisible();
     await shelfNovel.click();
+    await expect(page).toHaveURL(/\/books\/fushengsuiyue\/fullscreen-trial-20261224\.html#chapter-1$/);
+    await assertControlled('immersive trial reader');
+    await page.locator('#chapter-1 a[href="#chapter-2"]').click();
+    await expect(page).toHaveURL(/fullscreen-trial-20261224\.html#chapter-2$/);
+    await assertControlled('immersive chapter navigation');
+    await page.goto('./#book', { waitUntil:'domcontentloaded' });
+    await page.locator('#book .novel-card[data-book-id="fushengsuiyue"] .book-archive').click();
     await expect(page).toHaveURL(/\/books\/fushengsuiyue\/index\.html#toc$/);
-    await assertControlled('novel reader');
+    await assertControlled('original novel reader');
 
     await page.locator('#chapter-1 a[href="#chapter-2"]').click();
     await expect(page).toHaveURL(/#chapter-2$/);
@@ -82,7 +89,7 @@ test.describe('Moonlit PWA lifecycle', () => {
     await expect(page.locator('#chapter-1')).toBeVisible();
 
     await expect.poll(async () => page.evaluate(async () => {
-      const cache=await caches.open('moonlit-pages-v4');
+      const cache=await caches.open('moonlit-pages-v5');
       const keys=await cache.keys();
       return keys.some(req=>new URL(req.url).pathname.endsWith('/books/fushengsuiyue/index.html'));
     }), { timeout: 10000 }).toBe(true);
@@ -113,7 +120,7 @@ test.describe('Moonlit PWA lifecycle', () => {
 
     await expect.poll(async () => page.evaluate(() => localStorage.getItem('miaoshu-fushengsuiyue-chapter')), { timeout: 10000 }).toBe('chapter-2');
     await expect.poll(async () => page.evaluate(async () => {
-      const cache=await caches.open('moonlit-pages-v4');
+      const cache=await caches.open('moonlit-pages-v5');
       return (await cache.keys()).some(req=>new URL(req.url).pathname.endsWith('/books/fushengsuiyue/index.html'));
     }), { timeout: 10000 }).toBe(true);
 

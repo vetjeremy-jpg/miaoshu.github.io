@@ -20,7 +20,8 @@ for (const entry of entries.filter(entry => entry.isDirectory() && !entry.name.s
   }
   if (library) {
     const bookHref = `books/${entry.name}/index.html#toc`;
-    const linkCount = library.split(bookHref).length - 1;
+    const defaultHref = entry.name === "fushengsuiyue" ? "books/fushengsuiyue/fullscreen-trial-20261224.html#chapter-1" : bookHref;
+    const linkCount = library.split(defaultHref).length - 1;
     if (linkCount < 2) { console.error(`${entry.name} 的首頁書房卡必須保留封面入口與文字閱讀 CTA`); errors++; }
     const bookMarker = `data-book-id="${entry.name}"`;
     const cardStart = library.indexOf(bookMarker);
