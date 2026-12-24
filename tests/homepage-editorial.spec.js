@@ -342,3 +342,41 @@ for (const width of [320,393,768,1280]) {
   await expect(shelf).toHaveCount(6);
  });
 }
+
+test('series site entrances are visible and reciprocal on the homepage',async({page})=>{
+  for(const width of [320,375,390,430,1440]){
+    await page.setViewportSize({width,height:width<700?844:900});
+    await page.goto('./',{waitUntil:'domcontentloaded'});
+    const network=page.getByRole('navigation',{name:'喵叔其他網站'});
+    const links=network.getByRole('link');
+    await expect(links).toHaveCount(2);
+    await expect(network.getByRole('link',{name:'喵叔寫作工坊'})).toBeVisible();
+    await expect(network.getByRole('link',{name:'喵叔的吃喝玩樂情報'})).toBeVisible();
+    const state=await network.evaluate(nav=>{
+      const boxes=[...nav.querySelectorAll('a')].map(a=>{const r=a.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height}});
+      return {boxes,header:document.querySelector('.topbar').getBoundingClientRect().bottom,hero:document.querySelector('header.hero').getBoundingClientRect().top,viewport:innerHeight,width:document.documentElement.clientWidth,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
+    });
+    expect(state.overflow,width+'px horizontal page overflow').toBeLessThanOrEqual(1);
+    for(const b of state.boxes){
+      expect(b.height,width+'px touch target').toBeGreaterThanOrEqual(44);
+      expect(b.top).toBeGreaterThanOrEqual(state.header-1);
+      expect(b.bottom).toBeLessThanOrEqual(state.hero+1);
+      expect(b.bottom).toBeLessThanOrEqual(state.viewport);
+      expect(b.left).toBeGreaterThanOrEqual(0);
+      expect(b.right).toBeLessThanOrEqual(state.width+1);
+    }
+    await expect(page.locator('.topbar .navlinks > a')).toHaveCount(11);
+    await expect(page.locator('.homepage-shortcuts > a')).toHaveCount(6);
+  }
+  const network=page.getByRole('navigation',{name:'喵叔其他網站'});
+  await network.getByRole('link',{name:'喵叔寫作工坊'}).click();
+  await expect(page).toHaveURL(/\/writing-workshop\/$/);
+  await expect(page.locator('.network-shortcuts a[href="../"]')).toBeVisible();
+  await expect(page.locator('.network-shortcuts a[href="../fun-guide/"]')).toBeVisible();
+  await page.locator('.network-shortcuts a[href="../"]').click();
+  await expect(page.getByRole('navigation',{name:'喵叔其他網站'})).toBeVisible();
+  await page.getByRole('navigation',{name:'喵叔其他網站'}).getByRole('link',{name:'喵叔的吃喝玩樂情報'}).click();
+  await expect(page).toHaveURL(/\/fun-guide\/$/);
+  await expect(page.locator('.sister-sites a[href="../"]')).toBeVisible();
+  await expect(page.locator('.sister-sites a[href="../writing-workshop/"]')).toBeVisible();
+});

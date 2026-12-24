@@ -58,6 +58,27 @@
 <link rel="stylesheet" href="assets/homepage-mobile-below-fold.css?v=20261004-legacy-clean3" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="assets/homepage-mobile-below-fold.css?v=20261004-legacy-clean3"></noscript>
 <!-- Final cross-page mobile compatibility layer: keep last -->
 <link rel="stylesheet" href="assets/homepage-editorial.css?v=20261211-metrics-split1" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="assets/homepage-editorial.css?v=20261211-metrics-split1"></noscript>
+<style id="moonlit-series-navigation">
+/* Independent series entrances. Outside the hero and its opening artwork. */
+body > .moonlit-site-network{
+  display:flex;align-items:center;justify-content:flex-end;gap:8px;
+  padding:4px max(22px,calc((100vw - 1280px)/2));
+  background:#101d2b;border-bottom:1px solid #d5bc8636;
+}
+body > .moonlit-site-network > span{color:#c7b99c;font-size:12px;letter-spacing:.08em;margin-inline-end:4px;white-space:nowrap}
+body > .moonlit-site-network > a{
+  display:inline-flex;min-height:44px;align-items:center;justify-content:center;min-width:0;
+  padding:7px 13px;border:1px solid #d5bc8660;border-radius:6px;
+  color:#f0dfbc;background:#172b3d;text-decoration:none;font-size:13px;line-height:1.35;
+}
+body > .moonlit-site-network > a:is(:hover,:focus-visible){border-color:#e6cf9c;background:#22394d;color:#fff1d4}
+body > .moonlit-site-network > a:focus-visible{outline:2px solid #e6cf9c;outline-offset:2px}
+@media(max-width:700px){
+  body > .moonlit-site-network{padding:4px 14px;gap:7px}
+  body > .moonlit-site-network > span{display:none}
+  body > .moonlit-site-network > a{flex:1 1 0;padding:5px 4px;font-size:12px;text-align:center;white-space:normal}
+}
+</style>
 <style id="desktop-centered-novel-shelf">
 @media (min-width: 901px) {
   #book > :is(.section-title, .notice) { text-align: center; margin-inline: auto; }
@@ -132,6 +153,12 @@
   </a>
   <nav class="navlinks" aria-label="網站導覽"><a href="./" aria-current="page">首頁</a><a href="#book">小說</a><a href="comics/index.html">漫畫</a><a href="gallery/">攝影</a><a href="works/">作品星圖</a><a href="posts/">札記</a><a href="videos/">影片</a><a href="games/">遊戲館</a><a href="about/?v=20261002-pwa2">關於</a><a href="#newsletter">月光來信</a><a class="moonlit-search-link" href="search/" aria-label="搜尋小說、章節與創作">⌕ 搜尋</a></nav>
 </header>
+
+<nav class="moonlit-site-network" aria-label="喵叔其他網站">
+  <span aria-hidden="true">系列網站</span>
+  <a href="writing-workshop/">喵叔寫作工坊</a>
+  <a href="fun-guide/">喵叔的吃喝玩樂情報</a>
+</nav>
 
 <header class="hero">
   <span class="hero-starlight" aria-hidden="true"><span class="hero-galaxy-band"></span></span>
