@@ -178,3 +178,54 @@ test('approximate official address coordinates remain distinct from precise pins
   await expect(page.locator('#referenceLegend')).toBeVisible();
   expect(new URL(await page.locator('#detail').getByRole('link',{name:'Apple 導航'}).getAttribute('href')).searchParams.get('destination')).toBe(a[12]);
 });
+
+test('travel home editorial category images and motion preserve mobile navigation and hidden weekly empty state',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.route('https://**/*',r=>r.abort());
+  await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
+  const cat=page.locator('#pocketDirectory .category-entry-photo');
+  await expect(cat).toHaveCount(3);
+  for(let i=0;i<3;i++){
+    const a=cat.nth(i);await a.scrollIntoViewIfNeeded();
+    await expect(a.locator('img')).toHaveJSProperty('complete',true);
+    expect(await a.locator('img').evaluate(im=>im.naturalWidth>0)).toBe(true);
+    expect(await a.getAttribute('href')).toMatch(/directory\/\?category=(food|sight|stay)/);
+    await expect(a).toContainText('原創 AI 意象');
+    const box=await a.boundingBox(); expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(391);
+  }
+  const news=page.locator('#news .latest-editorial-banner');
+  await news.scrollIntoViewIfNeeded();await expect(news.locator('img')).toHaveJSProperty('complete',true);
+  expect(await news.locator('img').evaluate(im=>im.naturalWidth>0)).toBe(true);
+  await expect(page.locator('#weekly-picks')).toBeHidden();
+  await expect(page.locator('#weekly-picks .weekly-card')).toHaveCount(0);
+  await expect(page.locator('#planForm')).toBeVisible();
+  const taste=page.locator('.inspiration-card.taste'),town=page.locator('.inspiration-card.culture');
+  await taste.scrollIntoViewIfNeeded();
+  await expect(taste.locator('img')).toHaveAttribute('src',/local-food-photo12\.webp/);
+  await expect(town.locator('img')).toHaveAttribute('src',/town-photo13\.webp/);
+  for(const card of [taste,town]){
+    const sizes=await card.evaluate(n=>{const i=n.querySelector('img').getBoundingClientRect(),s=n.querySelector('svg').getBoundingClientRect();return [i.width,i.height,s.width,s.height]});
+    expect(Math.abs(sizes[0]-sizes[2])).toBeLessThan(2);expect(Math.abs(sizes[1]-sizes[3])).toBeLessThan(2);
+    expect(await card.locator('svg').evaluate(n=>getComputedStyle(n).pointerEvents)).toBe('none');
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(taste.locator('svg')).toBeHidden();await expect(town.locator('svg')).toBeHidden();
+  await page.setViewportSize({width:1280,height:900});await page.emulateMedia({reducedMotion:'no-preference'});
+  await expect(taste.locator('svg')).toBeVisible();await expect(town.locator('svg')).toBeVisible();
+  await expect(page.locator('#news .news-tabs')).toBeVisible();
+  const desktop=await cat.first().boundingBox();expect(desktop.width).toBeGreaterThan(400);
+  const count=JSON.parse(fs.readFileSync('fun-guide/directory/manifest.json','utf8')).total;await expect(page.locator('#pocketDirectory .pd-status')).toContainText(count.toLocaleString('zh-TW'));
+});
+
+test('weekly recommendations publish only three complete distinct verified entries',async({page})=>{
+  const valid={status:'published',week:'2026-12-25',theme:'測試主題',intro:'測試用引言',items:['food','sight','stay'].map((k,i)=>({id:'fixture-'+i,title:'測試推薦'+i,region:'臺灣',summary:'測試用的完整資料',image:'weekly/fixture-'+k+'.jpg',alt:'測試圖',detail:'weekly/fixture-'+k+'.html',checkedAt:'2026-12-25',sourceUrl:'https://example.com/official'}))};
+  await page.route('https://**/*',r=>r.abort());
+  await page.route('**/fun-guide/weekly/current.json*',r=>r.fulfill({json:valid}));
+  await page.route('**/fun-guide/weekly/fixture-*.jpg',r=>{const name=new URL(r.request().url()).pathname.match(/fixture-(food|sight|stay)\.jpg/)[1];return r.fulfill({body:fs.readFileSync('fun-guide/assets/home-lower/'+name+'.jpg'),contentType:'image/jpeg'})});
+  await page.route('**/fun-guide/weekly/fixture-*.html',r=>r.fulfill({body:'<!doctype html><title>測試詳細頁</title><h1>測試詳細頁</h1>',contentType:'text/html; charset=utf-8'}));
+  await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
+  const weekly=page.locator('#weekly-picks');
+  await expect(weekly).toBeVisible();await expect(weekly.locator('.weekly-card')).toHaveCount(3);
+  await expect(weekly).toContainText('測試主題');await expect(weekly.locator('.weekly-card').first()).toContainText('原創 AI 意象');
+  await weekly.locator('.weekly-card').first().click();await expect(page.locator('h1')).toHaveText('測試詳細頁');
+});
