@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "sections": {
+    "special": {
+      "label": "旅遊專刊",
+      "index": "index.html",
+      "kind": "主題深度文章，含實用行程"
+    },
+    "journal": {
+      "label": "喵叔的旅遊誌",
+      "index": "journal.html",
+      "kind": "親遊的心境或明確標示的編輯隨筆"
+    }
+  },
+  "futureEntryPattern": "entries/{section}/{slug}.html",
+  "indexPageSize": 12,
+  "entryFields": [
+    "slug",
+    "title",
+    "section",
+    "region",
+    "category",
+    "dek",
+    "lead",
+    "sections[{heading,paragraphs[]}]",
+    "route[{time,title,note,mapQuery}]",
+    "tips[{title,note}]",
+    "sources[{title,url}]",
+    "cover{file,alt,caption,prompt}",
+    "checkedAt",
+    "note"
+  ],
+  "verifiedSeedEntries": [
+    "special:daxi",
+    "special:tamsui",
+    "journal:daxi",
+    "journal:tamsui"
+  ],
+  "rules": [
+    "不把空殼、重複或草稿計入有效篇數",
+    "原創 AI 圖必須貼近實際地點，內文低調標註非現場照片",
+    "真實旅行心得必須有使用者提供的親訪資料",
+    "官方來源、查核日期、地圖和開放資訊必要時核對"
+  ]
+}
