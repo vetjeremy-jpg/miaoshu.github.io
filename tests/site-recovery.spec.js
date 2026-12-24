@@ -64,3 +64,18 @@ test('comic paging retains keyboard focus and ignores multi-touch gestures',asyn
  await next.press('Enter');
  await expect(page).toHaveURL(/#page-2$/);
 });
+
+test('Fusheng search opens the current revision by its actual titles and printed chapter numbers',async({page})=>{
+ await page.setViewportSize({width:1366,height:900});
+ for(const [query,id,title] of [['靠岸的人','chapter-11','第十章：靠岸的人'],['認得的路','chapter-13','第十二章：認得的路'],['浮生 第10章','chapter-11','第十章：靠岸的人'],['浮生 第12章','chapter-13','第十二章：認得的路'],['10','chapter-11','第十章：靠岸的人'],['12','chapter-13','第十二章：認得的路']]){
+  await page.goto('search/?q='+encodeURIComponent(query)+'&type='+encodeURIComponent('章節'));
+  const hit=page.locator('#results a.result[href="../books/fushengsuiyue/trial-20261224.html#'+id+'"]');
+  await expect(hit).toBeVisible();await expect(hit.locator('strong')).toHaveText(title);
+  await expect(page.locator('#results a[href^="../books/fushengsuiyue/#chapter-"]')).toHaveCount(0);
+  await hit.click();
+  await expect(page).toHaveURL(new RegExp('trial-20261224\\.html#'+id+'$'));
+  await expect(page.locator('#'+id+' h2')).toHaveText(title);
+  await expect(page.locator('body')).not.toHaveClass(/moonlit-focus-mode/);
+  await expect.poll(()=>page.locator('#'+id+' .chapter-body p').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBe(18);
+ }
+});

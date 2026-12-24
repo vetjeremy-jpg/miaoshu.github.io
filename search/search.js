@@ -5,7 +5,9 @@ const types=['全部',...new Set(data.map(x=>x.category))],normalize=s=>String(s
 const indexed=data.map(item=>{
  const number=item.url.match(/#chapter-(\d+)$/)?.[1];
  const unit=item.title.match(/^第[〇零一二三四五六七八九十百]+([章回節])/)?.[1];
- const title=normalize(item.title+(number&&unit?' 第'+number+unit:''));
+ // Fusheng has an unnumbered prologue at #chapter-1. Display chapter number aliases, not internal section IDs.
+ const chapterNumber=number&&item.url.includes('/fushengsuiyue/trial-20261224.html#chapter-')?String(Number(number)-1):number;
+ const title=normalize(item.title+(chapterNumber&&unit?' 第'+chapterNumber+unit:''));
  return {item,title,text:title+' '+normalize(item.text)};
 });
 const pageSize=50;
