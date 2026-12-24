@@ -120,9 +120,11 @@
 }
 </style>
 <style id="miaoshu-network-home-links">
-body#top:not([data-book-id])>header.hero .homepage-shortcuts .miaoshu-network-link{border-color:rgba(224,192,129,.65);background:#30243ee8;color:#f6e5b9;font-weight:700}
-body#top:not([data-book-id])>header.hero .homepage-shortcuts .miaoshu-network-link span{color:#e0d7e9;font-weight:400}
-@media(min-width:981px){body#top:not([data-book-id])>header.hero .homepage-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+body#top:not([data-book-id])>header.hero .hero-network-inline{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;max-width:100%}
+body#top:not([data-book-id])>header.hero .hero-network-inline .hero-text-link{display:inline-flex;align-items:center;flex-basis:auto!important;white-space:nowrap;min-height:44px;padding:0 2px!important}
+body#top:not([data-book-id])>header.hero .hero-network-inline .miaoshu-network-link{color:#f6e5b9!important;opacity:1!important;font-weight:700;text-decoration:underline;text-underline-offset:4px;letter-spacing:0}
+.hero-network-inline .compact-visit{display:none}
+@media(max-width:700px){body#top:not([data-book-id])>header.hero .hero-network-inline{flex-basis:100%;gap:0 5px}body#top:not([data-book-id])>header.hero .hero-network-inline .hero-text-link{font-size:12px!important;padding:0!important}.hero-network-inline .full-visit{display:none}.hero-network-inline .compact-visit{display:inline}}
 </style>
 <link rel="stylesheet" href="assets/mobile-safety.css?v=20261004-books1"></head>
 <body id="top">
@@ -148,8 +150,8 @@ body#top:not([data-book-id])>header.hero .homepage-shortcuts .miaoshu-network-li
       <div class="eyebrow">01 · MOONLIT STORIES · 持續更新</div>
       <h1><span>故事，</span><span>在夜裡發亮。</span></h1>
       <p class="hero-lede">在這裡讀原創小說、翻漫畫、看攝影與影像。<br>歡迎來坐一會兒，翻開喜歡的故事。</p>
-      <div class="hero-actions"><a class="cta hero-primary" href="#tonight">探索新作品 <span aria-hidden="true">↓</span></a><a class="cta secondary hero-comic" href="comics/index.html" aria-label="瀏覽漫畫書架">翻閱漫畫 <span aria-hidden="true">↗</span></a><a class="hero-text-link" href="start/">第一次來？從這裡逛起 →</a></div>
-      <nav class="homepage-shortcuts" aria-label="快速選擇作品"><a class="miaoshu-network-link" href="writing-workshop/">喵叔寫作工坊 <span>創作・讀書・研習</span></a><a class="miaoshu-network-link" href="fun-guide/">喵叔的吃喝玩樂情報 <span>吃喝・探索・旅行</span></a><a href="books/">全部小說 <span>15 本完整作品</span></a><a href="posts/">旅行札記 <span>旅途上的見聞</span></a><a href="comics/index.html">漫畫書 <span>俠客行・建康劫</span></a><a href="gallery/">攝影館 <span>按相簿欣賞</span></a><a href="videos/">影片 <span>按編號挑選</span></a><a href="games/">遊戲館 <span>5 款隨時開始</span></a></nav>
+      <div class="hero-actions"><a class="cta hero-primary" href="#tonight">探索新作品 <span aria-hidden="true">↓</span></a><a class="cta secondary hero-comic" href="comics/index.html" aria-label="瀏覽漫畫書架">翻閱漫畫 <span aria-hidden="true">↗</span></a><div class="hero-network-inline" aria-label="喵叔系列網站與新手導覽"><a class="hero-text-link miaoshu-network-link" href="writing-workshop/">喵叔寫作工坊</a><a class="hero-text-link miaoshu-network-link" href="fun-guide/">喵叔的吃喝玩樂情報</a><a class="hero-text-link first-visit" href="start/" aria-label="第一次來？從這裡逛起"><span class="full-visit">第一次來？從這裡逛起 →</span><span class="compact-visit" aria-hidden="true">初次來訪 →</span></a></div></div>
+      <nav class="homepage-shortcuts" aria-label="快速選擇作品"><a href="books/">全部小說 <span>15 本完整作品</span></a><a href="posts/">旅行札記 <span>旅途上的見聞</span></a><a href="comics/index.html">漫畫書 <span>俠客行・建康劫</span></a><a href="gallery/">攝影館 <span>按相簿欣賞</span></a><a href="videos/">影片 <span>按編號挑選</span></a><a href="games/">遊戲館 <span>5 款隨時開始</span></a></nav>
       <div class="hero-index" aria-label="作品總覽" data-homepage-live-stats aria-live="polite" aria-atomic="true"><a data-homepage-stat="novels" href="#book"><b>15</b><span>本小說</span></a><a data-homepage-stat="comics" href="comics/index.html"><b>2</b><span>部漫畫</span></a><a data-homepage-stat="photos" href="gallery/"><b>831</b><span>張外部相片</span></a><a data-homepage-stat="videos" href="videos/"><b>51</b><span>支影片</span></a></div>
     </div>
     
