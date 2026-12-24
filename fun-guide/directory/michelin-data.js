@@ -1,4 +1,4 @@
-import {el,link,external,safeURL,queryString} from './data.js?v=map-links-20261224';
+import {el,link,external,safeURL,queryString} from './data.js?v=data-cache-v1-20261224';
 const source=new URL('michelin-2026.json',import.meta.url);
 let pending;
 export const tiers={'3':'三星','2':'二星','1':'一星',bib:'必比登推介',selected:'米其林指南入選'};
