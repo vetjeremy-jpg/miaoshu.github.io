@@ -1,9 +1,9 @@
-const CACHE='moonlit-shell-v104';
+const CACHE='moonlit-shell-v106';
 const PAGES='moonlit-pages-v4';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
 const RUNTIME='moonlit-runtime-v1';
-const SKY_ASSETS=new Set(['milky-way-bardon-desktop.webp','milky-way-bardon-mobile.webp','milky-way-eso-panorama-desktop.webp','milky-way-eso-panorama-mobile.webp','moonlit-galaxy-1224-desktop.webp','moonlit-galaxy-1224-mobile.webp','moonlit-galaxy-1224-tall-desktop.webp','moonlit-galaxy-1224-tall-mobile.webp']);
+const SKY_ASSETS=new Set(['milky-way-bardon-desktop.webp','milky-way-bardon-mobile.webp','milky-way-eso-panorama-desktop.webp','milky-way-eso-panorama-mobile.webp','moonlit-galaxy-1224-desktop.webp','moonlit-galaxy-1224-mobile.webp','moonlit-galaxy-1224-tall-desktop.webp','moonlit-galaxy-1224-tall-mobile.webp','moonlit-galaxy-1224-deep-desktop.webp','moonlit-galaxy-1224-deep-mobile.webp']);
 
 const MAX_RUNTIME=64;
 const keepAlive=(event,work)=>event.waitUntil(work.catch(()=>{}));
@@ -15,7 +15,7 @@ const sharedRuntimeAliases=['20261018-runtime31','20261106-album-focus','2026112
 const SHELL=[
  SCOPE,
  SCOPE+'site.webmanifest',
- SCOPE+'assets/homepage-inline.css?v=20261224-galaxy2',
+ SCOPE+'assets/homepage-inline.css?v=20261224-galaxy3-deep',
  SCOPE+'assets/moonlit-v2.js?v=20261224-copy1',
  SCOPE+'assets/moonlit-home-loader.js?v=20261211-photo-only1',
  SCOPE+'assets/mobile-safety.css?v=20261004-books1'
@@ -81,9 +81,10 @@ self.addEventListener('fetch',event=>{
  if(req.mode==='navigate'){
   url.hash='';
   const cameraPage=url.pathname===SCOPE+'games/camera/'||url.pathname===SCOPE+'games/camera/index.html';
+  const homepage=url.pathname===SCOPE||url.pathname===SCOPE+'index.html';
   const navigate=()=>{
    let timer;
-   const network=cameraPage?fetch(req,{cache:'no-cache'}):fetch(req);
+   const network=(cameraPage||homepage)?fetch(req,{cache:'no-cache'}):fetch(req);
    const fresh=network
     .then(res=>{
      if(res&&res.ok){
@@ -113,7 +114,7 @@ self.addEventListener('fetch',event=>{
   // Prefetch already revalidated this exact URL. Do not download it again just
   // because the user tapped the link. Explicit reloads still check the network.
   const warm=recentlyWarmed.get(url.href);
-  const useWarm=!cameraPage&&warm&&Date.now()-warm<30000&&req.cache!=='reload'&&req.cache!=='no-cache'&&req.cache!=='no-store';
+  const useWarm=!cameraPage&&!homepage&&warm&&Date.now()-warm<30000&&req.cache!=='reload'&&req.cache!=='no-cache'&&req.cache!=='no-store';
   event.respondWith(useWarm?caches.match(pageKey(req)).catch(()=>undefined).then(hit=>hit||navigate()):navigate());
   return;
  }
@@ -140,6 +141,15 @@ self.addEventListener('fetch',event=>{
   const current=new URL(url.href);current.searchParams.set('v','20261224-copy1');
   event.respondWith(caches.match(current.href).then(hit=>hit||fetch(current.href).catch(()=>caches.match(req).then(old=>old||Response.error()))));
   return;
+ }
+ // An old home HTML may still be displayed once while the app updates. Its
+ // two previous sky stylesheet aliases must render the new home visual too.
+ if(url.pathname===SCOPE+'assets/homepage-inline.css'&&['20261224-galaxy1','20261224-galaxy2'].includes(url.searchParams.get('v'))){
+  const current=SCOPE+'assets/homepage-inline.css?v=20261224-galaxy3-deep';
+  event.respondWith(caches.open(CACHE).then(async cache=>{
+   const hit=await cache.match(current);if(hit)return hit;
+   try{const response=await fetch(current,{cache:'reload'});if(response.ok)keepAlive(event,cache.put(current,response.clone()));return response}catch{return await caches.match(req)||Response.error()}
+  }));return;
  }
  const assetKey=url.pathname+url.search;
  if(VERSIONED_ASSETS.has(assetKey)){

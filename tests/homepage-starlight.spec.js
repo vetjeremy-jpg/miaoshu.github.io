@@ -9,7 +9,7 @@ for(const width of [390,1280]){
   await expect(sky).toHaveAttribute('aria-hidden','true');
   await expect(sky).toHaveCSS('pointer-events','none');
   const variant=width<701?'mobile':'desktop';
-  expect(await sky.locator('.hero-galaxy-band').evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('moonlit-galaxy-1224-tall-'+variant+'.webp');
+  expect(await sky.locator('.hero-galaxy-band').evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('moonlit-galaxy-1224-deep-'+variant+'.webp');
   await expect(page.locator('.hero-sky-credit')).toHaveCount(0);
   const band=sky.locator('.hero-galaxy-band');
   const style=await band.evaluate(el=>{const c=getComputedStyle(el,'::before');return {size:c.backgroundSize,mask:c.maskImage};});
