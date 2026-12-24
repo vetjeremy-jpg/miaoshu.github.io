@@ -245,6 +245,13 @@ test('homepage video player loads only after a reader activates it', async ({ pa
     requests.push(route.request().url());
     return route.fulfill({ contentType:'text/html', body:'<!doctype html><p>Player</p>' });
   });
+  await page.route('https://i.ytimg.com/vi/**/hqdefault.jpg',route=>route.fulfill({
+    contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#26445a"/></svg>'
+  }));
+  const catalogue = await page.request.get('videos/');
+  expect(catalogue.ok()).toBeTruthy();
+  const firstId = (await catalogue.text()).match(/class="video-pick"[^>]*data-video="([^"]+)"/)?.[1];
+  expect(firstId).toMatch(/^[A-Za-z0-9_-]{11}$/);
   await page.goto('./', { waitUntil:'domcontentloaded' });
   for (const [container, provider] of [
     ['.moonlit-video-primary-media', /youtube-nocookie\.com/]
@@ -252,11 +259,16 @@ test('homepage video player loads only after a reader activates it', async ({ pa
     const section = page.locator(container);
     const trigger = section.getByRole('link');
     await trigger.scrollIntoViewIfNeeded();
+    await expect(trigger).toHaveAttribute('href','https://www.youtube.com/watch?v='+firstId);
+    const poster = trigger.locator('img');
+    await expect(poster).toHaveAttribute('src','https://i.ytimg.com/vi/'+firstId+'/hqdefault.jpg');
+    await expect(poster).toHaveAttribute('loading','lazy');
+    await expect.poll(()=>poster.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
     await expect(section.locator('iframe')).toHaveCount(0);
     expect(requests.filter(url => provider.test(url))).toEqual([]);
     await trigger.focus();
     await page.keyboard.press('Enter');
-    await expect(section.locator('iframe')).toHaveAttribute('src', provider);
+    await expect(section.locator('iframe')).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+firstId);
     await expect.poll(() => requests.filter(url => provider.test(url)).length).toBe(1);
   }
 });
