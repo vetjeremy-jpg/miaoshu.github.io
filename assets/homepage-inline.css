@@ -254,12 +254,26 @@ body:not([data-book-id])>header.hero .hero-galaxy-band::after{
   radial-gradient(circle at 72% 44%,#a8c2ed 0 .25px,#a8c2ed26 .58px,transparent 1.05px),
   radial-gradient(circle at 76% 55%,#e6d0a2 0 .34px,#e6d0a224 .67px,transparent 1.15px),
   radial-gradient(circle at 81% 40%,#91b1e1 0 .29px,#91b1e125 .61px,transparent 1.08px),
-  radial-gradient(circle at 12% 84%,#9fb8dd66 0 .38px,transparent 1.0px),
-  radial-gradient(circle at 29% 94%,#b5c7e16a 0 .42px,transparent 1.1px),
-  radial-gradient(circle at 48% 81%,#c4d2ed55 0 .34px,transparent .98px),
-  radial-gradient(circle at 61% 96%,#a7b6d866 0 .36px,transparent 1.05px),
-  radial-gradient(circle at 83% 89%,#acc9e75e 0 .42px,transparent 1.15px),
-  radial-gradient(circle at 94% 96%,#b0bedf59 0 .32px,transparent 1.0px);
+  /* Lower night sky: blue-silver and champagne points stay distinct at 1x.
+     Keep their soft edges and irregular spacing; the galaxy is untouched. */
+  radial-gradient(circle at 6% 67%,#94b7e4db 0 .82px,#6885b944 1.18px,transparent 1.7px),
+  radial-gradient(circle at 17% 70%,#b1a8dcc5 0 .68px,#8976b337 1px,transparent 1.52px),
+  radial-gradient(circle at 29% 66%,#9fbce5bc 0 .74px,#7496c242 1.1px,transparent 1.6px),
+  radial-gradient(circle at 41% 71%,#c0a985b8 0 .66px,#ad926334 1px,transparent 1.5px),
+  radial-gradient(circle at 92% 68%,#a2b9e3c2 0 .70px,#779dcc36 1.05px,transparent 1.5px),
+  radial-gradient(circle at 3% 78%,#8fb5e0bd 0 .72px,#688abd40 1.04px,transparent 1.55px),
+  radial-gradient(circle at 12% 84%,#a9c2e5d9 0 .84px,#819fcf45 1.18px,transparent 1.65px),
+  radial-gradient(circle at 20% 79%,#c7ae8dc5 0 .70px,#a38b6934 1.05px,transparent 1.5px),
+  radial-gradient(circle at 33% 77%,#9dace5cc 0 .82px,#7777b740 1.12px,transparent 1.6px),
+  radial-gradient(circle at 48% 81%,#b2c0e4bb 0 .72px,#7f95c936 1.05px,transparent 1.5px),
+  radial-gradient(circle at 68% 78%,#a1bee0be 0 .68px,#7d96c236 1px,transparent 1.45px),
+  radial-gradient(circle at 83% 89%,#a7bce5b3 0 .65px,#7b96c62c .95px,transparent 1.4px),
+  radial-gradient(circle at 7% 92%,#a3b9dfb5 0 .69px,#8296c630 1px,transparent 1.45px),
+  radial-gradient(circle at 23% 88%,#ada5dace 0 .79px,#7e72ab35 1.08px,transparent 1.55px),
+  radial-gradient(circle at 29% 94%,#b3c5e1ad 0 .72px,#8096ba2e 1px,transparent 1.45px),
+  radial-gradient(circle at 45% 91%,#a4bbe1a8 0 .64px,#7296c230 .94px,transparent 1.4px),
+  radial-gradient(circle at 61% 96%,#b4a8d6a6 0 .66px,#8774af2b .95px,transparent 1.4px),
+  radial-gradient(circle at 94% 96%,#a9bce0a6 0 .64px,#809ac22c .95px,transparent 1.4px);
 }
 /* Old cached home documents must not resurrect the retired reference line. */
 body:not([data-book-id])>header.hero .hero-sky-credit{display:none!important}

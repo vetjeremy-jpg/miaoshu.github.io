@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v108';
+const CACHE='moonlit-shell-v109';
 const PAGES='moonlit-pages-v4';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
@@ -15,7 +15,7 @@ const sharedRuntimeAliases=['20261018-runtime31','20261106-album-focus','2026112
 const SHELL=[
  SCOPE,
  SCOPE+'site.webmanifest',
- SCOPE+'assets/homepage-inline.css?v=20261224-galaxy4-narrow',
+ SCOPE+'assets/homepage-inline.css?v=20261224-galaxy4-starlight',
  SCOPE+'assets/moonlit-v2.js?v=20261224-copy1',
  SCOPE+'assets/moonlit-home-loader.js?v=20261211-photo-only1',
  SCOPE+'assets/mobile-safety.css?v=20261004-books1'
@@ -146,8 +146,8 @@ self.addEventListener('fetch',event=>{
  }
  // An old home HTML may still be displayed once while the app updates. Its
  // previous sky stylesheet aliases must render the new home visual too.
- if(url.pathname===SCOPE+'assets/homepage-inline.css'&&['20261224-galaxy1','20261224-galaxy2','20261224-galaxy3-deep'].includes(url.searchParams.get('v'))){
-  const current=SCOPE+'assets/homepage-inline.css?v=20261224-galaxy4-narrow';
+ if(url.pathname===SCOPE+'assets/homepage-inline.css'&&['20261224-galaxy1','20261224-galaxy2','20261224-galaxy3-deep','20261224-galaxy4-narrow'].includes(url.searchParams.get('v'))){
+  const current=SCOPE+'assets/homepage-inline.css?v=20261224-galaxy4-starlight';
   event.respondWith(caches.open(CACHE).then(async cache=>{
    const hit=await cache.match(current);if(hit)return hit;
    try{const response=await fetch(current,{cache:'reload'});if(response.ok)keepAlive(event,cache.put(current,response.clone()));return response}catch{return await caches.match(req)||Response.error()}
