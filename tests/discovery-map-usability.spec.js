@@ -49,14 +49,14 @@ test('travel directory and full map resolve same-county secondary detail shard',
   const card=page.locator('.pd-card').filter({hasText:'分片乙店'});
   await expect(page.locator('#pdStatus')).toContainText('全部 2 筆');
   await expect(card).toContainText('開放地圖資料');
-  expect(new URL(await card.getByRole('link',{name:'Google 地圖・評價'}).getAttribute('href')).searchParams.get('query')).toContain('臺北市中正區乙路2號');
+  expect(new URL(await card.getByRole('link',{name:'Google 導航、評價'}).getAttribute('href')).searchParams.get('query')).toContain('臺北市中正區乙路2號');
   await card.getByText('查看詳細介紹').click();
   await expect(card).toContainText('乙店的不同分片介紹');
   await expect(card).toContainText('來源地址：臺北市中正區乙路2號');
   await expect(card).toContainText('來源營業狀態：營業中');
   await expect(card.getByRole('link',{name:'Overture Maps Foundation'})).toBeVisible();
   await expect(card.getByRole('link',{name:'CDLA-Permissive-2.0 授權全文'})).toHaveAttribute('href',/directory\/CDLA-Permissive-2\.0\.txt$/);
-  const google=card.getByRole('link',{name:'Google 地圖・評價'});
+  const google=card.getByRole('link',{name:'Google 導航、評價'});
   expect(new URL(await google.getAttribute('href')).searchParams.get('query')).toContain('臺北市中正區乙路2號');
   await card.getByRole('link',{name:'地圖上看'}).click();
   await expect(page.locator('#detail h2')).toHaveText('分片乙店');
@@ -66,21 +66,21 @@ test('travel directory and full map resolve same-county secondary detail shard',
   await expect(page.locator('#detail')).toContainText('來源版本：2026-12-16');
 });
 
-test('travel index supports 30001 locations with bounded card and marker DOM',async({page})=>{
+test('travel index supports 60001 locations with bounded card and marker DOM',async({page})=>{
   test.setTimeout(90000);
   await page.route('https://**/*',route=>route.abort());
   const fields=['id','name','category','countyCode','district','lat','lon','shard_offset','curated','added_at','shard_path'];
-  const total=30001,rows=Array.from({length:total},(_,i)=>['scale-'+i,'測試地點'+i,'food','taipei','中正區',25+(i%100)/1000,121.5+Math.floor(i/100)/1000,i%5000,false,'2026-12-24','groups/food/taipei-'+Math.floor(i/5000)+'.json']);
+  const total=60001,rows=Array.from({length:total},(_,i)=>['scale-'+i,'測試地點'+i,'food','taipei','中正區',25+(i%100)/1000,121.5+Math.floor(i/100)/1000,i%5000,false,'2026-12-24','groups/food/taipei-'+Math.floor(i/5000)+'.json']);
   const parts=[];const groups=[];const files={};
-  for(let j=0;j<7;j++){const path='map-index-'+j+'.json',group='groups/food/taipei-'+j+'.json',a=rows.slice(j*5000,(j+1)*5000);parts.push({path,count:a.length});groups.push({path:group,category:'food',countyCode:'taipei',count:a.length});files[path]=a;}
+  for(let j=0;j<Math.ceil(total/5000);j++){const path='map-index-'+j+'.json',group='groups/food/taipei-'+j+'.json',a=rows.slice(j*5000,(j+1)*5000);parts.push({path,count:a.length});groups.push({path:group,category:'food',countyCode:'taipei',count:a.length});files[path]=a;}
   files['manifest.json']={total,county_order:['臺北市'],county_codes:{'臺北市':'taipei'},groups,map_index:{fields,parts}};
   await page.setViewportSize({width:390,height:844});
   await page.route('**/fun-guide/directory/**/*.json*',route=>{const path=new URL(route.request().url()).pathname.split('/fun-guide/directory/')[1];return Object.hasOwn(files,path)?route.fulfill({json:files[path]}):route.continue()});
   await page.goto('fun-guide/directory/');
-  await expect(page.locator('#pdStatus')).toContainText('全部 30,001 筆',{timeout:30000});
+  await expect(page.locator('#pdStatus')).toContainText('全部 60,001 筆',{timeout:30000});
   await expect(page.locator('.pd-card')).toHaveCount(24);
   await page.goto('fun-guide/map/');
-  await expect(page.locator('#count')).toContainText('共 30,001 個已定位地點',{timeout:30000});
+  await expect(page.locator('#count')).toContainText('共 60,001 個已定位地點',{timeout:30000});
   await expect(page.locator('#places button')).toHaveCount(24);
   expect(await page.locator('#pins button').count()).toBeLessThan(500);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
