@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v118';
+const CACHE='moonlit-shell-v119';
 const PAGES='moonlit-pages-v6';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;

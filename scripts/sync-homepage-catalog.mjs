@@ -29,7 +29,7 @@ const featuredTitle=(/^\d+$/.test(rawFeaturedTitle)?'短片 '+rawFeaturedTitle:r
 const featuredArticle=`<article class="moonlit-video-primary" aria-label="最新影片：${featuredTitle}">
       <div class="moonlit-video-primary-media">
         <a class="moonlit-video-launch" href="https://www.youtube.com/watch?v=${featuredId}" style="position:relative;overflow:hidden" aria-label="播放影片：${featuredTitle}">
-          <img src="https://i.ytimg.com/vi/${featuredId}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async" fetchpriority="low" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain" onerror="this.hidden=true">
+          <img src="https://i.ytimg.com/vi/${featuredId}/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/${featuredId}/hqdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async" fetchpriority="low" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center" onload="if(this.naturalWidth&lt;640&amp;&amp;this.src.endsWith('/maxresdefault.jpg'))this.src=this.dataset.fallback" onerror="if(this.src.endsWith('/maxresdefault.jpg'))this.src=this.dataset.fallback;else this.hidden=true">
           <span style="position:relative;padding:.55em .85em;border-radius:999px;background:#071521e6">播放影片 <span aria-hidden="true">▶</span></span>
         </a>
         <template><iframe src="https://www.youtube-nocookie.com/embed/${featuredId}" width="290" height="516" title="${featuredTitle}" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></template>
