@@ -16,6 +16,23 @@ function compareMotionFrames(first,second,stableRegion){
  return {changed,stableChanged,stablePixels};
 }
 
+
+async function validateWaveTravel(page){
+ const report=await page.locator('#heroCoastMotion').evaluate(svg=>{
+   const out=[];
+   for(const el of svg.querySelectorAll('.coast-mid,.coast-front,.coast-edge,.crest-move')){
+     const a=el.getAnimations()[0];if(!a)throw Error('missing wave animation');a.pause();const timing=a.effect.getTiming(),duration=Number(timing.duration),delay=Number(timing.delay);const samples=[];
+     for(const p of [.01,.15,.35,.55,.75,.9,.99]){a.currentTime=duration+delay+p*duration;const cs=getComputedStyle(el),m=new DOMMatrixReadOnly(cs.transform==='none'?'matrix(1,0,0,1,0,0)':cs.transform);samples.push({phase:p,x:m.e,y:m.f,opacity:Number(cs.opacity)});}
+     out.push({className:el.getAttribute('class'),direction:timing.direction,iterations:timing.iterations===Infinity?'infinite':timing.iterations,duration,samples});
+   }return out;
+ });
+ expect(report).toHaveLength(6);
+ for(const row of report){expect(row.direction).toBe('normal');expect(row.iterations).toBe('infinite');expect(row.duration).toBeGreaterThanOrEqual(6000);expect(row.samples[0].opacity).toBeLessThan(.1);expect(row.samples.at(-1).opacity).toBeLessThan(.1);for(let i=1;i<row.samples.length;i++){expect(row.samples[i].x).toBeLessThan(row.samples[i-1].x);expect(row.samples[i].y).toBeGreaterThan(row.samples[i-1].y)}}
+ const lights=await page.locator('.town-glimmer').evaluate(svg=>[...svg.querySelectorAll('.town-light')].map(el=>{const a=el.getAnimations()[0],t=a.effect.getTiming(),dur=Number(t.duration),delay=Number(t.delay);a.pause();const points=[];for(const p of [0,.2,.4,.6,.8,1]){a.currentTime=dur+delay+p*dur;const s=getComputedStyle(el),m=new DOMMatrixReadOnly(s.transform==='none'?'matrix(1,0,0,1,0,0)':s.transform);points.push({x:m.e,y:m.f,opacity:Number(s.opacity)})}return {cx:Number(el.getAttribute('cx')),cy:Number(el.getAttribute('cy')),duration:dur,points}}));
+ expect(lights).toHaveLength(2);for(const l of lights){expect(l.cx).toBeLessThan(210);expect(l.cy).toBeLessThan(235);expect(l.duration).toBeGreaterThan(7000);expect(Math.max(...l.points.map(p=>p.x))-Math.min(...l.points.map(p=>p.x))).toBeLessThan(3);expect(Math.max(...l.points.map(p=>p.y))-Math.min(...l.points.map(p=>p.y))).toBeLessThan(2);expect(Math.max(...l.points.map(p=>p.opacity))-Math.min(...l.points.map(p=>p.opacity))).toBeGreaterThan(.2)}
+ console.log('WAVE_CYCLE',JSON.stringify({report,lights}));
+}
+
 test.use({browserName:'webkit',viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
 test('WebKit mobile travel motion is local, visible and voluntarily enabled on reduced motion',async({page},testInfo)=>{
  await page.route('https://**/*',r=>r.abort());
@@ -37,6 +54,7 @@ test('WebKit mobile travel motion is local, visible and voluntarily enabled on r
   console.log('WEBKIT_MOTION_PIXELS',name,stats);await testInfo.attach(name+'-A',{body:a,contentType:'image/png'});await testInfo.attach(name+'-B',{body:b,contentType:'image/png'});
   expect(stats.changed).toBeGreaterThan(40);expect(stats.stableChanged).toBeLessThanOrEqual(Math.max(12,Math.floor(stats.stablePixels*.002)));
  }
+ await validateWaveTravel(page);
  await toggle.click();await expect(toggle).toHaveText('開啟動態效果');await expect(page.locator('#heroCoastMotion')).toBeHidden();
  await page.reload();await expect(toggle).toHaveText('開啟動態效果');
  await page.emulateMedia({reducedMotion:'no-preference'});await expect(toggle).toHaveText('開啟動態效果');
