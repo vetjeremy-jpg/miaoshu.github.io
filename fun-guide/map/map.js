@@ -7,6 +7,39 @@ const category=r=>r.category;
 const spec={food:['🍴','#b64e2b'],sight:['◆','#167f6b'],stay:['▣','#754071']};
 let all=[],shown=[],regions=[],chosen=null,page=1,queryTimer=null,selectionSeq=0,z=7,cx=0,cy=0,enabled=true,frame=0,tilesLoaded=0;
 const cache=new Map(), pointers=new Map();
+// In-page full viewport works on desktop, installed apps and iOS Safari; no native permission/prompt.
+let mapFocused=false, mapOverlay=null;
+function showMapOverlay(panel){
+  if(!mapFocused)return;
+  mapOverlay=panel;
+  document.body.classList.toggle('map-filter-open',panel==='filter');
+  document.body.classList.toggle('map-places-open',panel==='places');
+  $('mapFilterToggle').setAttribute('aria-expanded',String(panel==='filter'));
+  $('mapPlacesToggle').setAttribute('aria-expanded',String(panel==='places'));
+}
+function setMapFocused(active){
+  mapFocused=active;
+  if(!active)showMapOverlay(null);
+  document.body.classList.toggle('map-fullscreen',active);
+  if(!active){mapOverlay=null;document.body.classList.remove('map-filter-open','map-places-open');}
+  $('fullscreenMap').textContent=active?'退出全螢幕':'全螢幕地圖';
+  $('fullscreenMap').setAttribute('aria-pressed',String(active));
+  $('mapFilterToggle').hidden=!active;
+  $('mapPlacesToggle').hidden=!active;
+  $('mapFilterToggle').setAttribute('aria-expanded','false');
+  $('mapPlacesToggle').setAttribute('aria-expanded','false');
+  schedule();
+}
+$('fullscreenMap').onclick=()=>setMapFocused(!mapFocused);
+$('mapFilterToggle').onclick=()=>{const panel=mapOverlay==='filter'?null:'filter';showMapOverlay(panel);if(panel)$('query').focus();};
+$('mapPlacesToggle').onclick=()=>showMapOverlay(mapOverlay==='places'?null:'places');
+document.addEventListener('keydown',e=>{
+  if(!mapFocused||e.key!=='Escape')return;
+  e.preventDefault();
+  if(mapOverlay){const control=mapOverlay==='filter'?$('mapFilterToggle'):$('mapPlacesToggle');showMapOverlay(null);control.focus();}
+  else {setMapFocused(false);$('fullscreenMap').focus();}
+});
+
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), scale=()=>256*2**z;
 function project(lon,lat,zoom=z){const k=256*2**zoom,a=clamp(lat,-85.05112878,85.05112878)*Math.PI/180;return [k*(lon+180)/360,k*(1-Math.log(Math.tan(a)+1/Math.cos(a))/Math.PI)/2];}
 function viewport(){return {w:map.clientWidth,h:map.clientHeight,left:cx-map.clientWidth/2,top:cy-map.clientHeight/2};}
@@ -26,9 +59,9 @@ for(const cell of cells.values()){const size=cell.rows.length,x=cell.x/size,y=ce
 const {r}=cell.rows[0],b=document.createElement('button'),[icon,color]=spec[category(r)];b.type='button';b.textContent=icon;b.title=r.name;b.setAttribute('aria-label',r.name+' '+r.cat);b.setAttribute('aria-pressed',String(r.id===chosen?.id));b.style.cssText='left:'+x+'px;top:'+y+'px;--pin:'+color;b.addEventListener('click',e=>{e.stopPropagation();select(r,false);});frag.append(b);
 const width=Math.min(280,Math.max(34,r.name.length*13+10)),box=[x-width/2,y+17,x+width/2,y+36];if(r.id===chosen?.id||(!occupied.some(o=>box[0]<o[2]+5&&box[2]>o[0]-5&&box[1]<o[3]+3&&box[3]>o[1]-3)&&box[0]>=0&&box[2]<=v.w&&box[3]<=v.h-20)){occupied.push(box);const l=document.createElement('span');l.className='label';l.textContent=r.name;l.style.left=x+'px';l.style.top=(y+17)+'px';frag.append(l);}}
 pins.append(frag);}
-function showCluster(rows){selectionSeq++;chosen=null;const d=$('detail');d.replaceChildren();const title=document.createElement('h2');title.textContent=rows.length+' 個相鄰地點';d.append(title);for(const r of rows.slice(0,24)){const b=document.createElement('button');b.type='button';b.textContent=r.name;b.onclick=()=>select(r,false);d.append(b)}if(rows.length>24){const p=document.createElement('p');p.textContent='其餘地點可用搜尋或分頁名單查看。';d.append(p)}}
+function showCluster(rows){selectionSeq++;chosen=null;showMapOverlay('places');const d=$('detail');d.replaceChildren();const title=document.createElement('h2');title.textContent=rows.length+' 個相鄰地點';d.append(title);for(const r of rows.slice(0,24)){const b=document.createElement('button');b.type='button';b.textContent=r.name;b.onclick=()=>select(r,false);d.append(b)}if(rows.length>24){const p=document.createElement('p');p.textContent='其餘地點可用搜尋或分頁名單查看。';d.append(p)}}
 function link(label,url){const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
-function select(r,move){const token=++selectionSeq;chosen=r;if(move)zoomAt(r);const d=$('detail');d.replaceChildren();const title=document.createElement('h2');title.textContent=r.name;const meta=document.createElement('p');meta.textContent=r.city+'・'+(r.district||'')+'｜'+r.cat;const p=document.createElement('p');p.textContent='讀取地址與介紹…';const q=encodeURIComponent(r.lat+','+r.lon);d.append(title,meta,p,link('Google 地圖定位','https://www.google.com/maps/search/?api=1&query='+q),link('Google 評價查詢','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.name+' '+r.lat+','+r.lon)),link('大眾運輸','https://www.google.com/maps/dir/?api=1&destination='+q+'&travelmode=transit'),link('Apple 導航','https://maps.apple.com/directions?destination='+q+'&mode=driving'));
+function select(r,move){const token=++selectionSeq;chosen=r;showMapOverlay('places');if(move)zoomAt(r);const d=$('detail');d.replaceChildren();const title=document.createElement('h2');title.textContent=r.name;const meta=document.createElement('p');meta.textContent=r.city+'・'+(r.district||'')+'｜'+r.cat;const p=document.createElement('p');p.textContent='讀取地址與介紹…';const q=encodeURIComponent(r.lat+','+r.lon);d.append(title,meta,p,link('Google 地圖定位','https://www.google.com/maps/search/?api=1&query='+q),link('Google 評價查詢','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.name+' '+r.lat+','+r.lon)),link('大眾運輸','https://www.google.com/maps/dir/?api=1&destination='+q+'&travelmode=transit'),link('Apple 導航','https://maps.apple.com/directions?destination='+q+'&mode=driving'));
 recordDetail(r).then(v=>{if(token!==selectionSeq)return;meta.textContent=r.city+'・'+(r.district||'')+'｜'+r.cat+(v.address?'｜'+v.address:'');p.textContent=v.detail||v.note||'請向原始來源確認。';if(v.sourceURL&&/^https?:\/\//.test(v.sourceURL))d.append(link('資料來源',v.sourceURL));const status=document.createElement('p');const rating=googleRating(v);status.textContent=(v.curated?'喵叔研究推薦':'官方旅遊資料')+'｜'+(rating===null?'Google 評分未核實':'Google Maps ★ '+rating.toFixed(1))+(v.added_at?'｜加入 '+v.added_at.slice(0,10):'');d.append(status);}).catch(()=>{if(token===selectionSeq)p.textContent='詳細資料暫時無法讀取，定位仍可使用。'});
 d.scrollIntoView({block:'nearest'});for(const b of $('places').children)b.setAttribute('aria-current',String(b.dataset.id===r.id));schedule();}
 function renderList(){const per=24,num=Math.max(1,Math.ceil(shown.length/per));page=Math.min(page,num);const out=$('places');out.replaceChildren(...shown.slice((page-1)*per,page*per).map(r=>{const b=document.createElement('button');b.type='button';b.dataset.id=r.id;b.setAttribute('aria-current',String(r.id===chosen?.id));b.textContent=spec[category(r)][0]+' '+r.name;const s=document.createElement('small');s.textContent=r.city+'・'+(r.district||'')+'｜'+r.cat;b.append(s);b.onclick=()=>select(r,true);return b;}));$('prevPage').disabled=page<=1;$('nextPage').disabled=page>=num;$('pageInfo').textContent='第 '+page+' / '+num+' 頁';}
