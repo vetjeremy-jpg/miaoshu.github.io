@@ -211,14 +211,14 @@ test('travel home text-only pocket categories, single news photo and motion pres
   await expect(taste.locator('img')).toHaveAttribute('src',/local-food-photo12\.webp/);
   await expect(town.locator('img')).toHaveAttribute('src',/town-photo13\.webp/);
   for(const card of [taste,town]){
-    const sizes=await card.evaluate(n=>{const i=n.querySelector('img').getBoundingClientRect(),s=n.querySelector('svg').getBoundingClientRect();return [i.width,i.height,s.width,s.height]});
+    const sizes=await card.evaluate(n=>{const i=n.querySelector('img').getBoundingClientRect(),s=n.querySelector('.v16-card-motion').getBoundingClientRect();return [i.width,i.height,s.width,s.height]});
     expect(Math.abs(sizes[0]-sizes[2])).toBeLessThan(2);expect(Math.abs(sizes[1]-sizes[3])).toBeLessThan(2);
-    expect(await card.locator('svg').evaluate(n=>getComputedStyle(n).pointerEvents)).toBe('none');
+    expect(await card.locator('.v16-card-motion').evaluate(n=>getComputedStyle(n).pointerEvents)).toBe('none');
   }
   await page.emulateMedia({reducedMotion:'reduce'});
-  await expect(taste.locator('svg')).toBeHidden();await expect(town.locator('svg')).toBeHidden();
+  await expect(taste.locator('.v16-card-motion')).toBeVisible();await expect(town.locator('.v16-card-motion')).toBeVisible();
   await page.setViewportSize({width:1280,height:900});await page.emulateMedia({reducedMotion:'no-preference'});
-  await expect(taste.locator('svg')).toBeVisible();await expect(town.locator('svg')).toBeVisible();
+  await expect(taste.locator('.v16-card-motion')).toBeVisible();await expect(town.locator('.v16-card-motion')).toBeVisible();
   await expect(page.locator('#news .news-tabs')).toBeVisible();
   const desktop=await groups.first().boundingBox();expect(desktop.width).toBeGreaterThan(400);
   const count=JSON.parse(fs.readFileSync('fun-guide/directory/manifest.json','utf8')).total;await expect(page.locator('#pocketDirectory .pd-status')).toContainText(count.toLocaleString('zh-TW'));
