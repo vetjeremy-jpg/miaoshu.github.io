@@ -196,6 +196,9 @@ test('travel home text-only pocket categories, single news photo and motion pres
   await expect(page.locator('.hero h1')).toHaveCSS('color','rgb(19, 70, 95)');
   await expect(page.locator('.hero h1 em')).toHaveCSS('color','rgb(19, 70, 95)');
   await expect(page.locator('#heroPhoto')).toHaveAttribute('src',/hero-v35-approved\.webp/);
+  await expect(page.locator('#directoryMapCount')).toContainText('個已定位地點');
+  const mobileOverflow=await page.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,button:document.querySelector('#explore .plain-link.pd-more').getBoundingClientRect().right,count:document.getElementById('directoryMapCount').getBoundingClientRect().right}));
+  expect(mobileOverflow.documentWidth).toBeLessThanOrEqual(mobileOverflow.width);expect(mobileOverflow.button).toBeLessThanOrEqual(mobileOverflow.width);expect(mobileOverflow.count).toBeLessThanOrEqual(mobileOverflow.width);
   const news=page.locator('#news .latest-editorial-banner');
   await expect(page.locator('#news img')).toHaveCount(1);
   await news.scrollIntoViewIfNeeded();await expect(news.locator('img')).toHaveJSProperty('complete',true);

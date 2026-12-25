@@ -94,3 +94,10 @@ body .travel-ways details:nth-child(3){background:linear-gradient(140deg,#ffcf5f
 body .travel-ways details:nth-child(4){background:linear-gradient(140deg,#8bdccf,#e2fff1)}
 body .atlas .filters{background:#e2f7f0;border-color:#77cbbb}
 body #plan .source-panel{background:#fff7da;border-color:#e0b55a}
+
+/* Mobile: wrap the complete map destination count without widening the viewport. */
+@media(max-width:650px){
+  #explore .map-box{min-width:0}
+  #explore .map-box > .plain-link.pd-more{max-width:100%;min-width:0;flex-wrap:wrap;white-space:normal;overflow-wrap:anywhere;gap:.15rem .4rem}
+  #explore #directoryMapCount{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+}
