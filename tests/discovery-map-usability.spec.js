@@ -178,6 +178,7 @@ test('approximate official address coordinates remain distinct from precise pins
 test('travel home editorial category images and motion preserve mobile navigation and hidden weekly empty state',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.route('https://**/*',r=>r.abort());
+  await page.route('**/fun-guide/weekly/current.json*',r=>r.fulfill({json:{status:'draft',items:[]}}));
   await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
   const cat=page.locator('#pocketDirectory .category-entry-photo');
   await expect(cat).toHaveCount(3);
@@ -224,6 +225,31 @@ test('weekly recommendations publish only three complete distinct verified entri
   await expect(weekly).toBeVisible();await expect(weekly.locator('.weekly-card')).toHaveCount(3);
   await expect(weekly).toContainText('測試主題');await expect(weekly.locator('.weekly-card').first()).toContainText('原創 AI 意象');
   await weekly.locator('.weekly-card').first().click();await expect(page.locator('h1')).toHaveText('測試詳細頁');
+});
+
+test('live weekly issue renders all current entries and their original imagery on mobile',async({page})=>{
+  const issue=JSON.parse(fs.readFileSync('fun-guide/weekly/current.json','utf8'));
+  if(issue.status!=='published') return;
+  expect(issue.items).toHaveLength(3);
+  await page.setViewportSize({width:390,height:844});
+  await page.route('https://**/*',r=>r.abort());
+  await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
+  const weekly=page.locator('#weekly-picks'), cards=weekly.locator('.weekly-card');
+  await expect(weekly).toBeVisible();await expect(cards).toHaveCount(3);
+  await expect(weekly).toContainText(issue.theme);
+  for(let i=0;i<3;i++){
+    const item=issue.items[i],card=cards.nth(i);
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toContainText(item.title);
+    await expect.poll(()=>card.locator('img').evaluate(im=>im.naturalWidth)).toBeGreaterThan(0);
+    await expect(card).toHaveAttribute('href',item.detail);
+  }
+  for(const item of issue.items){
+    await page.goto('fun-guide/'+item.detail,{waitUntil:'domcontentloaded'});
+    await expect(page.locator('h1')).toHaveText(item.title);
+    await expect.poll(()=>page.locator('img').first().evaluate(im=>im.naturalWidth)).toBeGreaterThan(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
 });
 
 function decodeMotionPng(buffer){
