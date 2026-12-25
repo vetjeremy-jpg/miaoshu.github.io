@@ -377,3 +377,13 @@ test('desktop travel cover spans the viewport without crop while the mobile layo
   if(width>900){expect(b.image.x).toBeCloseTo(0,0);expect(Math.abs(b.image.w-b.client)).toBeLessThanOrEqual(1);expect(Math.abs(b.image.h-b.image.w*941/1672)).toBeLessThanOrEqual(1);expect(b.fit).toBe('contain');expect(b.image.y).toBeGreaterThan(b.copy.b);expect(b.caption.y).toBeGreaterThanOrEqual(b.image.b)}else{expect(b.fit).toBe('cover');expect(b.image.w).toBeLessThan(b.client);if(width===390)expect(b.image.h).toBe(195)}
  }
 });
+
+test('lily motion covers original centres and excludes flower textures from moving sea samples',async({page})=>{
+ await page.route('https://**/*',r=>r.abort());
+ for(const width of [1280,390]){
+ await page.setViewportSize({width,height:900});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
+ await expect.poll(()=>page.locator('#seaMotion').evaluate(c=>Number(c.dataset.frames||0))).toBeGreaterThan(2);
+ const r=await page.evaluate(()=>{const c=document.querySelector('#seaMotion'),ctx=c.getContext('2d'),points=[[1178,824],[1269,782],[1414,811],[1464,748],[1585,725],[1581,812]];return {width:c.width,height:c.height,alpha:points.map(([x,y])=>ctx.getImageData(Math.round(x*c.width/1672),Math.round(y*c.height/941),1,1).data[3]),wave:[...document.querySelectorAll('.coast-mid,.coast-front,.coast-edge')].map(e=>[e.getAttribute('mask'),getComputedStyle(e).animationPlayState]),mountain:ctx.getImageData(1,1,1,1).data[3]}});
+ expect(r.width).toBe(width>900?1672:1003);expect(r.alpha).toEqual([255,255,255,255,255,255]);expect(r.mountain).toBe(0);expect(r.wave).toEqual(Array(3).fill(['url(#coastForegroundSafe)','running']));
+ }
+});
