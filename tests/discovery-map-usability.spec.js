@@ -214,40 +214,62 @@ test('travel home editorial category images and motion preserve mobile navigatio
   const count=JSON.parse(fs.readFileSync('fun-guide/directory/manifest.json','utf8')).total;await expect(page.locator('#pocketDirectory .pd-status')).toContainText(count.toLocaleString('zh-TW'));
 });
 
-test('weekly recommendations publish only three complete distinct verified entries',async({page})=>{
-  const valid={status:'published',week:'2026-12-25',theme:'測試主題',intro:'測試用引言',items:['food','sight','stay'].map((k,i)=>({id:'fixture-'+i,title:'測試推薦'+i,region:'臺灣',summary:'測試用的完整資料',image:'weekly/fixture-'+k+'.jpg',alt:'測試圖',detail:'weekly/fixture-'+k+'.html',checkedAt:'2026-12-25',sourceUrl:'https://example.com/official'}))};
+test('weekly recommendations publish nine unique text entries in three collapsed groups without a required image',async({page})=>{
+  const keys=['sight','food','stay'];
+  const valid={status:'published',week:'2026-12-25',theme:'測試主題',intro:'測試用引言',categories:Object.fromEntries(keys.map(k=>[k,{intro:'測試分類導言'}])),items:keys.flatMap(k=>[0,1,2].map(i=>({id:'fixture-'+k+i,title:'測試推薦'+k+i,category:k,region:'臺灣',summary:'測試用的完整資料',detail:'weekly/fixture-'+k+i+'.html',checkedAt:'2026-12-25',sourceUrl:'https://example.com/official'})))};
   await page.route('https://**/*',r=>r.abort());
   await page.route('**/fun-guide/weekly/current.json*',r=>r.fulfill({json:valid}));
-  await page.route('**/fun-guide/weekly/fixture-*.jpg',r=>{const name=new URL(r.request().url()).pathname.match(/fixture-(food|sight|stay)\.jpg/)[1];return r.fulfill({body:fs.readFileSync('fun-guide/assets/home-lower/'+name+'.jpg'),contentType:'image/jpeg'})});
   await page.route('**/fun-guide/weekly/fixture-*.html',r=>r.fulfill({body:'<!doctype html><title>測試詳細頁</title><h1>測試詳細頁</h1>',contentType:'text/html; charset=utf-8'}));
   await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
-  const weekly=page.locator('#weekly-picks');
-  await expect(weekly).toBeVisible();await expect(weekly.locator('.weekly-card')).toHaveCount(3);
-  await expect(weekly).toContainText('測試主題');await expect(weekly.locator('.weekly-card').first()).toContainText('原創 AI 意象');
-  await weekly.locator('.weekly-card').first().click();await expect(page.locator('h1')).toHaveText('測試詳細頁');
+  const weekly=page.locator('#weekly-picks'), groups=weekly.locator('details.weekly-category');
+  await expect(weekly).toBeVisible();await expect(groups).toHaveCount(3);await expect(weekly.locator('.weekly-card')).toHaveCount(9);
+  await expect(weekly).toContainText('測試主題');await expect(weekly.locator('img')).toHaveCount(0);
+  for(let i=0;i<3;i++){
+    const group=groups.nth(i);
+    expect(await group.evaluate(d=>d.open)).toBe(false);
+    await group.locator('summary').click();expect(await group.evaluate(d=>d.open)).toBe(true);
+    await expect(group.locator('.weekly-card')).toHaveCount(3);
+    await expect(group.locator('.weekly-browse')).toHaveAttribute('href','directory/?category='+keys[i]);
+    await group.locator('summary').click();expect(await group.evaluate(d=>d.open)).toBe(false);
+  }
+  await groups.first().locator('summary').click();await groups.first().locator('.weekly-card').first().click();await expect(page.locator('h1')).toHaveText('測試詳細頁');
 });
 
-test('live weekly issue renders all current entries and their original imagery on mobile',async({page})=>{
+test('live weekly issue renders three groups of three text cards, only one optional theme photo and image-free detailed pages on mobile',async({page})=>{
   const issue=JSON.parse(fs.readFileSync('fun-guide/weekly/current.json','utf8'));
   if(issue.status!=='published') return;
-  expect(issue.items).toHaveLength(3);
+  const keys=['sight','food','stay'];
+  expect(issue.items).toHaveLength(9);expect(new Set(issue.items.map(x=>x.id)).size).toBe(9);
   await page.setViewportSize({width:390,height:844});
   await page.route('https://**/*',r=>r.abort());
+  const weeklyImageRequests=[];
+  page.on('request',r=>{if(r.resourceType()==='image'&&r.url().includes('/fun-guide/weekly/'))weeklyImageRequests.push(r.url())});
   await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
-  const weekly=page.locator('#weekly-picks'), cards=weekly.locator('.weekly-card');
-  await expect(weekly).toBeVisible();await expect(cards).toHaveCount(3);
-  await expect(weekly).toContainText(issue.theme);
+  const weekly=page.locator('#weekly-picks'), groups=weekly.locator('details.weekly-category');
+  await expect(weekly).toBeVisible();await expect(groups).toHaveCount(3);await expect(weekly.locator('.weekly-card')).toHaveCount(9);
+  await expect(weekly).toContainText(issue.theme);await expect(weekly.locator('.weekly-card img')).toHaveCount(0);
+  if(issue.themeImage){
+    const image=weekly.locator('[data-week-photo] img');
+    await expect(image).toHaveCount(1);await image.scrollIntoViewIfNeeded();await expect.poll(()=>image.evaluate(im=>im.naturalWidth)).toBeGreaterThan(0);
+    expect(new Set(weeklyImageRequests).size).toBe(1);
+  }else await expect(weekly.locator('img')).toHaveCount(0);
   for(let i=0;i<3;i++){
-    const item=issue.items[i],card=cards.nth(i);
-    await card.scrollIntoViewIfNeeded();
-    await expect(card).toContainText(item.title);
-    await expect.poll(()=>card.locator('img').evaluate(im=>im.naturalWidth)).toBeGreaterThan(0);
-    await expect(card).toHaveAttribute('href',item.detail);
+    const group=groups.nth(i), category=keys[i], entries=issue.items.filter(x=>x.category===category);
+    expect(entries).toHaveLength(3);expect(await group.evaluate(d=>d.open)).toBe(false);
+    await group.locator('summary').click();expect(await group.evaluate(d=>d.open)).toBe(true);
+    await expect(group.locator('.weekly-category-intro')).toHaveText(issue.categories[category].intro);
+    const cards=group.locator('.weekly-card');
+    for(let j=0;j<3;j++){await expect(cards.nth(j)).toContainText(entries[j].title);await expect(cards.nth(j)).toHaveAttribute('href',entries[j].detail)}
+    await expect(group.locator('.weekly-browse')).toHaveAttribute('href','directory/?category='+category);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await group.locator('summary').click();expect(await group.evaluate(d=>d.open)).toBe(false);
   }
   for(const item of issue.items){
     await page.goto('fun-guide/'+item.detail,{waitUntil:'domcontentloaded'});
-    await expect(page.locator('h1')).toHaveText(item.title);
-    await expect.poll(()=>page.locator('img').first().evaluate(im=>im.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.locator('h1')).toHaveText(item.title);await expect(page.locator('article img')).toHaveCount(0);
+    await expect(page.locator('article a[href*="google.com/maps"]')).toHaveCount(1);
+    await expect(page.locator('article a[href*="maps.apple.com"]')).toHaveCount(1);
+    await expect(page.locator('article a[href="../directory/?category='+item.category+'"]')).toHaveCount(1);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
 });
