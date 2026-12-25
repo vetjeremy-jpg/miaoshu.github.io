@@ -39,10 +39,10 @@ must('manifest start_url stays on Pages subpath', manifest.start_url === '/miaos
 must('manifest scope stays on Pages subpath', manifest.scope === '/miaoshu.github.io/');
 must('manifest uses standalone display', manifest.display === 'standalone');
 must('manifest keeps Moonlit theme color', manifest.theme_color === '#071521' && manifest.background_color === '#071521');
-must('manifest declares 192px icon', manifest.icons?.some(i => i.src === '/miaoshu.github.io/assets/icons/moonlit-goldcat-large-192-1224.png' && i.sizes === '192x192'));
-must('manifest declares 512px icon', manifest.icons?.some(i => i.src === '/miaoshu.github.io/assets/icons/moonlit-goldcat-large-512-1224.png' && i.sizes === '512x512'));
-must('192px icon file exists', fs.existsSync('assets/icons/moonlit-goldcat-large-192-1224.png'));
-must('512px icon file exists', fs.existsSync('assets/icons/moonlit-goldcat-large-512-1224.png'));
+must('manifest declares 192px icon', manifest.icons?.some(i => i.src === '/miaoshu.github.io/assets/icons/moonlit-goldcat-frame-192-1226.png' && i.sizes === '192x192'));
+must('manifest declares 512px icon', manifest.icons?.some(i => i.src === '/miaoshu.github.io/assets/icons/moonlit-goldcat-frame-512-1226.png' && i.sizes === '512x512'));
+must('192px icon file exists', fs.existsSync('assets/icons/moonlit-goldcat-frame-192-1226.png'));
+must('512px icon file exists', fs.existsSync('assets/icons/moonlit-goldcat-frame-512-1226.png'));
 must('Apple touch icon file exists', fs.existsSync('apple-touch-icon.png'));
 const primaryNavPages = ['index.html','gallery/index.html','posts/index.html','videos/index.html','about/index.html'].map(p => [p, read(p)]);
 for (const [page, html] of primaryNavPages.filter(([page]) => page !== 'index.html')) {
