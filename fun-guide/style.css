@@ -68,3 +68,29 @@ body{background:linear-gradient(150deg,#fffdf6 0%,#f4fbf8 42%,#fff9ef 100%);colo
 /* 2026-12-24: coherent deeper plum masthead; leave editorial page palette untouched. */
 .top{background:linear-gradient(110deg,#493052 0%,#34213e 52%,#291b36 100%);border-bottom-color:#b89b69}.brand strong{color:#f8e6c9}.brand small{color:#d6bb88}.top nav a{color:#f4e7d5}.top nav a:hover{color:#ffe1a8}.private{background:transparent;color:#f4e7d4;border-color:#bc9c65}
 .moonlight-letters-form label{display:block;font-weight:650;color:var(--ink)}
+
+/* 2026-12-25: approved Lake Blue V3, preserve every photo and layout. */
+body{background:linear-gradient(155deg,#e8fff6 0%,#d8f5fa 38%,#fff4d4 100%)}
+body .hero{background:#d0edf8;box-shadow:0 0 0 2px #4babc7,0 13px 34px #3e8da42a}
+body .hero-copy{background:linear-gradient(142deg,#e5f8fe 0%,#ceeff8 49%,#b5deee 100%)}
+body .hero h1,body .hero h1 em{color:#13465f}
+body .hero p{color:#285367}
+body .hero .stamp{color:#235c70}
+body .hero .stamp-date{color:#37657a}
+body .hero-search label{color:#204b62}
+body .hero-select select{background:#fbfeff;border-color:#86bccd;color:#19465a}
+body .hero-select .primary{background:#ac432b;border-color:#ac432b;color:#fff;box-shadow:0 4px 12px #ac432b2c}
+body .hero-actions .text-link{color:#18566e}
+body .sister-sites a:first-child{background:#f9f3fa;border-color:#d8c4dc;color:#5b386e}
+body .sister-sites a:nth-child(2){background:#fff9ea;border-color:#e5cf9e;color:#725221}
+body .section-title{border-color:#39b9a7}
+body .section-title .eyebrow{color:#a3452e}
+body .section-title h2{color:#075f59}
+body #travel-editorial .editorial-card{border-color:#82cbbd;background:#dbf7e7}
+body #travel-editorial .editorial-card:nth-child(2){background:#ffe8c8;border-color:#e4bc85}
+body .travel-ways details:nth-child(1){background:linear-gradient(140deg,#ffb58d,#fff2e1)}
+body .travel-ways details:nth-child(2){background:linear-gradient(140deg,#9edbff,#ecfaff)}
+body .travel-ways details:nth-child(3){background:linear-gradient(140deg,#ffcf5f,#fff8da)}
+body .travel-ways details:nth-child(4){background:linear-gradient(140deg,#8bdccf,#e2fff1)}
+body .atlas .filters{background:#e2f7f0;border-color:#77cbbb}
+body #plan .source-panel{background:#fff7da;border-color:#e0b55a}

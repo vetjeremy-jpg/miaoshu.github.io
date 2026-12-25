@@ -1,10 +1,10 @@
 /* Homepage-only editorial rhythm; existing filters, data grids and cover unchanged. */
-#pocketDirectory .category-entry-photo{display:block;margin:.2rem 0 1rem;color:inherit;text-decoration:none;border-radius:14px;overflow:hidden;border:1px solid rgba(53,35,77,.12);background:#fffdf7;box-shadow:0 5px 18px rgba(53,35,77,.06)}
-#pocketDirectory .category-entry-photo figure{margin:0;display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);align-items:stretch}.latest-editorial-banner{margin:0}
-#pocketDirectory .category-entry-photo img{display:block;width:100%;height:100%;min-height:170px;max-height:300px;aspect-ratio:3/2;object-fit:cover;object-position:50% 55%}
-#pocketDirectory .category-entry-photo figcaption,.latest-editorial-banner figcaption{padding:.85rem 1rem;display:flex;align-items:baseline;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
-#pocketDirectory .category-entry-photo figcaption{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(1rem,3vw,2.2rem);gap:.6rem}#pocketDirectory .category-entry-photo .category-entry-more{color:#785229;font-weight:700;font-size:.9rem}#pocketDirectory .category-entry-photo strong{font-size:clamp(1.05rem,1.7vw,1.28rem);color:#35234d}
-#pocketDirectory .category-entry-photo:focus-visible{outline:3px solid #aa7b3c;outline-offset:3px}
+
+.latest-editorial-banner{margin:0}
+
+.latest-editorial-banner figcaption{padding:.85rem 1rem;display:flex;align-items:baseline;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+
+
 .editorial-credit{font-size:.72rem;color:#736758;font-weight:400}
 #news .latest-editorial-banner{margin:0 0 1.15rem;border-radius:15px;overflow:hidden;background:#fffdf7;border:1px solid rgba(53,35,77,.14);box-shadow:0 5px 18px rgba(53,35,77,.06)}
 #news .latest-editorial-banner img{display:block;width:100%;height:auto;aspect-ratio:2.6/1;max-height:420px;object-fit:cover;object-position:50% 65%}
@@ -37,7 +37,7 @@
 #weekly-picks .weekly-card-content small{display:block}
 #weekly-picks .weekly-card-content .weekly-read{display:inline-block;margin-top:.6rem;min-height:44px;padding:.6rem 0;color:#35234d;font-weight:700}
 #weekly-picks .weekly-card:focus-visible{outline:3px solid #aa7b3c;outline-offset:3px}
-@media(max-width:640px){#pocketDirectory .category-entry-photo figure{grid-template-columns:1fr}#pocketDirectory .category-entry-photo img{height:auto;max-height:240px;aspect-ratio:3/2}#news .latest-editorial-banner img{aspect-ratio:2/1}#weekly-picks .weekly-category-grid{grid-template-columns:1fr}#pocketDirectory .category-entry-photo figcaption,#news .latest-editorial-banner figcaption{padding:.7rem .8rem}#weekly-picks .weekly-card-content{padding:.85rem}}
+@media(max-width:640px){#news .latest-editorial-banner img{aspect-ratio:2/1}#weekly-picks .weekly-category-grid{grid-template-columns:1fr}#news .latest-editorial-banner figcaption{padding:.7rem .8rem}#weekly-picks .weekly-card-content{padding:.85rem}}
 
 /* Local flame and dappled-light overlays follow the photo crop, above the tint and below the text. */
 .inspiration-card .inspiration-motion{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden;transition:transform .3s ease}
@@ -82,3 +82,11 @@ html[data-travel-motion=off] .inspiration-card .inspiration-motion,html[data-tra
 .travel-motion-toggle{background:transparent;border:0;color:inherit;font:inherit;font-size:.75rem;letter-spacing:0;padding:.35rem .65rem;cursor:pointer;min-height:32px;text-decoration:underline;text-underline-offset:.15em}
 .travel-motion-toggle:focus-visible{outline:2px solid #735682;outline-offset:2px}
 .travel-motion-toggle[hidden]{display:none}
+
+/* News: one representative photo above compact text-only entries. */
+#news .news-picture{height:auto;min-height:0;padding:0 0 .25rem;display:block;background:none!important;color:#7c4c30;border:0;overflow:visible}
+#news .news-picture:before,#news .news-picture:after{display:none!important}
+#news .news-picture span{display:inline-block;background:#f9edda;color:#80521a;padding:.18rem .5rem;border-radius:4px;font-size:.74rem;font-weight:700;box-shadow:none}
+#news .news-card{padding:1rem;background:#fffdf8}
+#news .news-body{padding:0;background:none}
+@media(max-width:640px){#news .news-card{padding:.75rem}}
