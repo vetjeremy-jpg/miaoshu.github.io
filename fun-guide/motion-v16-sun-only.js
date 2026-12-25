@@ -7,4 +7,5 @@ function draw(now){if(!running)return;raf=requestAnimationFrame(draw);if(now-las
 ctx.save();ctx.scale(CW/W,CH/H);ctx.globalCompositeOperation='screen';const reach=.66+.34*pulse;ray(1455,330,1455+(1178-1455)*reach,330+(455-330)*reach,35,.04+.66*pulse);ray(1460,331,1460+(1482-1460)*reach,331+(517-331)*reach,31,.035+.78*pulse);ray(1464,329,1464+(1661-1464)*reach,329+(448-329)*reach,32,.035+.64*pulse);
 const halo=ctx.createRadialGradient(1466,330,6,1466,330,65);halo.addColorStop(0,'rgba(255,236,176,'+(.07+.49*pulse)+')');halo.addColorStop(.35,'rgba(255,213,132,'+(.025+.27*pulse)+')');halo.addColorStop(1,'rgba(255,209,126,0)');ctx.fillStyle=halo;ctx.fillRect(1398,265,139,139);ctx.restore();
 const gold=document.getElementById('sunGoldResponse');if(gold)gold.style.opacity=String(.42+.58*pulse);out.dataset.frames=String(++frame)}
-if(img.complete&&img.naturalWidth)start();else img.addEventListener('load',start,{once:true});})();
+function afterPhotoPaint(){requestAnimationFrame(()=>requestAnimationFrame(start))}
+if(img.complete&&img.naturalWidth)afterPhotoPaint();else img.addEventListener('load',afterPhotoPaint,{once:true});})();
