@@ -2,40 +2,113 @@
   "status": "published",
   "week": "2026-12-25",
   "theme": "冬日暖湯：從城市到山裡",
-  "intro": "冷風一吹，最想找一處能慢下來的地方。從臺北捷運可達的北投，走到玉山腳下的東埔，再到臺南關子嶺的天然泥漿泉；三種湯泉、三種風景，選一個最適合自己的冬日小旅行。",
+  "intro": "冷風一吹，最想找一處能慢下來的地方。這週從北投到玉山腳下的東埔，再到臺南關子嶺，挑出三個景點、三種地方美食與三間住宿。選最適合自己的那一站，從散步、暖胃到泡湯，慢慢過個冬日。",
   "items": [
     {
       "id": "pub-e4fb959a7c095a",
       "title": "北投溫泉｜搭捷運走進百年湯城",
       "region": "臺北市・北投區",
       "summary": "從新北投站走進木造老車站、綠意公園與蒸氣繚繞的地熱谷，最後選間合宜的合法湯屋暖暖身。半日就能走完，不用開車。",
-      "image": "weekly/2026-12-25-beitou.jpg",
-      "alt": "北投地熱谷綠色泉水與冬日蒸氣｜原創 AI 意象",
       "detail": "weekly/2026-12-25-beitou.html",
       "checkedAt": "2026-12-25",
-      "sourceUrl": "https://www.travel.taipei/zh-tw/fun/tour/details/940"
+      "sourceUrl": "https://www.travel.taipei/zh-tw/fun/tour/details/940",
+      "category": "sight"
     },
     {
       "id": "pub-3730cb38671240",
       "title": "東埔溫泉｜玉山腳下的山村暖湯",
       "region": "南投縣・信義鄉",
       "summary": "沿新中橫進入信義鄉布農族山村，從溪谷山景走到清澈碳酸氫鈉泉。適合慢慢住一晚、把冬日行程留給山色與一池暖水。",
-      "image": "weekly/2026-12-25-dongpu.jpg",
-      "alt": "東埔山村冬日山景與暖泉｜原創 AI 意象",
       "detail": "weekly/2026-12-25-dongpu.html",
       "checkedAt": "2026-12-25",
-      "sourceUrl": "https://travel.nantou.gov.tw/attractions/tongpu-spring/"
+      "sourceUrl": "https://travel.nantou.gov.tw/attractions/tongpu-spring/",
+      "category": "sight"
     },
     {
       "id": "pub-1f103fc1df9e7d",
       "title": "關子嶺｜老街山色與天然泥漿泉",
       "region": "臺南市・白河區",
       "summary": "沿溫泉老街和寶泉橋認識歷史湯鄉，嶺頂公園看山景，最後挑一間合法浴場體驗灰黑天然泥漿泉。適合從南臺灣安排半日或住一晚。",
-      "image": "weekly/2026-12-25-guanziling.jpg",
-      "alt": "關子嶺灰黑色泥漿溫泉與冬日山居｜原創 AI 意象",
       "detail": "weekly/2026-12-25-guanziling.html",
       "checkedAt": "2026-12-25",
-      "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/590/"
+      "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/590/",
+      "category": "sight"
+    },
+    {
+      "id": "ov-8d8068f3-5f81-49ce-94b3-7ef6dd1f3d7c",
+      "title": "滿來溫泉拉麵｜泡完北投的暖胃一餐",
+      "region": "臺北市・北投區",
+      "summary": "新北投中和街的拉麵店，把慢熬大骨湯、黑毛豬叉燒與溫泉蛋放進一餐，適合走完北投公園後暖暖胃。",
+      "category": "food",
+      "detail": "weekly/2026-12-25-manlai.html",
+      "checkedAt": "2026-12-25",
+      "sourceUrl": "https://much-live-ramen.com.tw/contact.php"
+    },
+    {
+      "id": "o-56c20b1ad1e0dd5c",
+      "title": "梅子夢工廠｜信義鄉的山村滋味",
+      "region": "南投縣・信義鄉",
+      "summary": "東埔之旅途中到信義鄉農會看看在地梅子做成的蜜餞、醋與其他農產，買一份帶回家的山村風味。",
+      "category": "food",
+      "detail": "weekly/2026-12-25-plum.html",
+      "checkedAt": "2026-12-25",
+      "sourceUrl": "https://www.sunmoonlake.gov.tw/zh-TW/Shop/Stores?a=45&id=218"
+    },
+    {
+      "id": "ov-868c9698-d684-46be-8551-94e47ded539e",
+      "title": "竹香園仙草店｜關子嶺前的甕缸雞",
+      "region": "臺南市・白河區",
+      "summary": "進關子嶺前在仙草埔安排一餐，和家人分享甕缸雞與山產青菜，再往山上的溫泉街走。",
+      "category": "food",
+      "detail": "weekly/2026-12-25-zhuxiang.html",
+      "checkedAt": "2026-12-25",
+      "sourceUrl": "https://www.zhu-xiangyuan.com/Info/9001.html"
+    },
+    {
+      "id": "o-a8838d59794378ed",
+      "title": "水美溫泉會館｜新北投站旁住一晚",
+      "region": "臺北市・北投區",
+      "summary": "從捷運站走到光明路就能入住；白磺泉、房間泡湯與街區散步兼顧，適合不想開車的冬日旅行。",
+      "category": "stay",
+      "detail": "weekly/2026-12-25-sweetme.html",
+      "checkedAt": "2026-12-25",
+      "sourceUrl": "https://twpic.taiwanstay.net.tw/TSA/web_page/TSA020200.jsp?hohi_id=11487"
+    },
+    {
+      "id": "o-6886aea9835b1fbc",
+      "title": "東埔帝綸溫泉大飯店｜玉山山腳下過夜",
+      "region": "南投縣・信義鄉",
+      "summary": "位在東埔溫泉區入口，山區住宿、溫泉設施與餐廳一次安排，適合慢住一晚再分段游覽信義鄉。",
+      "category": "stay",
+      "detail": "weekly/2026-12-25-tilun.html",
+      "checkedAt": "2026-12-25",
+      "sourceUrl": "https://www.taiwanstay.net.tw/TSA/web_page/TSA020200.jsp?hohi_id=19963"
+    },
+    {
+      "id": "o-fd88397077d7bc7e",
+      "title": "關子嶺富野溫泉會館｜嶺頂的泥漿暖湯",
+      "region": "臺南市・白河區",
+      "summary": "在嶺頂公園附近住下，依房型選住宿或泥漿溫泉設施，把關子嶺老街和山景排入兩天行程。",
+      "category": "stay",
+      "detail": "weekly/2026-12-25-goya.html",
+      "checkedAt": "2026-12-25",
+      "sourceUrl": "https://guanziling.hoyaresort.com.tw/"
     }
-  ]
+  ],
+  "themeImage": {
+    "path": "weekly/2026-12-25-beitou.jpg",
+    "alt": "北投地熱谷綠泉與冬日蒸氣的原創旅遊意象",
+    "caption": "北投地熱谷｜原創旅遊意象，非實拍"
+  },
+  "categories": {
+    "sight": {
+      "intro": "三種溫泉景觀各有風情：北投適合搭捷運散步，東埔以山村與溪谷入心，關子嶺則有少見的泥漿泉與老街，從城市到山野都有適合自己的走法。"
+    },
+    "food": {
+      "intro": "三種溫泉行程搭配三樣地方風味：北投的熱拉麵、信義鄉的梅子農產，以及白河仙草埔的甕缸雞，既能暖胃，也能認識當地生活。"
+    },
+    "stay": {
+      "intro": "挑三家已查到地址及訂房資訊的溫泉旅館，分別貼近北投捷運、東埔山間與關子嶺嶺頂公園。依交通、湯泉型態及同行者需求挑住宿，不以未核實的星等排序。"
+    }
+  }
 }
