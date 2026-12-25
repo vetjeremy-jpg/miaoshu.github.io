@@ -239,6 +239,7 @@ test('live weekly issue renders all current entries and their original imagery o
   await expect(weekly).toContainText(issue.theme);
   for(let i=0;i<3;i++){
     const item=issue.items[i],card=cards.nth(i);
+    await card.scrollIntoViewIfNeeded();
     await expect(card).toContainText(item.title);
     await expect.poll(()=>card.locator('img').evaluate(im=>im.naturalWidth)).toBeGreaterThan(0);
     await expect(card).toHaveAttribute('href',item.detail);
