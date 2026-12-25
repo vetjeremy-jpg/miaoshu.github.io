@@ -253,6 +253,7 @@ test('live weekly issue renders three groups of three text cards, only one optio
     await expect(image).toHaveCount(1);await image.scrollIntoViewIfNeeded();await expect.poll(()=>image.evaluate(im=>im.naturalWidth)).toBeGreaterThan(0);
     expect(new Set(weeklyImageRequests).size).toBe(1);
   }else await expect(weekly.locator('img')).toHaveCount(0);
+  const closedWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
   for(let i=0;i<3;i++){
     const group=groups.nth(i), category=keys[i], entries=issue.items.filter(x=>x.category===category);
     expect(entries).toHaveLength(3);expect(await group.evaluate(d=>d.open)).toBe(false);
@@ -261,7 +262,9 @@ test('live weekly issue renders three groups of three text cards, only one optio
     const cards=group.locator('.weekly-card');
     for(let j=0;j<3;j++){await expect(cards.nth(j)).toContainText(entries[j].title);await expect(cards.nth(j)).toHaveAttribute('href',entries[j].detail)}
     await expect(group.locator('.weekly-browse')).toHaveAttribute('href','directory/?category='+category);
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    const width=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth,overflow:[...document.querySelectorAll('#weekly-picks,#weekly-picks *')].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().width>0).filter(e=>{const r=e.getBoundingClientRect();return r.left< -1||r.right>innerWidth+1}).map(e=>({tag:e.tagName,cls:e.className,right:e.getBoundingClientRect().right}))}));
+    expect(width.overflow,JSON.stringify(width)).toEqual([]);
+    expect(width.page,'Opening a weekly group must not increase existing page scroll width').toBeLessThanOrEqual(Math.max(closedWidth,width.viewport));
     await group.locator('summary').click();expect(await group.evaluate(d=>d.open)).toBe(false);
   }
   for(const item of issue.items){
