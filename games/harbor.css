@@ -28,7 +28,7 @@
 }
 .harbor-inactive .scene-ambience *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){
- :where(html:not(.hall-full-motion)) .scene-ambience :is(.harbor-lamp,.harbor-reel){display:none}
+ :where(html:not(.hall-full-motion)) .scene-ambience .harbor-lamp{display:none}
  :where(html:not(.hall-full-motion)) .harbor-drop{animation-duration:calc(var(--speed) * 1.6)}
  :where(html:not(.hall-full-motion)) .harbor-drop:nth-child(3n){visibility:hidden}
 }
@@ -67,18 +67,18 @@
 
 .harbor-reel-face{filter:brightness(1.11) contrast(1.09)}
 #cases{scroll-margin-top:1rem}
+/* Natural rain: short overlapping near and far streaks, consistent mild coastal wind. */
+.harbor-rain{opacity:1}
 .harbor-drop{
- position:absolute;top:0;left:var(--x);height:var(--h);width:var(--w);
- background:linear-gradient(180deg,transparent 2%,#d5e6ef90 52%,#e3eef7 89%,#c2d6e4d0 100%);
+ position:absolute;top:-10%;left:var(--x);height:var(--h);width:var(--w);
+ background:linear-gradient(180deg,transparent 2%,#abbfce32 25%,#d5e6efbd 85%,transparent);
  opacity:var(--alpha);animation:harborDrop var(--speed) var(--delay) linear infinite;
 }
-.scene[data-room="1"] .harbor-rain{opacity:.88}
-.scene[data-room="1"] .harbor-drop{
- background:linear-gradient(180deg,transparent 0%,#aec2d04a 18%,#cbdce8b0 60%,#e5f0f8 93%,transparent 100%);
-}
+@keyframes harborDrop{from{top:-10%;transform:translateX(0) rotate(-4deg)}to{top:106%;transform:translateX(9px) rotate(-4deg)}}
 @supports (height:1cqh){
- .scene[data-room="1"] .harbor-rain{container-type:size}
- .scene[data-room="1"] .harbor-drop{top:-18%;animation-name:pierStraightRain}
- @keyframes pierStraightRain{from{transform:translateY(0)}to{transform:translateY(122cqh)}}
+ .harbor-rain{container-type:size}
+ .harbor-drop{animation-name:harborWindRain}
+ @keyframes harborWindRain{from{transform:translate(0,0) rotate(-4deg)}to{transform:translate(var(--drift),116cqh) rotate(-4deg)}}
 }
-@keyframes harborDrop{from{top:-3%}to{top:103%}}
+/* User-requested small projector reels remain animated even under reduced motion;
+   all other reduced-motion behavior is unchanged. */

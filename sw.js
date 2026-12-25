@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v119';
+const CACHE='moonlit-shell-v120';
 const PAGES='moonlit-pages-v6';
 const TRAVEL_PAGES='moonlit-travel-homes-v1';
 const MAX_PAGES=24;
@@ -57,7 +57,7 @@ self.addEventListener('activate',event=>{
   caches.keys()
    .then(keys=>Promise.all(keys.filter(key=>(key.startsWith('moonlit-shell-')&&key!==CACHE)||(key.startsWith('moonlit-pages-')&&key!==PAGES)||(key.startsWith('moonlit-runtime-')&&key!==RUNTIME)).map(key=>caches.delete(key))))
    
-   .then(async()=>{const cache=await caches.open(PAGES);for(const request of await cache.keys()){const path=new URL(request.url,self.location.origin).pathname;if(path===SCOPE||path===SCOPE+'index.html'||path===SCOPE+'books/fushengsuiyue/trial-20261224.html'||path===SCOPE+'books/fushengsuiyue/fullscreen-trial-20261224.html'||path===SCOPE+'search/'||path===SCOPE+'search/index.html')await cache.delete(request)}})
+   .then(async()=>{const cache=await caches.open(PAGES);for(const request of await cache.keys()){const path=new URL(request.url,self.location.origin).pathname;if(path===SCOPE||path===SCOPE+'index.html'||path===SCOPE+'books/fushengsuiyue/trial-20261224.html'||path===SCOPE+'books/fushengsuiyue/fullscreen-trial-20261224.html'||path===SCOPE+'search/'||path===SCOPE+'search/index.html'||path===SCOPE+'games/'||path===SCOPE+'games/index.html')await cache.delete(request)}})
    .then(()=>self.clients.claim())
  );
 });
@@ -86,12 +86,13 @@ self.addEventListener('fetch',event=>{
  if(req.mode==='navigate'){
   url.hash='';
   const cameraPage=url.pathname===SCOPE+'games/camera/'||url.pathname===SCOPE+'games/camera/index.html';
+  const harborPage=url.pathname===SCOPE+'games/'||url.pathname===SCOPE+'games/index.html';
   const homepage=url.pathname===SCOPE||url.pathname===SCOPE+'index.html';
   const travelHomepage=url.pathname===SCOPE+'fun-guide/'||url.pathname===SCOPE+'fun-guide/index.html';
   const navigationCache=travelHomepage?TRAVEL_PAGES:PAGES;
   const navigate=()=>{
    let timer;
-   const network=(cameraPage||homepage||travelHomepage)?fetch(req,{cache:'no-cache'}):fetch(req);
+   const network=(cameraPage||harborPage||homepage||travelHomepage)?fetch(req,{cache:'no-cache'}):fetch(req);
    const fresh=network
     .then(res=>{
      if(res&&res.ok){
@@ -107,7 +108,7 @@ self.addEventListener('fetch',event=>{
      return Response.error();
     });
    keepAlive(event,fresh.then(()=>{}));
-   if(cameraPage)return fresh;
+   if(cameraPage||harborPage)return fresh;
    if(travelHomepage)return fresh; // Never race a stale installed travel homepage against the network.
    const cachedAfterDeadline=new Promise(resolve=>{
     timer=setTimeout(()=>{
@@ -122,7 +123,7 @@ self.addEventListener('fetch',event=>{
   // Prefetch already revalidated this exact URL. Do not download it again just
   // because the user tapped the link. Explicit reloads still check the network.
   const warm=recentlyWarmed.get(url.href);
-  const useWarm=!cameraPage&&!homepage&&!travelHomepage&&warm&&Date.now()-warm<30000&&req.cache!=='reload'&&req.cache!=='no-cache'&&req.cache!=='no-store';
+  const useWarm=!cameraPage&&!harborPage&&!homepage&&!travelHomepage&&warm&&Date.now()-warm<30000&&req.cache!=='reload'&&req.cache!=='no-cache'&&req.cache!=='no-store';
   event.respondWith(useWarm?caches.match(pageKey(req)).catch(()=>undefined).then(hit=>hit||navigate()):navigate());
   return;
  }
