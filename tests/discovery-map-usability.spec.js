@@ -175,22 +175,32 @@ test('approximate official address coordinates remain distinct from precise pins
   expect(new URL(await page.locator('#detail').getByRole('link',{name:'Apple 導航'}).getAttribute('href')).searchParams.get('destination')).toBe(a[12]);
 });
 
-test('travel home editorial category images and motion preserve mobile navigation and hidden weekly empty state',async({page})=>{
+test('travel home text-only pocket categories, single news photo and motion preserve mobile navigation and hidden weekly empty state',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.route('https://**/*',r=>r.abort());
   await page.route('**/fun-guide/weekly/current.json*',r=>r.fulfill({json:{status:'draft',items:[]}}));
   await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
-  const cat=page.locator('#pocketDirectory .category-entry-photo');
-  await expect(cat).toHaveCount(3);
+  const groups=page.locator('#pocketDirectory .pocket-groups .pocket-group');
+  await expect(groups).toHaveCount(3);
+  await expect(page.locator('#pocketDirectory img')).toHaveCount(0);
+  const cats=['food','sight','stay'], labels=['美食','景點','住宿'];
   for(let i=0;i<3;i++){
-    const a=cat.nth(i);await a.scrollIntoViewIfNeeded();
-    await expect(a.locator('img')).toHaveJSProperty('complete',true);
-    expect(await a.locator('img').evaluate(im=>im.naturalWidth>0)).toBe(true);
-    expect(await a.getAttribute('href')).toMatch(/directory\/\?category=(food|sight|stay)/);
-    await expect(a).toContainText('原創 AI 意象');
-    const box=await a.boundingBox(); expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(391);
+    const group=groups.nth(i), more=group.locator('.pocket-group-head .pd-more');
+    await group.scrollIntoViewIfNeeded();
+    await expect(group.locator('h3')).toHaveText('最新'+labels[i]);
+    await expect(more).toHaveAttribute('href','directory/?category='+cats[i]);
+    await expect(group.locator('.pocket-grid > *')).toHaveCount(3);
+    await expect(group.locator('.pocket-grid details summary').first()).toContainText('查看詳細介紹');
+    const box=await group.boundingBox(); expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(391);
   }
+  await expect(page.locator('.hero h1')).toHaveCSS('color','rgb(19, 70, 95)');
+  await expect(page.locator('.hero h1 em')).toHaveCSS('color','rgb(19, 70, 95)');
+  await expect(page.locator('#heroPhoto')).toHaveAttribute('src',/hero-v35-approved\.webp/);
+  await expect(page.locator('#directoryMapCount')).toContainText('個已定位地點');
+  const mobileOverflow=await page.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,button:document.querySelector('#explore .plain-link.pd-more').getBoundingClientRect().right,count:document.getElementById('directoryMapCount').getBoundingClientRect().right}));
+  expect(mobileOverflow.documentWidth).toBeLessThanOrEqual(mobileOverflow.width);expect(mobileOverflow.button).toBeLessThanOrEqual(mobileOverflow.width);expect(mobileOverflow.count).toBeLessThanOrEqual(mobileOverflow.width);
   const news=page.locator('#news .latest-editorial-banner');
+  await expect(page.locator('#news img')).toHaveCount(1);
   await news.scrollIntoViewIfNeeded();await expect(news.locator('img')).toHaveJSProperty('complete',true);
   expect(await news.locator('img').evaluate(im=>im.naturalWidth>0)).toBe(true);
   await expect(page.locator('#weekly-picks')).toBeHidden();
@@ -210,7 +220,7 @@ test('travel home editorial category images and motion preserve mobile navigatio
   await page.setViewportSize({width:1280,height:900});await page.emulateMedia({reducedMotion:'no-preference'});
   await expect(taste.locator('svg')).toBeVisible();await expect(town.locator('svg')).toBeVisible();
   await expect(page.locator('#news .news-tabs')).toBeVisible();
-  const desktop=await cat.first().boundingBox();expect(desktop.width).toBeGreaterThan(400);
+  const desktop=await groups.first().boundingBox();expect(desktop.width).toBeGreaterThan(400);
   const count=JSON.parse(fs.readFileSync('fun-guide/directory/manifest.json','utf8')).total;await expect(page.locator('#pocketDirectory .pd-status')).toContainText(count.toLocaleString('zh-TW'));
 });
 
