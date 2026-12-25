@@ -14,7 +14,7 @@ const foreground=[[1020,857],[1080,815],[1120,789],[1165,777],[1205,760],[1240,7
 function foregroundY(x){if(x<foreground[0][0])return H;for(let i=1;i<foreground.length;i++){const a=foreground[i-1],b=foreground[i];if(x<=b[0])return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return foreground.at(-1)[1]}
 function rgba(x,y,ch){x=clamp(x,0,CW-2);y=clamp(y,0,CH-2);const ix=x|0,iy=y|0,fx=x-ix,fy=y-iy,i=4*(iy*CW+ix)+ch,a=source[i]*(1-fx)+source[i+4]*fx,b=source[i+CW*4]*(1-fx)+source[i+CW*4+4]*fx;return a*(1-fy)+b*fy}
 function init(){const base=document.createElement('canvas');base.width=CW;base.height=CH;const c=base.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0,CW,CH);source=c.getImageData(0,0,CW,CH).data;frame=ctx.createImageData(CW,CH);
-for(let i=0;i<CH;i++)for(let j=0;j<CW;j++){const x=j/sx,y=i/sy,k=(i*CW+j)*4;let b=bounds(x),water=0,depth=0,foam=0;if(b&&y>b[0]&&y<b[1]){const up=y-b[0],down=b[1]-y;water=smooth(up/19)*smooth(down/22)*smooth((x-584)/43);depth=clamp(up/Math.max(70,b[1]-b[0]));foam=1-smooth(down/53)}let fl=-1,fm=0;for(let q=0;q<flowers.length;q++){const f=flowers[q],d=Math.hypot((x-f.x)/f.rx,(y-f.y)/f.ry),head=smooth((1-d)/.46)*smooth((941-y)/37),progress=clamp((y-f.y)/Math.max(56,f.rootY-f.y)),stalkX=f.x+(f.rootX-f.x)*progress,leafWidth=18+14*Math.sin(Math.PI*progress),stalk=y>=f.y&&y<=f.rootY?smooth((leafWidth-Math.abs(x-stalkX))/leafWidth)*smooth(progress*4)*smooth((1-progress)*5):0,m=Math.max(head,stalk*.83);if(m>fm){fm=m;fl=q}}if(fm>0.03&&y<696)fm=0;fm*=smooth((y-foregroundY(x))/12);
+for(let i=Math.floor(690*sy);i<CH;i++)for(let j=Math.floor(1100*sx);j<CW;j++){const x=j/sx,y=i/sy,k=(i*CW+j)*4;let fl=-1,fm=0;for(let q=0;q<flowers.length;q++){const f=flowers[q],d=Math.hypot((x-f.x)/f.rx,(y-f.y)/f.ry),head=smooth((1-d)/.46)*smooth((941-y)/37),progress=clamp((y-f.y)/Math.max(56,f.rootY-f.y)),stalkX=f.x+(f.rootX-f.x)*progress,leafWidth=18+14*Math.sin(Math.PI*progress),stalk=y>=f.y&&y<=f.rootY?smooth((leafWidth-Math.abs(x-stalkX))/leafWidth)*smooth(progress*4)*smooth((1-progress)*5):0,m=Math.max(head,stalk*.83);if(m>fm){fm=m;fl=q}}if(fm>0.03&&y<696)fm=0;fm*=smooth((y-foregroundY(x))/12);
 // Deform the local flower and leaf texture continuously, including the boundaries.
 if(fm>.008){points.push({j,i,k,x,y,water:0,depth:0,foam:0,fl,fm})}}
 // Cache the static per-pixel geometry and colour; avoid recomputing coordinates in every animation frame.
@@ -47,5 +47,6 @@ for(const p of points){let a=p.water,m=p.fm,dx=0,dy=0,light=1,tint=0,foamSharp=0
  const coverage=p.fl>=0?smooth(m/.12):aa;d[k+3]=Math.round(255*coverage)}
 
  ctx.putImageData(frame,0,0,Math.floor(1100*sx),Math.floor(690*sy),CW-Math.floor(1100*sx),CH-Math.floor(690*sy));out.dataset.frames=String(++count);if(count===1||count%14===0)if(status)status.textContent='正式海浪與百合微風播放中 · '+Math.floor(t)+' 秒'}
-if(img.complete&&img.naturalWidth)init();else img.addEventListener('load',init,{once:true});
+function afterPhotoPaint(){requestAnimationFrame(()=>requestAnimationFrame(init))}
+if(img.complete&&img.naturalWidth)afterPhotoPaint();else img.addEventListener('load',afterPhotoPaint,{once:true});
 })();

@@ -53,3 +53,21 @@ test('WebKit mobile approved local motion autoplays and visibly renders the thre
  for(const id of ['seaMotion','seaGold','fireMotion']){const c=page.locator('#'+id);const frame=Number(await c.getAttribute('data-frames'));await expect.poll(async()=>Number(await c.getAttribute('data-frames'))).toBeGreaterThan(frame)}
 });
 test('approved local motion revives old pause automatically without changing system preference',async({page})=>{await page.route('https://**/*',r=>r.abort());await page.emulateMedia({reducedMotion:'reduce'});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>localStorage.setItem('miaoshu.travel.motion.preference.v1','off'));await page.reload();await expect(page.locator('#travelMotionToggle')).toHaveCount(0);await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('#wallPhoto .v16-card-motion')).toBeVisible();expect(await page.evaluate(()=>matchMedia('(prefers-reduced-motion:reduce)').matches)).toBe(true);});
+
+test('cold mobile cover prioritizes original photo and starts waves without waiting on flower or sunlight initialization',async({page},testInfo)=>{
+ await page.route('https://**/*',r=>r.abort());
+ await page.addInitScript(()=>{
+   window.__travelCold={image:0,wave:null,lily:0,sun:0};
+   function check(){const x=window.__travelCold,i=document.querySelector('#heroPhoto'),w=document.querySelector('.coast-front'),l=document.querySelector('#seaMotion'),s=document.querySelector('#seaGold');if(i?.complete&&i.naturalWidth&&!x.image){x.image=performance.now();x.wave=w?getComputedStyle(w).animationPlayState:null}if(l?.dataset.frames&&!x.lily)x.lily=performance.now();if(s?.dataset.frames&&!x.sun)x.sun=performance.now();if(!x.lily||!x.sun)requestAnimationFrame(check)}
+   requestAnimationFrame(check);
+ });
+ await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
+ const photo=page.locator('#heroPhoto');await expect.poll(()=>photo.evaluate(i=>i.naturalWidth)).toBe(1672);
+ await expect(photo).toHaveAttribute('fetchpriority','high');await expect(photo).toHaveAttribute('decoding','async');
+ const src=await photo.getAttribute('src');await expect(page.locator('link[rel=preload][as=image][fetchpriority=high]')).toHaveAttribute('href',src);
+ await expect.poll(()=>page.evaluate(()=>window.__travelCold.lily)).toBeGreaterThan(0);await expect.poll(()=>page.evaluate(()=>window.__travelCold.sun)).toBeGreaterThan(0);
+ const t=await page.evaluate(()=>window.__travelCold);console.log('TRAVEL_COLD_START',JSON.stringify(t));expect(t.image).toBeGreaterThan(0);expect(t.wave).toBe('running');expect(t.lily).toBeGreaterThanOrEqual(t.image);expect(t.sun).toBeGreaterThanOrEqual(t.image);
+ const card=page.locator('.cover-photo');await card.scrollIntoViewIfNeeded();const a=await card.screenshot({animations:'allow'});await page.waitForTimeout(1450);const b=await card.screenshot({animations:'allow'});await page.waitForTimeout(1100);const c=await card.screenshot({animations:'allow'});
+ const aa=compareMotionFrames(a,b,(x,y)=>x<.22),bb=compareMotionFrames(a,c,(x,y)=>x<.22);const stats=aa.changed>bb.changed?aa:bb;expect(stats.changed).toBeGreaterThan(180);expect(stats.stableChanged).toBeLessThanOrEqual(Math.max(30,Math.floor(stats.stablePixels*.005)));
+ for(const [name,body] of [['first',a],['second',b],['third',c]])await testInfo.attach('cold-mobile-'+name,{body,contentType:'image/png'});
+});
