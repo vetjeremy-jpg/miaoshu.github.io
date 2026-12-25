@@ -99,6 +99,7 @@ test.describe('homepage performance regression contract',()=>{
       await hero.click();
       await page.waitForFunction(start=>location.hash==='#tonight'&&performance.now()-start<1000,t0);
       const heroDelay=await page.evaluate(start=>performance.now()-start,t0);
+      console.log('MOONLIT_PERF_HERO',JSON.stringify({width,heroDelay}));
       expect(heroDelay,width+'px hero interaction delay').toBeLessThanOrEqual(BUDGET.interactionMs);
 
       await page.locator('#book').scrollIntoViewIfNeeded();
@@ -110,6 +111,7 @@ test.describe('homepage performance regression contract',()=>{
       await toggle.click();
       await expect(toggle).not.toHaveAttribute('aria-expanded',before);
       const toggleDelay=await page.evaluate(start=>performance.now()-start,t1);
+      console.log('MOONLIT_PERF_SHELF',JSON.stringify({width,toggleDelay}));
       expect(toggleDelay,width+'px shelf interaction delay').toBeLessThanOrEqual(BUDGET.interactionMs);
     });
   }
