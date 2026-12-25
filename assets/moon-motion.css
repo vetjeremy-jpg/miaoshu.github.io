@@ -29,3 +29,7 @@
 }
 @keyframes sky-point-blue{0%,22%,100%{opacity:0}3%{opacity:.75}6%,10%{opacity:1}13%{opacity:.94}16%{opacity:.95}19%{opacity:.25}}
 @keyframes sky-point-white{0%,22%,100%{opacity:0}3%{opacity:.12}6%,10%{opacity:1}13%{opacity:.55}16%{opacity:0}}
+
+/* A hidden hero consumes no compositor or fallback work; scrolling back restarts the approved motion. */
+.hero[data-sky-visible="no"] .hero-galaxy-fallback{display:none!important}
+.hero[data-sky-visible="no"] .sky-point,.hero[data-sky-visible="no"] .sky-point::before,.hero[data-sky-visible="no"] .sky-point::after,.hero[data-sky-visible="no"]>.moonlight-emblem{animation-play-state:paused!important;-webkit-animation-play-state:paused!important;will-change:auto}
