@@ -35,7 +35,7 @@ function worker({cached=true,shell=false,cacheBroken=false}={}){
     respondWith:p=>result=p,waitUntil:p=>tasks.push(p)});
    return {result,finish:async()=>{for(let i=0;i<tasks.length;i++)await tasks[i]}};
   },
-  deadline:async()=>{assert.equal(timers.size,1);const timer=[...timers.values()][0];assert.equal(timer.ms,180);timer.fn();await flush()}
+  deadline:async(ms=180)=>{assert.equal(timers.size,1);const timer=[...timers.values()][0];assert.equal(timer.ms,ms);timer.fn();await flush()}
  };
 }
 
@@ -63,8 +63,23 @@ test('offline warmed navigation returns cache immediately',async()=>{
 });
 test('homepage index alias can use the installed shell during a stall',async()=>{
  const w=worker({cached:false,shell:true}),event=w.start(origin+'/miaoshu.github.io/index.html');
- await w.deadline();assert.equal(await (await event.result).text(),'home shell');
+ await w.deadline(2500);assert.equal(await (await event.result).text(),'home shell');
  w.release('new home');await event.finish();
+});
+test('Moonlit root and query launch wait for fresh network, not the old 180ms shell',async()=>{
+ for(const suffix of ['', '?v=galaxy17', 'index.html?v=galaxy17']){
+  const w=worker({cached:false,shell:true}),event=w.start(origin+'/miaoshu.github.io/'+suffix);
+  let displayed=false;event.result.then(()=>displayed=true);
+  await flush();assert.equal(displayed,false);
+  assert.equal([...w.timers.values()][0].ms,2500,'home-specific upper bound');
+  w.release('new V17 home');assert.equal(await(await event.result).text(),'new V17 home');
+  await event.finish();assert.equal(w.timers.size,0);
+ }
+});
+test('Moonlit homepage offline remains immediate and uses its installed shell',async()=>{
+ const w=worker({cached:false,shell:true}),event=w.start(origin+'/miaoshu.github.io/?v=galaxy17');
+ w.reject(Error('offline'));
+ assert.equal(await(await event.result).text(),'home shell');await event.finish();assert.equal(w.timers.size,0);
 });
 test('fast HTTP failure is not masked by old cached content',async()=>{
  const w=worker(),event=w.start();w.releaseStatus(404);
