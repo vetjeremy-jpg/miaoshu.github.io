@@ -16,3 +16,16 @@
 @keyframes galaxy-mobile-fallback{0%{mask-position:100% 0;-webkit-mask-position:100% 0}100%{mask-position:0% 0;-webkit-mask-position:0% 0}}
 @keyframes moon-mobile-fallback{0%,100%{filter:brightness(1.13) drop-shadow(0 0 3.4px #ffe1a44a) drop-shadow(0 0 7px #eeb86822)}50%{filter:brightness(1.23) drop-shadow(0 0 9px #ffe1a4a0) drop-shadow(0 0 14px #eeb86850)}}
 
+
+/* Opacity-only mobile star layers: the same small original points and colour sequence.
+   Static shapes and shadows are rasterized once; only their transparency is animated. */
+@media(max-width:700px){
+ .hero-starfield .sky-point{background:#07131f;opacity:.90;box-shadow:none;animation:none!important;-webkit-animation:none!important;will-change:auto}
+ .hero-starfield .sky-point::before,.hero-starfield .sky-point::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;will-change:opacity;opacity:0;animation-delay:var(--delay)!important;-webkit-animation-delay:var(--delay)!important}
+ .hero-starfield .sky-point::before{background:#4b9aea;box-shadow:0 0 .65px #8ac5ff;animation:sky-point-blue 8.1s linear infinite!important;animation-delay:var(--delay)!important;-webkit-animation:sky-point-blue 8.1s linear infinite!important;-webkit-animation-delay:var(--delay)!important}
+ .hero-starfield .sky-point::after{background:var(--white,#fff);box-shadow:0 0 1.06px #f1f7ff,0 0 2px #c9e4ff85;animation:sky-point-white 8.1s linear infinite!important;animation-delay:var(--delay)!important;-webkit-animation:sky-point-white 8.1s linear infinite!important;-webkit-animation-delay:var(--delay)!important}
+ .hero[data-canvas-running="pending"] .hero-galaxy-fallback{display:none}
+ .hero[data-canvas-running="pending"]>.moonlight-emblem{animation:none!important;-webkit-animation:none!important}
+}
+@keyframes sky-point-blue{0%,22%,100%{opacity:0}3%{opacity:.75}6%,10%{opacity:1}13%{opacity:.94}16%{opacity:.95}19%{opacity:.25}}
+@keyframes sky-point-white{0%,22%,100%{opacity:0}3%{opacity:.12}6%,10%{opacity:1}13%{opacity:.55}16%{opacity:0}}

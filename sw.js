@@ -22,8 +22,8 @@ const SHELL=[
  SCOPE+'assets/mobile-safety.css?v=20261004-books1'
 ];
 const LAZY_ASSETS=[
- SCOPE+'assets/moon-motion.css?v=20261225-v17',
- SCOPE+'assets/moon-motion.js?v=20261225-v17-perf1',
+ SCOPE+'assets/moon-motion.css?v=20261225-v17-perf2',
+ SCOPE+'assets/moon-motion.js?v=20261225-v17-perf2',
  SCOPE+'assets/icons/icon-192.png',
  SCOPE+'assets/icons/icon-512.png',
  SCOPE+'assets/icons/moonlit-goldcat-192-1224.png',
