@@ -381,7 +381,7 @@ body:not([data-book-id]) > header.hero .homepage-shortcuts a:active {
 }
 
 /* The hero jump to Tonight is immediate; keep other anchor motion unchanged. */
-html:has(:is(#tonight,#book):target){scroll-behavior:auto}
+@media(min-width:701px){html:has(:is(#tonight,#book):target){scroll-behavior:auto}}
 
 /* Homepage library metrics: live destinations with readable, touch-friendly targets. */
 body:not([data-book-id]) > header.hero .hero-index {
