@@ -1,0 +1,11 @@
+.wall .light{position:absolute;pointer-events:none;background-image:url(town-photo13.webp?v=20261224-photo13);background-repeat:no-repeat;animation:glint 4.5s ease-in-out infinite;mask-image:radial-gradient(ellipse 48% 47% at 47% 52%,#000 7%,rgba(0,0,0,.94) 46%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 48% 47% at 47% 52%,#000 7%,rgba(0,0,0,.94) 46%,transparent 100%);mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat;transform-origin:48% 53%}
+.light.a{left:13.7%;top:19.2%;width:3.5%;height:4.6%;background-size:2857.1429% 2173.9130%;background-position:14.1969% 20.1258%}
+.light.b{left:10.55%;top:34.1%;width:3.2%;height:5.0%;background-size:3125% 2000%;background-position:10.89876% 35.8947%;animation-delay:-1.8s;animation-duration:5.1s}
+@keyframes glint{0%,100%{filter:brightness(.46);opacity:1;transform:translate(0,0) scale(.91)}35%{filter:brightness(2.35);opacity:1;transform:translate(1.35px,-1.1px) scale(1.13)}70%{filter:brightness(1.15);opacity:1;transform:translate(-.85px,1.1px) scale(1.01)}}.wave-rise{animation:waveRise 5.7s ease-in-out infinite;transform-box:view-box}.wave-rise.front{animation-duration:6.2s;animation-delay:-1.9s}.wave-rise.edge{animation-duration:7.1s;animation-delay:-3.7s}@keyframes waveRise{0%,100%{transform:translateY(0px)}35%{transform:translateY(-1.8px)}72%{transform:translateY(1.1px)}}
+
+.cover-photo .v16-hero-motion{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:3}
+#heroPhoto[hidden]~.v16-hero-motion{display:none}
+.v16-card-motion{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;transition:transform .3s ease}
+.inspiration-card:hover .v16-card-motion{transform:scale(1.04)}
+.v16-card-content{position:absolute;left:50%;top:50%;width:1080px;height:720px;transform-origin:center;pointer-events:none}
+.v16-card-content canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
