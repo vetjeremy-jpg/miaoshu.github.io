@@ -1,8 +1,9 @@
-const CACHE='moonlit-shell-v121';
+const CACHE='moonlit-shell-v122';
 const PAGES='moonlit-pages-v6';
 const TRAVEL_PAGES='moonlit-travel-homes-v1';
 const MAX_PAGES=24;
 const NAVIGATION_TIMEOUT=180;
+const HOME_NAVIGATION_TIMEOUT=2500;
 const RUNTIME='moonlit-runtime-v1';
 const SKY_ASSETS=new Set(['milky-way-bardon-desktop.webp','milky-way-bardon-mobile.webp','milky-way-eso-panorama-desktop.webp','milky-way-eso-panorama-mobile.webp','moonlit-galaxy-1224-desktop.webp','moonlit-galaxy-1224-mobile.webp','moonlit-galaxy-1224-tall-desktop.webp','moonlit-galaxy-1224-tall-mobile.webp','moonlit-galaxy-1224-deep-desktop.webp','moonlit-galaxy-1224-deep-mobile.webp','moonlit-galaxy-1224-narrow-desktop.webp','moonlit-galaxy-1224-narrow-mobile.webp','moonlit-lower-stars-photographic.webp','moonlit-galaxy-1224-native-lossless.webp','moonlit-galaxy-1224-cloud-depth-lossless.webp']);
 
@@ -112,13 +113,14 @@ self.addEventListener('fetch',event=>{
    keepAlive(event,fresh.then(()=>{}));
    if(cameraPage||harborPage)return fresh;
    if(travelHomepage)return fresh; // Never race a stale installed travel homepage against the network.
+   // The Moonlit launch page prefers the network for 2.5s; a genuine outage still uses the warmed page/shell.
    const cachedAfterDeadline=new Promise(resolve=>{
     timer=setTimeout(()=>{
      caches.match(pageKey(req)).then(async hit=>{
       if(!hit&&(url.pathname===SCOPE||url.pathname===SCOPE+'index.html'))hit=await caches.match(SCOPE);
       if(hit)resolve(hit); // Cache misses keep waiting for the network.
      }).catch(()=>{});
-    },NAVIGATION_TIMEOUT);
+    },homepage?HOME_NAVIGATION_TIMEOUT:NAVIGATION_TIMEOUT);
    });
    return Promise.race([fresh,cachedAfterDeadline]).finally(()=>clearTimeout(timer));
   };

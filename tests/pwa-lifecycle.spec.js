@@ -326,3 +326,116 @@ test('installed Moonlit travel homepage revalidates online and keeps scoped offl
  await expect(page.locator('body')).not.toContainText('STALE_TRAVEL_HOME');
  await context.setOffline(false);
 });
+
+test('P0 installed Moonlit homepage prefers a newer V17 page over a slow-network stale cache, retains offline fallback and reconnects @p0',async({page,context,browser,browserName})=>{
+ test.skip(browserName!=='chromium','Deterministic old-service-worker migration regression uses Chromium.');
+ test.setTimeout(90000);
+ const {createServer}=require('node:http');
+ const {readFile}=require('node:fs/promises');
+ const {readFileSync}=require('node:fs');
+ const {resolve,extname}=require('node:path');
+ const scope='/miaoshu.github.io/',root=resolve(__dirname,'..');
+ const newWorker=readFileSync(resolve(root,'sw.js'),'utf8');
+ // Reconstruct the preceding exact network/cache policy from the current worker;
+ // the fixture differs only by the shell version and original 180ms homepage race.
+ const oldWorker=newWorker.replace("moonlit-shell-v122","moonlit-shell-v121")
+   .replace("const HOME_NAVIGATION_TIMEOUT=2500;\n","")
+   .replace("homepage?HOME_NAVIGATION_TIMEOUT:NAVIGATION_TIMEOUT","NAVIGATION_TIMEOUT");
+ expect(oldWorker).not.toBe(newWorker);
+ expect(oldWorker).not.toContain('homepage?HOME_NAVIGATION_TIMEOUT');
+ const stale='<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>舊月光首頁</title></head><body>STALE_MOONLIT_HOME<script>navigator.serviceWorker.register("/miaoshu.github.io/sw.js",{scope:"/miaoshu.github.io/"})</script></body></html>';
+ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.woff':'font/woff','.woff2':'font/woff2'};
+ let newerHtml=false,newerWorker=false,homeRequests=0,delay=0;
+ const server=createServer(async(req,res)=>{
+   const url=new URL(req.url,'http://127.0.0.1');
+   const path=url.pathname;
+   if(!path.startsWith(scope)){res.writeHead(404);return res.end();}
+   res.setHeader('Cache-Control','no-store');
+   if(path===scope+'sw.js'){res.setHeader('Content-Type',types['.js']);return res.end(newerWorker?newWorker:oldWorker);}
+   if(path===scope||path===scope+'index.html'){
+      homeRequests++;
+      if(delay)await new Promise(done=>setTimeout(done,delay));
+      res.setHeader('Content-Type',types['.html']);
+      return res.end(newerHtml?await readFile(resolve(root,'index.html')):stale);
+   }
+   try {
+     let relative=decodeURIComponent(path.slice(scope.length));
+     if(relative.endsWith('/'))relative+='index.html';
+     const file=resolve(root,relative);
+     if(!file.startsWith(root+'/')){res.writeHead(403);return res.end();}
+     res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');
+     res.end(await readFile(file));
+   }catch{res.writeHead(404);res.end();}
+ });
+ await new Promise((done,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',done);});
+ const home='http://127.0.0.1:'+server.address().port+scope;
+ const seed=async()=>page.evaluate(async stale=>{
+   const c=await caches.open('moonlit-pages-v6');
+   const url=new URL('/miaoshu.github.io/',location.origin);
+   for(const href of [url.href,url.href+'index.html']){
+     const key=new Request(href,{headers:{accept:'text/html'}});
+     await c.put(key,new Response(stale,{headers:{'content-type':'text/html'}}));
+   }
+ },stale);
+ const assertMotion=async p=>{
+   await expect(p.locator('#moonMotion')).toHaveCount(1);
+   await expect(p.locator('body')).not.toContainText('STALE_MOONLIT_HOME');
+   await expect.poll(()=>p.locator('#moonMotion').getAttribute('data-frames'),{timeout:15000}).not.toBeNull();
+   const first=Number(await p.locator('#moonMotion').getAttribute('data-frames'));
+   await expect.poll(async()=>Number(await p.locator('#moonMotion').getAttribute('data-frames')),{timeout:10000}).toBeGreaterThan(first);
+   await expect(p.locator('#moonLive')).toHaveCount(0);
+   await expect(p.locator('.moonlit-site-network a')).toHaveCount(2);
+ };
+ let newcomer;
+ try {
+   await page.setViewportSize({width:390,height:932});
+   await page.goto(home,{waitUntil:'domcontentloaded'});
+   expect((await waitForControl(page)).controlled).toBe(true);
+   await page.reload({waitUntil:'domcontentloaded'});
+   await expect(page.locator('body')).toContainText('STALE_MOONLIT_HOME');
+   await seed();
+   // Real network delay occurs in the local HTTP server, not in mocked fetch or a timer-only worker simulation.
+   newerHtml=true;delay=450;
+   await page.goto(home+'?v=old-worker-repro',{waitUntil:'domcontentloaded'});
+   await expect(page.locator('body')).toContainText('STALE_MOONLIT_HOME');
+   // New worker is now available; verify a genuine browser update and activation.
+   newerWorker=true;
+   await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();const changed=new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(new Error('wait for new worker controller timed out')),15000);navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timeout);resolve();},{once:true});});await Promise.all([reg.update(),changed]);});
+   await expect.poll(()=>page.evaluate(async()=>{const keys=await caches.keys();return keys.includes('moonlit-shell-v122')&&!keys.includes('moonlit-shell-v121');}),{timeout:15000}).toBe(true);
+   await expect.poll(()=>page.evaluate(()=>Boolean(navigator.serviceWorker.controller)),{timeout:15000}).toBe(true);
+   // Seed a stale warmed document even after activation, representing the exact future-update case.
+   // Both old launch URL forms must receive fresh HTML on their first navigation, including a 450ms network.
+   await seed();
+   await page.goto(home,{waitUntil:'domcontentloaded'});
+   await assertMotion(page);
+   await seed();
+   await page.goto(home+'index.html?v=slow-fresh-launch',{waitUntil:'domcontentloaded'});
+   await assertMotion(page);
+   // Confirm canonical root is warmed with the current document before offline navigation.
+   await page.goto(home+'?v=warm-current',{waitUntil:'domcontentloaded'});
+   await assertMotion(page);
+   await expect.poll(()=>page.evaluate(async()=>{const c=await caches.open('moonlit-pages-v6');const r=await c.match(new Request(new URL('/miaoshu.github.io/',location.origin),{headers:{accept:'text/html'}}));return !!r&&(await r.text()).includes('id="moonMotion"');}),{timeout:10000}).toBe(true);
+   const beforeOffline=homeRequests;
+   await context.setOffline(true);
+   try {
+     await page.goto(home,{waitUntil:'domcontentloaded'});
+     await expect(page.locator('#moonMotion')).toHaveCount(1);
+     await expect(page.locator('body')).not.toContainText('STALE_MOONLIT_HOME');
+     expect(homeRequests).toBe(beforeOffline);
+   }finally{await context.setOffline(false);}
+   await seed();
+   await page.goto(home+'?v=reconnected',{waitUntil:'domcontentloaded'});
+   await assertMotion(page);
+   expect(homeRequests).toBeGreaterThan(beforeOffline);
+   // An entirely new visitor remains fresh without relying on installed caches.
+   newcomer=await browser.newContext({viewport:{width:390,height:932}});
+   const fresh=await newcomer.newPage();
+   await fresh.goto(home,{waitUntil:'domcontentloaded'});
+   await assertMotion(fresh);
+ }finally{
+   await context.setOffline(false);
+   await newcomer?.close();
+   await page.close();
+   await new Promise(done=>{server.close(done);server.closeAllConnections?.();});
+ }
+});
