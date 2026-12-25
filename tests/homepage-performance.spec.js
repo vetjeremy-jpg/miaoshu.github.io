@@ -36,7 +36,8 @@ test.describe('homepage performance regression contract',()=>{
       await page.setViewportSize({width,height:932});
 
       await page.addInitScript(()=>{
-        window.__moonlitPerf={lcp:0,cls:0};
+        window.__moonlitPerf={lcp:0,cls:0,longTasks:[]};
+        try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.__moonlitPerf.longTasks.push({start:Math.round(e.startTime),duration:Math.round(e.duration)})}).observe({type:'longtask',buffered:true})}catch{}
         new PerformanceObserver(list=>{
           const entries=list.getEntries();
           if(entries.length) window.__moonlitPerf.lcp=entries[entries.length-1].startTime;
@@ -99,6 +100,7 @@ test.describe('homepage performance regression contract',()=>{
       await hero.click();
       await page.waitForFunction(start=>location.hash==='#tonight'&&performance.now()-start<1000,t0);
       const heroDelay=await page.evaluate(start=>performance.now()-start,t0);
+      console.log('[HOME PERF BASELINE]',JSON.stringify(await page.evaluate(({width,t0,heroDelay})=>({width,t0,heroDelay,canvas:[document.querySelector('#moonMotion')?.width,document.querySelector('#moonMotion')?.height],heroHeight:document.querySelector('.hero')?.clientHeight,canvasRunning:document.querySelector('.hero')?.dataset.canvasRunning,longTasks:window.__moonlitPerf.longTasks.filter(e=>e.start+e.duration>t0-1000)}),{width,t0,heroDelay})));
       expect(heroDelay,width+'px hero interaction delay').toBeLessThanOrEqual(BUDGET.interactionMs);
 
       await page.locator('#book').scrollIntoViewIfNeeded();
@@ -110,6 +112,7 @@ test.describe('homepage performance regression contract',()=>{
       await toggle.click();
       await expect(toggle).not.toHaveAttribute('aria-expanded',before);
       const toggleDelay=await page.evaluate(start=>performance.now()-start,t1);
+      console.log('[SHELF PERF BASELINE]',JSON.stringify(await page.evaluate(({width,t1,toggleDelay})=>({width,t1,toggleDelay,canvasRunning:document.querySelector('.hero')?.dataset.canvasRunning,skyVisible:document.querySelector('.hero')?.dataset.skyVisible,longTasks:window.__moonlitPerf.longTasks.filter(e=>e.start+e.duration>t1-1000)}),{width,t1,toggleDelay})));
       expect(toggleDelay,width+'px shelf interaction delay').toBeLessThanOrEqual(BUDGET.interactionMs);
     });
   }
