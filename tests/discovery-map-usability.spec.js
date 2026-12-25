@@ -365,3 +365,15 @@ async function validateWaveTravel(page){
 
 test('Chromium mobile offshore crests advance continuously and wall glints stay anchored',async({page})=>{await page.route('https://**/*',r=>r.abort());await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('#travelMotionToggle')).toHaveCount(0);await validateWaveTravel(page);await page.reload();await expect(page.locator('#heroCoastMotion')).toBeVisible();});
 test('approved local motion autoplays despite prior saved pause, without changing system preference',async({page})=>{await page.route('https://**/*',r=>r.abort());await page.emulateMedia({reducedMotion:'reduce'});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>localStorage.setItem('miaoshu.travel.motion.preference.v1','off'));await page.reload();await expect(page.locator('#travelMotionToggle')).toHaveCount(0);await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('#wallPhoto .v16-card-motion')).toBeVisible();expect(await page.evaluate(()=>({system:matchMedia('(prefers-reduced-motion:reduce)').matches}))).toEqual({system:true});});
+
+test('desktop travel cover spans the viewport without crop while the mobile layout remains intact',async({page})=>{
+ await page.route('https://**/*',r=>r.abort());
+ for(const width of [1280,1024,900,390]){
+  await page.setViewportSize({width,height:900});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
+  await expect.poll(()=>page.locator('#heroPhoto').evaluate(i=>i.naturalWidth)).toBe(1672);
+  const b=await page.evaluate(()=>{const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom}};return {image:box('#heroPhoto'),copy:box('.hero-copy'),svg:box('#heroCoastMotion'),lily:box('#seaMotion'),sun:box('#seaGold'),caption:box('.hero-photo-caption'),fit:getComputedStyle(document.querySelector('#heroPhoto')).objectFit,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}});
+  expect(b.scroll).toBeLessThanOrEqual(width+1);
+  for(const layer of [b.svg,b.lily,b.sun]){for(const key of ['x','y','w','h'])expect(Math.abs(layer[key]-b.image[key])).toBeLessThanOrEqual(1)}
+  if(width>900){expect(b.image.x).toBeCloseTo(0,0);expect(Math.abs(b.image.w-b.client)).toBeLessThanOrEqual(1);expect(Math.abs(b.image.h-b.image.w*941/1672)).toBeLessThanOrEqual(1);expect(b.fit).toBe('contain');expect(b.image.y).toBeGreaterThan(b.copy.b);expect(b.caption.y).toBeGreaterThanOrEqual(b.image.b)}else{expect(b.fit).toBe('cover');expect(b.image.w).toBeLessThan(b.client);if(width===390)expect(b.image.h).toBe(195)}
+ }
+});

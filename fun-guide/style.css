@@ -101,3 +101,20 @@ body #plan .source-panel{background:#fff7da;border-color:#e0b55a}
   #explore .map-box > .plain-link.pd-more{max-width:100%;min-width:0;flex-wrap:wrap;white-space:normal;overflow-wrap:anywhere;gap:.15rem .4rem}
   #explore #directoryMapCount{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 }
+
+/* Desktop only: show the approved V35 artwork at its complete original aspect ratio.
+   All original SVG/Canvas overlays share the photograph's bounds. */
+@media(min-width:901px){
+ body .hero{display:grid;grid-template-columns:minmax(0,1fr);min-height:0;overflow:visible;gap:21px;border:0;background:transparent;box-shadow:none;border-radius:0}
+ body .hero-copy{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto auto auto;gap:8px clamp(24px,4vw,60px);padding:32px 40px;align-items:center;align-self:stretch;border-radius:20px;box-shadow:0 0 0 2px #4babc7,0 13px 34px #3e8da42a}
+ body .hero-copy .stamp{grid-column:1;grid-row:1;align-self:end;margin:0;white-space:normal}
+ body .hero-copy h1{grid-column:1;grid-row:2;align-self:center;margin:0;font-size:clamp(2.3rem,3.7vw,3.4rem)}
+ body .hero-copy p{grid-column:1;grid-row:3;margin:0;align-self:start}
+ body .hero-copy .hero-search{grid-column:2;grid-row:1;align-self:end;margin:0}
+ body .hero-copy .hero-actions{grid-column:2;grid-row:2;align-self:center;margin:0}
+ body .hero-copy .sister-sites{grid-column:2;grid-row:3;align-self:start;margin:0}
+ body .hero .cover-photo{min-height:0;height:auto;aspect-ratio:1672/941;width:calc(100vw - var(--travel-scrollbar,0px));max-width:none;margin:0 0 0 calc((100% - (100vw - var(--travel-scrollbar,0px)))/2);border-radius:0;overflow:hidden}
+ body .hero .cover-photo img{width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:1672/941;object-fit:contain;object-position:center;display:block}
+ body .hero .cover-photo .hero-coast-motion,body .hero .cover-photo .v16-hero-motion{position:absolute;inset:0;width:100%;height:100%}
+ body .hero-photo-caption{width:100%;margin:9px 0 0;text-align:center}
+}

@@ -1,0 +1,1 @@
+(()=>{const fit=()=>document.documentElement.style.setProperty('--travel-scrollbar',Math.max(0,window.innerWidth-document.documentElement.clientWidth)+'px');fit();window.addEventListener('resize',fit,{passive:true});window.addEventListener('load',fit,{once:true})})();
