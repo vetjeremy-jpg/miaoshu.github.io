@@ -112,7 +112,7 @@ for (const reducedMotion of ['reduce','no-preference']) {
      await expect(faces).toHaveCount(2);
      await expect(faces.nth(0)).toBeVisible();await expect(faces.nth(1)).toBeVisible();
      const before=await faces.evaluateAll(es=>es.map(e=>getComputedStyle(e).transform));
-     await expect.poll(async()=>faces.evaluateAll(es=>es.map((e,i)=>getComputedStyle(e).animationName==='harborReel'&&getComputedStyle(e).animationPlayState==='running'&&getComputedStyle(e).transform!==before[i]))).toEqual([true,true]);
+     await expect.poll(async()=>faces.evaluateAll((es,previous)=>es.map((e,i)=>getComputedStyle(e).animationName==='harborReel'&&getComputedStyle(e).animationPlayState==='running'&&getComputedStyle(e).transform!==previous[i]),before)).toEqual([true,true]);
     }
    }
    await page.locator('#back').click();
