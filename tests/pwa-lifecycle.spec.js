@@ -317,7 +317,7 @@ test('installed Moonlit travel homepage revalidates online and keeps scoped offl
  await resetMoonlitPwa(page);await page.reload({waitUntil:'load'});await waitForControl(page);
  await page.evaluate(async()=>{const c=await caches.open('moonlit-pages-v6');const url=new URL('fun-guide/',location.href);await c.put(new Request(url.href,{headers:{accept:'text/html'}}),new Response('<html><body>STALE_TRAVEL_HOME</body></html>',{headers:{'Content-Type':'text/html'}}));});
  await page.goto('fun-guide/?v=motion-v4',{waitUntil:'domcontentloaded'});
- await expect(page.locator('#heroCoastMotion')).toHaveCount(1);await expect(page.locator('#travelMotionToggle')).toBeVisible();
+ await expect(page.locator('#heroCoastMotion')).toHaveCount(1);await expect(page.locator('#travelMotionToggle')).toHaveCount(0);await expect(page.locator('#seaGold')).toBeVisible();
  await expect(page.locator('body')).not.toContainText('STALE_TRAVEL_HOME');
  await expect.poll(()=>page.evaluate(async()=>{const c=await caches.open('moonlit-travel-homes-v1');return (await c.keys()).some(r=>new URL(r.url).pathname.endsWith('/fun-guide/'));})).toBe(true);
  await context.setOffline(true);

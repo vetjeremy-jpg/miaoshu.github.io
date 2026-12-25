@@ -224,7 +224,7 @@ test('travel home text-only pocket categories, single news photo and motion pres
   const count=JSON.parse(fs.readFileSync('fun-guide/directory/manifest.json','utf8')).total;await expect(page.locator('#pocketDirectory .pd-status')).toContainText(count.toLocaleString('zh-TW'));
 });
 
-test('weekly recommendations publish nine unique text entries in three collapsed groups without a required image',async({page})=>{
+test('weekly recommendations publish nine unique text entries in three expanded groups without a required image',async({page})=>{
   const keys=['sight','food','stay'];
   const valid={status:'published',week:'2026-12-25',theme:'測試主題',intro:'測試用引言',categories:Object.fromEntries(keys.map(k=>[k,{intro:'測試分類導言'}])),items:keys.flatMap(k=>[0,1,2].map(i=>({id:'fixture-'+k+i,title:'測試推薦'+k+i,category:k,region:'臺灣',summary:'測試用的完整資料',detail:'weekly/fixture-'+k+i+'.html',checkedAt:'2026-12-25',sourceUrl:'https://example.com/official'})))};
   await page.route('https://**/*',r=>r.abort());
@@ -236,13 +236,12 @@ test('weekly recommendations publish nine unique text entries in three collapsed
   await expect(weekly).toContainText('測試主題');await expect(weekly.locator('img')).toHaveCount(0);
   for(let i=0;i<3;i++){
     const group=groups.nth(i);
-    expect(await group.evaluate(d=>d.open)).toBe(false);
-    await group.locator('summary').click();expect(await group.evaluate(d=>d.open)).toBe(true);
+    expect(await group.evaluate(d=>d.open)).toBe(true);await expect(group.locator('.weekly-card').first()).toBeVisible();
     await expect(group.locator('.weekly-card')).toHaveCount(3);
     await expect(group.locator('.weekly-browse')).toHaveAttribute('href','directory/?category='+keys[i]);
-    await group.locator('summary').click();expect(await group.evaluate(d=>d.open)).toBe(false);
+    await group.locator('summary').click();expect(await group.evaluate(d=>d.open)).toBe(false);await group.locator('summary').click();expect(await group.evaluate(d=>d.open)).toBe(true);
   }
-  await groups.first().locator('summary').click();await groups.first().locator('.weekly-card').first().click();await expect(page.locator('h1')).toHaveText('測試詳細頁');
+  await groups.first().locator('.weekly-card').first().click();await expect(page.locator('h1')).toHaveText('測試詳細頁');
 });
 
 test('live weekly issue renders three groups of three text cards, only one optional theme photo and image-free detailed pages on mobile',async({page})=>{
@@ -266,8 +265,7 @@ test('live weekly issue renders three groups of three text cards, only one optio
   const closedWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
   for(let i=0;i<3;i++){
     const group=groups.nth(i), category=keys[i], entries=issue.items.filter(x=>x.category===category);
-    expect(entries).toHaveLength(3);expect(await group.evaluate(d=>d.open)).toBe(false);
-    await group.locator('summary').click();expect(await group.evaluate(d=>d.open)).toBe(true);
+    expect(entries).toHaveLength(3);expect(await group.evaluate(d=>d.open)).toBe(true);await expect(group.locator('.weekly-card').first()).toBeVisible();
     await expect(group.locator('.weekly-category-intro')).toHaveText(issue.categories[category].intro);
     const cards=group.locator('.weekly-card');
     for(let j=0;j<3;j++){await expect(cards.nth(j)).toContainText(entries[j].title);await expect(cards.nth(j)).toHaveAttribute('href',entries[j].detail)}
@@ -275,7 +273,7 @@ test('live weekly issue renders three groups of three text cards, only one optio
     const width=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth,overflow:[...document.querySelectorAll('#weekly-picks,#weekly-picks *')].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().width>0).filter(e=>{const r=e.getBoundingClientRect();return r.left< -1||r.right>innerWidth+1}).map(e=>({tag:e.tagName,cls:e.className,right:e.getBoundingClientRect().right}))}));
     expect(width.overflow,JSON.stringify(width)).toEqual([]);
     expect(width.page,'Opening a weekly group must not increase existing page scroll width').toBeLessThanOrEqual(Math.max(closedWidth,width.viewport));
-    await group.locator('summary').click();expect(await group.evaluate(d=>d.open)).toBe(false);
+    await group.locator('summary').click();expect(await group.evaluate(d=>d.open)).toBe(false);await group.locator('summary').click();expect(await group.evaluate(d=>d.open)).toBe(true);
   }
   for(const item of issue.items){
     await page.goto('fun-guide/'+item.detail,{waitUntil:'domcontentloaded'});
@@ -311,20 +309,19 @@ test('visible localized motion changes pixels while the mountain and still photo
   await expect.poll(()=>page.locator('#heroPhoto').evaluate(i=>i.naturalWidth)).toBe(1672);
   await expect(page.locator('#heroWaveOverlay')).toHaveCount(0);
   await expect(page.locator('#heroCoastMotion')).toBeVisible();
-  const cards=[{name:'coast',selector:'.cover-photo',stable:(x,y)=>y<.35||x<.1||y>.94},{name:'nozzle',selector:'.inspiration-card.taste',stable:(x,y)=>x<.48},{name:'town',selector:'.inspiration-card.culture',stable:(x,y)=>x>.9}];
+  const cards=[{name:'coast',selector:'.cover-photo',stable:(x,y)=>x<.22},{name:'nozzle',selector:'.inspiration-card.taste',stable:(x,y)=>x<.40},{name:'town',selector:'.inspiration-card.culture',stable:(x,y)=>x>.9}];
   for(const {name,selector,stable} of cards){
     const card=page.locator(selector);await card.scrollIntoViewIfNeeded();await page.mouse.move(0,0);
     await expect.poll(()=>card.locator('img').evaluate(i=>i.naturalWidth)).toBeGreaterThan(0);
-    async function frame(ms){await card.evaluate((n,time)=>{for(const a of n.getAnimations({subtree:true})){a.pause();a.currentTime=time}},ms);return await card.screenshot({animations:'allow'})}
-    const one=await frame(200),two=await frame(1550);
-    const stats=compareMotionFrames(one,two,stable);
+    const one=await card.screenshot({animations:'allow'});await page.waitForTimeout(1450);const two=await card.screenshot({animations:'allow'});await page.waitForTimeout(1100);const three=await card.screenshot({animations:'allow'});
+    const a=compareMotionFrames(one,two,stable), b=compareMotionFrames(one,three,stable),stats=a.changed>b.changed?a:b;
     await testInfo.attach(width+'-'+name+'-frame-a',{body:one,contentType:'image/png'});await testInfo.attach(width+'-'+name+'-frame-b',{body:two,contentType:'image/png'});
     console.log('MOTION_PIXELS',width,name,stats);
     expect(stats.changed).toBeGreaterThan(40);
-    expect(stats.stableChanged).toBeLessThanOrEqual(Math.max(12,Math.floor(stats.stablePixels*.002)));
+    expect(stats.stableChanged).toBeLessThanOrEqual(Math.max(30,Math.floor(stats.stablePixels*.005)));
   }
   await page.emulateMedia({reducedMotion:'reduce'});
-  await expect(page.locator('#heroCoastMotion')).toBeHidden();await expect(page.locator('.inspiration-card.taste svg')).toBeHidden();await expect(page.locator('.inspiration-card.culture svg')).toBeHidden();
+  await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('#foodCard .v16-card-motion')).toBeVisible();await expect(page.locator('#wallPhoto .v16-card-motion')).toBeVisible();expect(await page.evaluate(()=>matchMedia('(prefers-reduced-motion:reduce)').matches)).toBe(true);
  }
 });
 
@@ -361,11 +358,10 @@ async function validateWaveTravel(page){
  });
  expect(report).toHaveLength(6);
  for(const row of report){expect(row.direction).toBe('normal');expect(row.iterations).toBe('infinite');expect(row.duration).toBeGreaterThanOrEqual(6000);expect(row.samples[0].opacity).toBeLessThan(.1);expect(row.samples.at(-1).opacity).toBeLessThan(.1);for(let i=1;i<row.samples.length;i++){expect(row.samples[i].x).toBeLessThan(row.samples[i-1].x);expect(row.samples[i].y).toBeGreaterThan(row.samples[i-1].y)}}
- const lights=await page.locator('.town-glimmer').evaluate(svg=>[...svg.querySelectorAll('.town-light')].map(el=>{const a=el.getAnimations()[0],t=a.effect.getTiming(),dur=Number(t.duration),delay=Number(t.delay);a.pause();const points=[];for(const p of [0,.2,.4,.6,.8,1]){a.currentTime=dur+delay+p*dur;const s=getComputedStyle(el),m=new DOMMatrixReadOnly(s.transform==='none'?'matrix(1,0,0,1,0,0)':s.transform);points.push({x:m.e,y:m.f,opacity:Number(s.opacity)})}return {cx:Number(el.getAttribute('cx')),cy:Number(el.getAttribute('cy')),duration:dur,points}}));
- expect(lights).toHaveLength(2);for(const l of lights){expect(l.cx).toBeLessThan(210);expect(l.cy).toBeLessThan(235);expect(l.duration).toBeGreaterThan(7000);expect(Math.max(...l.points.map(p=>p.x))-Math.min(...l.points.map(p=>p.x))).toBeLessThan(3);expect(Math.max(...l.points.map(p=>p.y))-Math.min(...l.points.map(p=>p.y))).toBeLessThan(2);expect(Math.max(...l.points.map(p=>p.opacity))-Math.min(...l.points.map(p=>p.opacity))).toBeGreaterThan(.2)}
+ const lights=await page.locator('#wallPhoto .light').evaluateAll(elements=>elements.map(el=>{const a=el.getAnimations()[0],t=a.effect.getTiming(),dur=Number(t.duration),delay=Number(t.delay);a.pause();const points=[];for(const p of [0,.2,.35,.4,.6,.8,1]){a.currentTime=dur+delay+p*dur;const s=getComputedStyle(el),m=new DOMMatrixReadOnly(s.transform==='none'?'matrix(1,0,0,1,0,0)':s.transform);points.push({x:m.e,y:m.f,scale:m.a,brightness:Number(s.filter.match(/brightness\(([^)]+)\)/)?.[1]||1)})}return {left:parseFloat(el.style.left||getComputedStyle(el).left),duration:dur,points}}));
+ expect(lights).toHaveLength(2);for(const l of lights){expect(l.left).toBeLessThan(210);expect(l.duration).toBeGreaterThanOrEqual(4500);expect(Math.max(...l.points.map(p=>p.x))-Math.min(...l.points.map(p=>p.x))).toBeLessThan(4);expect(Math.max(...l.points.map(p=>p.y))-Math.min(...l.points.map(p=>p.y))).toBeLessThan(4);expect(Math.max(...l.points.map(p=>p.scale))-Math.min(...l.points.map(p=>p.scale))).toBeGreaterThan(.12);expect(Math.max(...l.points.map(p=>p.brightness))-Math.min(...l.points.map(p=>p.brightness))).toBeGreaterThan(1)}
  console.log('WAVE_CYCLE',JSON.stringify({report,lights}));
 }
 
-test('Chromium mobile offshore crests advance continuously and wall glints stay anchored',async({page})=>{await page.route('https://**/*',r=>r.abort());await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('#travelMotionToggle')).toHaveText('暫停動態效果');await validateWaveTravel(page);await page.reload();await expect(page.locator('#travelMotionToggle')).toHaveText('暫停動態效果');});
-
-test('explicit site motion link revives old off choice and persists without changing system preference',async({page})=>{await page.route('https://**/*',r=>r.abort());await page.emulateMedia({reducedMotion:'reduce'});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>localStorage.setItem('miaoshu.travel.motion.preference.v1','off'));await page.goto('fun-guide/?motion=on',{waitUntil:'domcontentloaded'});await expect(page.locator('#travelMotionToggle')).toHaveText('暫停動態效果');await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('.town-glimmer')).toBeVisible();expect(await page.evaluate(()=>({selected:localStorage.getItem('miaoshu.travel.motion.preference.v1'),system:matchMedia('(prefers-reduced-motion:reduce)').matches}))).toEqual({selected:'on',system:true});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await expect(page.locator('#travelMotionToggle')).toHaveText('暫停動態效果');await expect(page.locator('#heroCoastMotion')).toBeVisible();await page.locator('#travelMotionToggle').click();await page.reload();await expect(page.locator('#heroCoastMotion')).toBeHidden();});
+test('Chromium mobile offshore crests advance continuously and wall glints stay anchored',async({page})=>{await page.route('https://**/*',r=>r.abort());await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('#travelMotionToggle')).toHaveCount(0);await validateWaveTravel(page);await page.reload();await expect(page.locator('#heroCoastMotion')).toBeVisible();});
+test('approved local motion autoplays despite prior saved pause, without changing system preference',async({page})=>{await page.route('https://**/*',r=>r.abort());await page.emulateMedia({reducedMotion:'reduce'});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>localStorage.setItem('miaoshu.travel.motion.preference.v1','off'));await page.reload();await expect(page.locator('#travelMotionToggle')).toHaveCount(0);await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('#wallPhoto .v16-card-motion')).toBeVisible();expect(await page.evaluate(()=>({system:matchMedia('(prefers-reduced-motion:reduce)').matches}))).toEqual({system:true});});

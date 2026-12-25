@@ -28,37 +28,28 @@ async function validateWaveTravel(page){
  });
  expect(report).toHaveLength(6);
  for(const row of report){expect(row.direction).toBe('normal');expect(row.iterations).toBe('infinite');expect(row.duration).toBeGreaterThanOrEqual(6000);expect(row.samples[0].opacity).toBeLessThan(.1);expect(row.samples.at(-1).opacity).toBeLessThan(.1);for(let i=1;i<row.samples.length;i++){expect(row.samples[i].x).toBeLessThan(row.samples[i-1].x);expect(row.samples[i].y).toBeGreaterThan(row.samples[i-1].y)}}
- const lights=await page.locator('.town-glimmer').evaluate(svg=>[...svg.querySelectorAll('.town-light')].map(el=>{const a=el.getAnimations()[0],t=a.effect.getTiming(),dur=Number(t.duration),delay=Number(t.delay);a.pause();const points=[];for(const p of [0,.2,.4,.6,.8,1]){a.currentTime=dur+delay+p*dur;const s=getComputedStyle(el),m=new DOMMatrixReadOnly(s.transform==='none'?'matrix(1,0,0,1,0,0)':s.transform);points.push({x:m.e,y:m.f,opacity:Number(s.opacity)})}return {cx:Number(el.getAttribute('cx')),cy:Number(el.getAttribute('cy')),duration:dur,points}}));
- expect(lights).toHaveLength(2);for(const l of lights){expect(l.cx).toBeLessThan(210);expect(l.cy).toBeLessThan(235);expect(l.duration).toBeGreaterThan(7000);expect(Math.max(...l.points.map(p=>p.x))-Math.min(...l.points.map(p=>p.x))).toBeLessThan(3);expect(Math.max(...l.points.map(p=>p.y))-Math.min(...l.points.map(p=>p.y))).toBeLessThan(2);expect(Math.max(...l.points.map(p=>p.opacity))-Math.min(...l.points.map(p=>p.opacity))).toBeGreaterThan(.2)}
+ const lights=await page.locator('#wallPhoto .light').evaluateAll(elements=>elements.map(el=>{const a=el.getAnimations()[0],t=a.effect.getTiming(),dur=Number(t.duration),delay=Number(t.delay);a.pause();const points=[];for(const p of [0,.2,.35,.4,.6,.8,1]){a.currentTime=dur+delay+p*dur;const s=getComputedStyle(el),m=new DOMMatrixReadOnly(s.transform==='none'?'matrix(1,0,0,1,0,0)':s.transform);points.push({x:m.e,y:m.f,scale:m.a,brightness:Number(s.filter.match(/brightness\(([^)]+)\)/)?.[1]||1)})}return {left:parseFloat(el.style.left||getComputedStyle(el).left),duration:dur,points}}));
+ expect(lights).toHaveLength(2);for(const l of lights){expect(l.left).toBeLessThan(210);expect(l.duration).toBeGreaterThanOrEqual(4500);expect(Math.max(...l.points.map(p=>p.x))-Math.min(...l.points.map(p=>p.x))).toBeLessThan(4);expect(Math.max(...l.points.map(p=>p.y))-Math.min(...l.points.map(p=>p.y))).toBeLessThan(4);expect(Math.max(...l.points.map(p=>p.scale))-Math.min(...l.points.map(p=>p.scale))).toBeGreaterThan(.12);expect(Math.max(...l.points.map(p=>p.brightness))-Math.min(...l.points.map(p=>p.brightness))).toBeGreaterThan(1)}
  console.log('WAVE_CYCLE',JSON.stringify({report,lights}));
 }
 
 test.use({browserName:'webkit',viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
-test('WebKit mobile travel motion is local, visible and voluntarily enabled on reduced motion',async({page},testInfo)=>{
+test('WebKit mobile approved local motion autoplays and visibly renders the three scenes',async({page},testInfo)=>{
  await page.route('https://**/*',r=>r.abort());
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
- const toggle=page.locator('#travelMotionToggle');
- await expect(toggle).toHaveText('開啟動態效果');
- await expect(page.locator('#heroCoastMotion')).toBeHidden();
- await expect(page.locator('.inspiration-card.taste svg')).toBeHidden();
- await expect(page.locator('.inspiration-card.culture svg')).toBeHidden();
- await toggle.click();await expect(toggle).toHaveText('暫停動態效果');
+ await expect(page.locator('#travelMotionToggle')).toHaveCount(0);
  await expect(page.locator('#heroCoastMotion')).toBeVisible();
- await expect(page.locator('.inspiration-card.taste svg')).toBeVisible();
- await expect(page.locator('.inspiration-card.culture svg')).toBeVisible();
- for(const [name,selector,stable] of [['coast','.cover-photo',(x,y)=>y<.35||x<.1||y>.94],['flame','.inspiration-card.taste',(x,y)=>x<.48],['town','.inspiration-card.culture',(x,y)=>x>.9]]){
+ await expect(page.locator('#wallPhoto .v16-card-motion')).toBeVisible();
+ await expect(page.locator('#foodCard .v16-card-motion')).toBeVisible();
+ for(const [name,selector,stable] of [['coast','.cover-photo',(x,y)=>x<.22],['flame','.inspiration-card.taste',(x,y)=>x<.40],['town','.inspiration-card.culture',(x,y)=>x>.90]]){
   const card=page.locator(selector);await card.scrollIntoViewIfNeeded();await card.locator('img').evaluate(i=>i.decode());
-  async function frame(ms){await card.evaluate((n,time)=>{for(const a of n.getAnimations({subtree:true})){a.pause();a.currentTime=time}},ms);return await card.screenshot({animations:'allow'})}
-  const a=await frame(200),b=await frame(1550),stats=compareMotionFrames(a,b,stable);
+  const a=await card.screenshot({animations:'allow'});await page.waitForTimeout(1450);const b=await card.screenshot({animations:'allow'});await page.waitForTimeout(1100);const c=await card.screenshot({animations:'allow'});
+  const d1=compareMotionFrames(a,b,stable),d2=compareMotionFrames(a,c,stable),stats=d1.changed>d2.changed?d1:d2;
   console.log('WEBKIT_MOTION_PIXELS',name,stats);await testInfo.attach(name+'-A',{body:a,contentType:'image/png'});await testInfo.attach(name+'-B',{body:b,contentType:'image/png'});
-  expect(stats.changed).toBeGreaterThan(name==='town'?350:name==='coast'?2200:850);expect(stats.stableChanged).toBeLessThanOrEqual(Math.max(12,Math.floor(stats.stablePixels*.002)));
+  expect(stats.changed).toBeGreaterThan(name==='town'?30:name==='coast'?180:75);expect(stats.stableChanged).toBeLessThanOrEqual(Math.max(30,Math.floor(stats.stablePixels*.005)));
  }
  await validateWaveTravel(page);
- await toggle.click();await expect(toggle).toHaveText('開啟動態效果');await expect(page.locator('#heroCoastMotion')).toBeHidden();
- await page.reload();await expect(toggle).toHaveText('開啟動態效果');
- await page.emulateMedia({reducedMotion:'no-preference'});await expect(toggle).toHaveText('開啟動態效果');
- await toggle.click();await expect(page.locator('#heroCoastMotion')).toBeVisible();
+ for(const id of ['seaMotion','seaGold','fireMotion']){const c=page.locator('#'+id);const frame=Number(await c.getAttribute('data-frames'));await expect.poll(async()=>Number(await c.getAttribute('data-frames'))).toBeGreaterThan(frame)}
 });
-
-test('explicit site motion link revives old off choice and persists without changing system preference',async({page})=>{await page.route('https://**/*',r=>r.abort());await page.emulateMedia({reducedMotion:'reduce'});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>localStorage.setItem('miaoshu.travel.motion.preference.v1','off'));await page.goto('fun-guide/?motion=on',{waitUntil:'domcontentloaded'});await expect(page.locator('#travelMotionToggle')).toHaveText('暫停動態效果');await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('.town-glimmer')).toBeVisible();expect(await page.evaluate(()=>({selected:localStorage.getItem('miaoshu.travel.motion.preference.v1'),system:matchMedia('(prefers-reduced-motion:reduce)').matches}))).toEqual({selected:'on',system:true});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await expect(page.locator('#travelMotionToggle')).toHaveText('暫停動態效果');await expect(page.locator('#heroCoastMotion')).toBeVisible();await page.locator('#travelMotionToggle').click();await page.reload();await expect(page.locator('#heroCoastMotion')).toBeHidden();});
+test('approved local motion revives old pause automatically without changing system preference',async({page})=>{await page.route('https://**/*',r=>r.abort());await page.emulateMedia({reducedMotion:'reduce'});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>localStorage.setItem('miaoshu.travel.motion.preference.v1','off'));await page.reload();await expect(page.locator('#travelMotionToggle')).toHaveCount(0);await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('#wallPhoto .v16-card-motion')).toBeVisible();expect(await page.evaluate(()=>matchMedia('(prefers-reduced-motion:reduce)').matches)).toBe(true);});

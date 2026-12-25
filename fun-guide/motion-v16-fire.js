@@ -1,0 +1,13 @@
+(()=>{'use strict';const img=document.getElementById('foodPhoto'),out=document.getElementById('fireMotion'),status=document.getElementById('fireStatus'),ctx=out.getContext('2d');const W=1080,H=720,CW=out.width,CH=out.height;let running=true,frame=0,last=0,raf=0;
+function plume(x,y,x2,y2,w,a,colors){ctx.save();const dx=x2-x,dy=y2-y,l=Math.hypot(dx,dy);ctx.translate(x,y);ctx.rotate(Math.atan2(dy,dx));const g=ctx.createLinearGradient(0,0,l,0);for(const [offset,c] of colors)g.addColorStop(offset,c);ctx.globalAlpha=a;ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-1);ctx.bezierCurveTo(l*.33,-w*.38,l*.66,-w*.72,l,-w*.19);ctx.quadraticCurveTo(l*1.045,0,l,w*.18);ctx.bezierCurveTo(l*.7,w*.67,l*.36,w*.39,0,1);ctx.closePath();ctx.fill();ctx.restore()}
+function draw(now){if(!running)return;raf=requestAnimationFrame(draw);if(now-last<34)return;last=now;const t=now/1000,n=Math.sin(t*17)*.57+Math.sin(t*11.2)*.23+Math.sin(t*23.4)*.11,tipX=979+15*n,tipY=381+4*Math.sin(t*13.1);
+ctx.clearRect(0,0,CW,CH);ctx.save();ctx.scale(CW/W,CH/H);ctx.globalCompositeOperation='screen';
+const glow=ctx.createRadialGradient(917+4*n,351,5,917+4*n,351,57+5*n);glow.addColorStop(0,'rgba(255,162,44,.30)');glow.addColorStop(.36,'rgba(255,116,11,.14)');glow.addColorStop(1,'rgba(255,112,6,0)');ctx.fillStyle=glow;ctx.fillRect(846,286,140,130);
+plume(883,279,913+2*n,350+5*n,8,.89,[ [0,'rgba(90,128,242,.02)'],[.28,'rgba(100,154,255,'+(.64+.24*(.5+.5*Math.sin(t*9.6))+.09*Math.sin(t*17))+')'],[.73,'rgba(255,190,108,.96)'],[1,'rgba(255,181,45,0)'] ]);
+plume(906,328,tipX,tipY,23+4*n,.81+.1*n,[[0,'rgba(255,142,20,0)'],[.23,'rgba(255,133,12,.68)'],[.51,'rgba(255,173,29,.90)'],[.76,'rgba(250,111,10,.46)'],[1,'rgba(255,108,10,0)']]);
+plume(906,328,944+n*7,362,8.5,.84,[[0,'rgba(255,209,147,0)'],[.29,'rgba(255,230,161,.64)'],[.61,'rgba(255,198,80,.48)'],[1,'rgba(255,138,22,0)']]);
+// Hot gas spreads around the two searing cubes as soft rolling tongues rather than obscuring the food.
+const flowColors=[[0,'rgba(255,167,30,0)'],[.22,'rgba(255,141,16,.66)'],[.48,'rgba(255,188,52,.84)'],[.71,'rgba(255,114,10,.43)'],[1,'rgba(255,130,20,0)']];
+for(let i=0;i<4;i++){let q=Math.sin(t*(9.4+i*.41)+i*2.0),q2=Math.sin(t*13.7+i*1.9);const arms=[[887,358,813,380,15],[891,357,841,399,11],[914,359,953,402,12],[891,365,879,409,10]],a=arms[i];const reach=1+.13*q;plume(a[0],a[1],a[0]+(a[2]-a[0])*reach+q2*2.5,a[1]+(a[3]-a[1])*reach+q2*2.5,a[4]+q*2,.49+.14*q,flowColors)}
+ctx.restore();out.dataset.frames=String(++frame);if(status&&(frame===1||frame%20===0))status.textContent='炙燒動態播放中'}
+if(img.complete&&img.naturalWidth)raf=requestAnimationFrame(draw);else img.addEventListener('load',()=>raf=requestAnimationFrame(draw),{once:true});})();
