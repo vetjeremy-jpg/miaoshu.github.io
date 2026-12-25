@@ -1,4 +1,4 @@
-const CACHE='moonlit-shell-v120';
+const CACHE='moonlit-shell-v121';
 const PAGES='moonlit-pages-v6';
 const TRAVEL_PAGES='moonlit-travel-homes-v1';
 const MAX_PAGES=24;
@@ -17,6 +17,8 @@ const SHELL=[
  SCOPE,
  SCOPE+'site.webmanifest',
  SCOPE+'assets/homepage-inline.css?v=20261224-galaxy5-cloud-depth-lossless',
+ SCOPE+'assets/moon-motion.css?v=20261225-v17',
+ SCOPE+'assets/moon-motion.js?v=20261225-v17',
  SCOPE+'assets/moonlit-v2.js?v=20261224-copy1',
  SCOPE+'assets/moonlit-home-loader.js?v=20261211-photo-only1',
  SCOPE+'assets/mobile-safety.css?v=20261004-books1'
