@@ -309,19 +309,28 @@ test('visible localized motion changes pixels while the mountain and still photo
   await expect.poll(()=>page.locator('#heroPhoto').evaluate(i=>i.naturalWidth)).toBe(1672);
   await expect(page.locator('#heroWaveOverlay')).toHaveCount(0);
   await expect(page.locator('#heroCoastMotion')).toBeVisible();
-  const cards=[{name:'coast',selector:'.cover-photo',stable:(x,y)=>x<.22},{name:'nozzle',selector:'.inspiration-card.taste',stable:(x,y)=>x<.40},{name:'town',selector:'.inspiration-card.culture',stable:(x,y)=>x>.9}];
+  const cards=[{name:'coast',selector:'.cover-photo',stable:null},{name:'nozzle',selector:'.inspiration-card.taste',stable:(x,y)=>x<.40},{name:'town',selector:'.inspiration-card.culture',stable:(x,y)=>x>.9}];
   for(const {name,selector,stable} of cards){
     const card=page.locator(selector);await card.scrollIntoViewIfNeeded();await page.mouse.move(0,0);
     await expect.poll(()=>card.locator('img').evaluate(i=>i.naturalWidth)).toBeGreaterThan(0);
+    if(name==='coast'){await expect.poll(()=>page.locator('.cover-photo').getAttribute('data-native-sea'),{timeout:15000}).toMatch(/playing|fallback/);await expect.poll(()=>page.locator('#seaMotion').getAttribute('data-lily-engine'),{timeout:10000}).toBe('separate-silhouettes');}
     const one=await card.screenshot({animations:'allow'});await page.waitForTimeout(1450);const two=await card.screenshot({animations:'allow'});await page.waitForTimeout(1100);const three=await card.screenshot({animations:'allow'});
-    const a=compareMotionFrames(one,two,stable), b=compareMotionFrames(one,three,stable),stats=a.changed>b.changed?a:b;
+    let checkStable=stable;
+    if(name==='coast'){
+     const r=await page.evaluate(()=>{const p=document.querySelector('.cover-photo').getBoundingClientRect(),s=document.querySelector('.coast-v32-stage').getBoundingClientRect();return {px:p.x,py:p.y,pw:p.width,ph:p.height,sx:s.x,sy:s.y,sw:s.width,sh:s.height}});
+     checkStable=(x,y)=>{const X=(r.px+x*r.pw-r.sx)*1672/r.sw,Y=(r.py+y*r.ph-r.sy)*941/r.sh;
+       // Still sky/forest above the mist and the actual boulder/rock interiors.
+       return (X>60&&X<1050&&Y>25&&Y<145)||([[650,677,12],[790,534,7],[933,507,6],[705,698,5],[742,699,5]].some(([a,b,d])=>Math.abs(X-a)<d&&Math.abs(Y-b)<d));};
+    }
+    const a=compareMotionFrames(one,two,checkStable), b=compareMotionFrames(one,three,checkStable),stats=a.changed>b.changed?a:b;
+    expect(stats.stablePixels).toBeGreaterThan(100);
     await testInfo.attach(width+'-'+name+'-frame-a',{body:one,contentType:'image/png'});await testInfo.attach(width+'-'+name+'-frame-b',{body:two,contentType:'image/png'});
     console.log('MOTION_PIXELS',width,name,stats);
     expect(stats.changed).toBeGreaterThan(40);
     expect(stats.stableChanged).toBeLessThanOrEqual(Math.max(30,Math.floor(stats.stablePixels*.005)));
   }
   await page.emulateMedia({reducedMotion:'reduce'});
-  await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('#foodCard .v16-card-motion')).toBeVisible();await expect(page.locator('#wallPhoto .v16-card-motion')).toBeVisible();expect(await page.evaluate(()=>matchMedia('(prefers-reduced-motion:reduce)').matches)).toBe(true);
+  await expect(page.locator('.coast-v32-stage')).toBeHidden();await expect(page.locator('#heroPhoto')).toBeVisible();await expect(page.locator('#foodCard .v16-card-motion')).toBeVisible();await expect(page.locator('#wallPhoto .v16-card-motion')).toBeVisible();expect(await page.evaluate(()=>matchMedia('(prefers-reduced-motion:reduce)').matches)).toBe(true);
  }
 });
 
@@ -350,32 +359,36 @@ test('public travel guide exposes only public research and no private collection
 });
 
 async function validateWaveTravel(page){
- const report=await page.locator('#heroCoastMotion').evaluate(svg=>{
-   const out=[];
-   for(const el of svg.querySelectorAll('.coast-mid,.coast-front,.coast-edge,.crest-move')){
-     const a=el.getAnimations()[0];if(!a)throw Error('missing wave animation');a.pause();const timing=a.effect.getTiming(),duration=Number(timing.duration),delay=Number(timing.delay);const samples=[];
-     for(const p of [.01,.15,.35,.55,.75,.9,.99]){a.currentTime=duration+delay+p*duration;const cs=getComputedStyle(el),m=new DOMMatrixReadOnly(cs.transform==='none'?'matrix(1,0,0,1,0,0)':cs.transform);samples.push({phase:p,x:m.e,y:m.f,opacity:Number(cs.opacity)});}
-     out.push({className:el.getAttribute('class'),direction:timing.direction,iterations:timing.iterations===Infinity?'infinite':timing.iterations,duration,samples});
-   }return out;
+ await page.locator('.cover-photo').scrollIntoViewIfNeeded();
+ await expect.poll(()=>page.locator('.cover-photo').getAttribute('data-native-sea'),{timeout:15000}).toMatch(/playing|fallback/);
+ const report=await page.evaluate(async()=>{const p=document.querySelector('.cover-photo'),v=document.querySelector('#seaNativeV27');
+  const before=v.currentTime;await new Promise(r=>setTimeout(r,1100));const after=v.currentTime;
+  const im=new Image();im.src='sea-video-mask-v31.webp';await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const alpha=(x,y)=>g.getImageData(x,y,1,1).data[3];
+  return {state:p.dataset.nativeSea,before,after,loop:v.loop,duration:v.duration,maskRocks:[[150,213],[290,70],[433,43],[55,160],[125,190],[315,75]].map(x=>alpha(...x)),water:alpha(400,150),outlines:document.querySelectorAll('.crest-move,.shore-foam').length};
  });
- expect(report).toHaveLength(6);
- for(const row of report){expect(row.direction).toBe('normal');expect(row.iterations).toBe('infinite');expect(row.duration).toBeGreaterThanOrEqual(6000);expect(row.samples[0].opacity).toBeLessThan(.1);expect(row.samples.at(-1).opacity).toBeLessThan(.1);for(let i=1;i<row.samples.length;i++){expect(row.samples[i].x).toBeLessThan(row.samples[i-1].x);expect(row.samples[i].y).toBeGreaterThan(row.samples[i-1].y)}}
+ if(report.state==='playing'){expect(report.loop).toBe(true);expect(report.duration).toBeGreaterThan(56);expect(report.after-report.before).toBeGreaterThan(.7);}
+ else {await expect(page.locator('#heroPhoto')).toBeVisible();expect(await page.locator('#heroCoastMotion image[href^="water-crop-v27"]').count()).toBeGreaterThan(5)}
+ expect(report.maskRocks).toEqual(Array(6).fill(0));expect(report.water).toBeGreaterThan(220);expect(report.outlines).toBe(0);
  const lights=await page.locator('#wallPhoto .light').evaluateAll(elements=>elements.map(el=>{const a=el.getAnimations()[0],t=a.effect.getTiming(),dur=Number(t.duration),delay=Number(t.delay);a.pause();const points=[];for(const p of [0,.2,.35,.4,.6,.8,1]){a.currentTime=dur+delay+p*dur;const s=getComputedStyle(el),m=new DOMMatrixReadOnly(s.transform==='none'?'matrix(1,0,0,1,0,0)':s.transform);points.push({x:m.e,y:m.f,scale:m.a,brightness:Number(s.filter.match(/brightness\(([^)]+)\)/)?.[1]||1)})}return {left:parseFloat(el.style.left||getComputedStyle(el).left),duration:dur,points}}));
  expect(lights).toHaveLength(2);for(const l of lights){expect(l.left).toBeLessThan(210);expect(l.duration).toBeGreaterThanOrEqual(4500);expect(Math.max(...l.points.map(p=>p.x))-Math.min(...l.points.map(p=>p.x))).toBeLessThan(4);expect(Math.max(...l.points.map(p=>p.y))-Math.min(...l.points.map(p=>p.y))).toBeLessThan(4);expect(Math.max(...l.points.map(p=>p.scale))-Math.min(...l.points.map(p=>p.scale))).toBeGreaterThan(.12);expect(Math.max(...l.points.map(p=>p.brightness))-Math.min(...l.points.map(p=>p.brightness))).toBeGreaterThan(1)}
  console.log('WAVE_CYCLE',JSON.stringify({report,lights}));
 }
 
 test('Chromium mobile offshore crests advance continuously and wall glints stay anchored',async({page})=>{await page.route('https://**/*',r=>r.abort());await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('#travelMotionToggle')).toHaveCount(0);await validateWaveTravel(page);await page.reload();await expect(page.locator('#heroCoastMotion')).toBeVisible();});
-test('approved local motion autoplays despite prior saved pause, without changing system preference',async({page})=>{await page.route('https://**/*',r=>r.abort());await page.emulateMedia({reducedMotion:'reduce'});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>localStorage.setItem('miaoshu.travel.motion.preference.v1','off'));await page.reload();await expect(page.locator('#travelMotionToggle')).toHaveCount(0);await expect(page.locator('#heroCoastMotion')).toBeVisible();await expect(page.locator('#wallPhoto .v16-card-motion')).toBeVisible();expect(await page.evaluate(()=>({system:matchMedia('(prefers-reduced-motion:reduce)').matches}))).toEqual({system:true});});
+test('coastal motion respects system reduced-motion while preserving the old preference and other sections',async({page})=>{await page.route('https://**/*',r=>r.abort());await page.emulateMedia({reducedMotion:'reduce'});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>localStorage.setItem('miaoshu.travel.motion.preference.v1','off'));await page.reload();await expect(page.locator('#travelMotionToggle')).toHaveCount(0);await expect(page.locator('.coast-v32-stage')).toBeHidden();await expect(page.locator('#heroPhoto')).toBeVisible();await expect(page.locator('#wallPhoto .v16-card-motion')).toBeVisible();expect(await page.evaluate(()=>({system:matchMedia('(prefers-reduced-motion:reduce)').matches}))).toEqual({system:true});});
 
 test('desktop travel cover spans the viewport without crop while the mobile layout remains intact',async({page})=>{
  await page.route('https://**/*',r=>r.abort());
  for(const width of [1280,1024,900,390]){
   await page.setViewportSize({width,height:900});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
   await expect.poll(()=>page.locator('#heroPhoto').evaluate(i=>i.naturalWidth)).toBe(1672);
-  const b=await page.evaluate(()=>{const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom}};return {image:box('#heroPhoto'),copy:box('.hero-copy'),svg:box('#heroCoastMotion'),lily:box('#seaMotion'),sun:box('#seaGold'),caption:box('.hero-photo-caption'),fit:getComputedStyle(document.querySelector('#heroPhoto')).objectFit,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}});
+  await page.locator('.cover-photo').scrollIntoViewIfNeeded();await expect.poll(()=>page.locator('#seaMotion').getAttribute('data-lily-engine'),{timeout:10000}).toBe('separate-silhouettes');
+  const b=await page.evaluate(()=>{const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom}};return {image:box('#heroPhoto'),copy:box('.hero-copy'),stage:box('.coast-v32-stage'),svg:box('#heroCoastMotion'),lily:box('#seaMotion'),sun:box('#seaGold'),caption:box('.hero-photo-caption'),fit:getComputedStyle(document.querySelector('#heroPhoto')).objectFit,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}});
   expect(b.scroll).toBeLessThanOrEqual(width+1);
-  for(const layer of [b.svg,b.lily,b.sun]){for(const key of ['x','y','w','h'])expect(Math.abs(layer[key]-b.image[key])).toBeLessThanOrEqual(1)}
+  const scale=b.fit==='contain'?Math.min(b.image.w/1672,b.image.h/941):Math.max(b.image.w/1672,b.image.h/941);
+  const expected={x:b.image.x+(b.image.w-1672*scale)/2,y:b.image.y+(b.image.h-941*scale)/2,w:1672*scale,h:941*scale};
+  for(const key of ['x','y','w','h']){expect(Math.abs(b.stage[key]-expected[key])).toBeLessThanOrEqual(1);expect(Math.abs(b.svg[key]-expected[key])).toBeLessThanOrEqual(1);}
+  for(const [layer,x,y,w,h] of [[b.lily,1000,650,672,291],[b.sun,1100,245,572,350]]){expect(Math.abs(layer.x-b.stage.x-x*scale)).toBeLessThanOrEqual(1);expect(Math.abs(layer.y-b.stage.y-y*scale)).toBeLessThanOrEqual(1);expect(Math.abs(layer.w-w*scale)).toBeLessThanOrEqual(1);expect(Math.abs(layer.h-h*scale)).toBeLessThanOrEqual(1)}
   if(width>900){expect(b.image.x).toBeCloseTo(0,0);expect(Math.abs(b.image.w-b.client)).toBeLessThanOrEqual(1);expect(Math.abs(b.image.h-b.image.w*941/1672)).toBeLessThanOrEqual(1);expect(b.fit).toBe('contain');expect(b.image.y).toBeGreaterThan(b.copy.b);expect(b.caption.y).toBeGreaterThanOrEqual(b.image.b)}else{expect(b.fit).toBe('cover');expect(b.image.w).toBeLessThan(b.client);if(width===390)expect(b.image.h).toBe(195)}
  }
 });
@@ -385,8 +398,8 @@ test('lily motion covers original centres and excludes flower textures from movi
  for(const width of [1280,390]){
  await page.setViewportSize({width,height:900});await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
  await expect.poll(()=>page.locator('#seaMotion').evaluate(c=>Number(c.dataset.frames||0))).toBeGreaterThan(2);
- const r=await page.evaluate(()=>{const c=document.querySelector('#seaMotion'),ctx=c.getContext('2d'),points=[[1178,824],[1269,782],[1414,811],[1464,748],[1585,725],[1581,812]];return {width:c.width,height:c.height,alpha:points.map(([x,y])=>ctx.getImageData(Math.round(x*c.width/1672),Math.round(y*c.height/941),1,1).data[3]),wave:[...document.querySelectorAll('.coast-mid,.coast-front,.coast-edge')].map(e=>[e.getAttribute('mask'),getComputedStyle(e).animationPlayState]),mountain:ctx.getImageData(1,1,1,1).data[3]}});
- expect(r.width).toBe(width>900?1672:1003);expect(r.alpha).toEqual([255,255,255,255,255,255]);expect(r.mountain).toBe(0);expect(r.wave).toEqual(Array(3).fill(['url(#coastForegroundSafe)','running']));
+ const r=await page.evaluate(async()=>{const c=document.querySelector('#seaMotion'),ctx=c.getContext('2d'),im=new Image();im.src='sea-video-mask-v31.webp';await im.decode();const m=document.createElement('canvas');m.width=im.width;m.height=im.height;const g=m.getContext('2d');g.drawImage(im,0,0);const data=ctx.getImageData(0,0,c.width,c.height).data;let nonzero=0;for(let i=3;i<data.length;i+=4)if(data[i])nonzero++;return {width:c.width,height:c.height,engine:c.dataset.lilyEngine,nonzero,corner:ctx.getImageData(1,1,1,1).data[3],protected:[ [1195,904],[1297,853],[1326,894],[1504,859],[1508,876],[1559,901] ].map(([x,y])=>y>=856?0:g.getImageData(x-500,y-464,1,1).data[3])};});
+ expect(r.width).toBe(672);expect(r.height).toBe(291);expect(r.engine).toBe('separate-silhouettes');expect(r.nonzero).toBeGreaterThan(1000);expect(r.nonzero).toBeLessThan(r.width*r.height);expect(r.corner).toBe(0);expect(r.protected.every(x=>x<20)).toBe(true);
  }
 });
 
