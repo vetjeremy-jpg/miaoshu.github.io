@@ -330,7 +330,7 @@ test('public travel guide exposes only public research and no private collection
  await page.addInitScript(()=>localStorage.setItem('miaoshuFunGuide.public.v1',JSON.stringify({added:[{id:'local-test-private',name:'PRIVATE_TEST_PLACE',cat:'景點・文化',city:'台北',src:['本機新增']}],marks:['local-test-private'],visited:[]})));
  await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
  const publicCount=JSON.parse(fs.readFileSync('fun-guide/directory/manifest.json','utf8')).total;
- expect(publicCount).toBeGreaterThanOrEqual(85840);
+ expect(publicCount).toBeGreaterThanOrEqual(86884);
  await expect(page.locator('#pocketDirectory')).toContainText(publicCount.toLocaleString('zh-TW'));
  await expect(page.locator('#legacyResults > summary')).toHaveText('公開研究推薦・進階篩選結果');
  await page.locator('#legacyResults > summary').click();
@@ -388,4 +388,24 @@ test('lily motion covers original centres and excludes flower textures from movi
  const r=await page.evaluate(()=>{const c=document.querySelector('#seaMotion'),ctx=c.getContext('2d'),points=[[1178,824],[1269,782],[1414,811],[1464,748],[1585,725],[1581,812]];return {width:c.width,height:c.height,alpha:points.map(([x,y])=>ctx.getImageData(Math.round(x*c.width/1672),Math.round(y*c.height/941),1,1).data[3]),wave:[...document.querySelectorAll('.coast-mid,.coast-front,.coast-edge')].map(e=>[e.getAttribute('mask'),getComputedStyle(e).animationPlayState]),mountain:ctx.getImageData(1,1,1,1).data[3]}});
  expect(r.width).toBe(width>900?1672:1003);expect(r.alpha).toEqual([255,255,255,255,255,255]);expect(r.mountain).toBe(0);expect(r.wave).toEqual(Array(3).fill(['url(#coastForegroundSafe)','running']));
  }
+});
+
+test('culture reference locations use their own labels and same map/detail ID',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.route('https://**/*',route=>route.abort());
+  const m=JSON.parse(fs.readFileSync('fun-guide/directory/manifest.json','utf8'));
+  expect(m.stats.culture_20261226_reference.accepted).toBe(1044);
+  expect(m.total).toBe(86884);
+  const group=m.groups.find(g=>g.path.includes('taipei-culture-reference'));
+  const r=JSON.parse(fs.readFileSync('fun-guide/directory/'+group.path,'utf8'))[0];
+  await page.goto('fun-guide/directory/');
+  await page.locator('#pdQuery').fill(r.name);
+  const card=page.locator('.pd-card').filter({hasText:r.name}).filter({hasText:'文化部藝文消費點'}).first();
+  await expect(card).toContainText('藝文據點參考位置');
+  await card.getByText('查看詳細介紹').click();
+  await expect(card).toContainText('文化部公布據點座標僅供參考');
+  await card.getByRole('link',{name:'地圖上看'}).click();
+  await expect(page.locator('#detail h2')).toHaveText(r.name);
+  await expect(page.locator('#detail')).toContainText('藝文據點參考位置');
+  await expect(page.locator('#referenceLegend')).toContainText('來源參考位置');
 });
