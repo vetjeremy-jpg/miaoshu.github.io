@@ -329,7 +329,9 @@ test('public travel guide exposes only public research and no private collection
  await page.route('https://**/*',r=>r.abort());
  await page.addInitScript(()=>localStorage.setItem('miaoshuFunGuide.public.v1',JSON.stringify({added:[{id:'local-test-private',name:'PRIVATE_TEST_PLACE',cat:'景點・文化',city:'台北',src:['本機新增']}],marks:['local-test-private'],visited:[]})));
  await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
- await expect(page.locator('#pocketDirectory')).toContainText('85,159');
+ const publicCount=JSON.parse(fs.readFileSync('fun-guide/directory/manifest.json','utf8')).total;
+ expect(publicCount).toBeGreaterThanOrEqual(85840);
+ await expect(page.locator('#pocketDirectory')).toContainText(publicCount.toLocaleString('zh-TW'));
  await expect(page.locator('#legacyResults > summary')).toHaveText('公開研究推薦・進階篩選結果');
  await page.locator('#legacyResults > summary').click();
  await expect(page.locator('#results .card').first()).toBeVisible();
