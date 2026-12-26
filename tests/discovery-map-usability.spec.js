@@ -434,3 +434,25 @@ test('public recreation sources preserve unique official reference marker and co
     await expect(page.locator('#pins .reference-pin[aria-pressed="true"]')).toHaveText('約');
   }
 });
+
+test('travel hero lists all 22 counties and Miaoli opens the complete directory on mobile',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.route('https://**/*',route=>route.abort());
+  const m=JSON.parse(fs.readFileSync('fun-guide/directory/manifest.json','utf8'));
+  await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
+  const actual=await page.locator('#quickRegion option').evaluateAll(options=>options.map(o=>[o.value,o.textContent.trim()]));
+  expect(actual).toEqual([['all','全台灣'],...m.county_order.map(n=>[m.county_codes[n],n])]);
+  expect(actual).toHaveLength(23);
+  await page.locator('#quickRegion').selectOption('miaoli');
+  await expect(page.locator('#quickRegion option:checked')).toHaveText('苗栗縣');
+  expect(await page.locator('#quickRegionForm').evaluate(f=>f.getBoundingClientRect().right<=document.documentElement.clientWidth+1)).toBe(true);
+  await page.locator('#quickGo').click();
+  await expect(page).toHaveURL(/fun-guide\/directory\/\?[^#]*city=miaoli/);
+  await expect(page.locator('#pdCity')).toHaveValue('miaoli');
+  const count=Object.values(m.count_by_county['苗栗縣']).reduce((a,b)=>a+b,0).toLocaleString('zh-TW');
+  await expect(page.locator('#pdStatus')).toContainText(count+' 個符合地點');
+  await expect(page.locator('#pdResults .pd-card').first()).toContainText('苗栗縣');
+  await page.locator('#pdCategory').selectOption('food');await expect(page.locator('#pdStatus')).toContainText(m.count_by_county['苗栗縣'].food.toLocaleString('zh-TW')+' 個符合地點');
+  await page.locator('#pdCategory').selectOption('sight');await expect(page.locator('#pdStatus')).toContainText(m.count_by_county['苗栗縣'].sight.toLocaleString('zh-TW')+' 個符合地點');
+  await page.locator('#pdCategory').selectOption('stay');await expect(page.locator('#pdStatus')).toContainText(m.count_by_county['苗栗縣'].stay.toLocaleString('zh-TW')+' 個符合地點');
+});
