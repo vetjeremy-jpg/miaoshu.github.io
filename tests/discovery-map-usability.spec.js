@@ -395,7 +395,7 @@ test('culture reference locations use their own labels and same map/detail ID',a
   await page.route('https://**/*',route=>route.abort());
   const m=JSON.parse(fs.readFileSync('fun-guide/directory/manifest.json','utf8'));
   expect(m.stats.culture_20261226_reference.accepted).toBe(1044);
-  expect(m.total).toBe(86884);
+  expect(m.total).toBeGreaterThanOrEqual(86884);
   const group=m.groups.find(g=>g.path.includes('taipei-culture-reference'));
   const r=JSON.parse(fs.readFileSync('fun-guide/directory/'+group.path,'utf8'))[0];
   await page.goto('fun-guide/directory/');
@@ -408,4 +408,29 @@ test('culture reference locations use their own labels and same map/detail ID',a
   await expect(page.locator('#detail h2')).toHaveText(r.name);
   await expect(page.locator('#detail')).toContainText('藝文據點參考位置');
   await expect(page.locator('#referenceLegend')).toContainText('來源參考位置');
+});
+
+test('public recreation sources preserve unique official reference marker and correct detail',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.route('https://**/*',route=>route.abort());
+  const m=JSON.parse(fs.readFileSync('fun-guide/directory/manifest.json','utf8'));
+  expect(m.total).toBeGreaterThanOrEqual(88232);
+  expect(m.stats.recreation_20261226_reference.accepted).toBe(1348);
+  expect(m.stats.recreation_20261226_reference.source_counts).toEqual({'npl-library':493,'taichung-park':504,'sports-recreation':351});
+  const records=m.groups.filter(g=>g.path.includes('-public-recreation-reference-')).flatMap(g=>JSON.parse(fs.readFileSync('fun-guide/directory/'+g.path,'utf8')));
+  const examples=[['npl-library','國資圖公共圖書館','https://data.gov.tw/dataset/99567'],['taichung-park','臺中市公園清冊','https://data.gov.tw/dataset/88288'],['sports-recreation','運動部公開運動場館','https://data.gov.tw/dataset/22849']];
+  for(const [key,label,source] of examples){
+    const r=records.find(x=>x.sourceKey===key);expect(r.coordinateQuality).toBe('reference');
+    await page.goto('fun-guide/directory/?category=sight&city='+r.countyCode+'&q='+encodeURIComponent(r.name));
+    const card=page.locator('.pd-card').filter({hasText:r.name}).filter({hasText:label}).first();
+    await expect(card).toContainText('官方休閒據點參考位置（非精準入口）');
+    await card.getByText('查看詳細介紹').click();
+    await expect(card.locator('a[href="'+source+'"]').first()).toBeVisible();
+    await expect(card).toContainText('政府公布場館或公園座標僅供參考');
+    await card.getByRole('link',{name:'地圖上看'}).click();
+    await expect(page.locator('#detail h2')).toHaveText(r.name);
+    await expect(page.locator('#detail')).toContainText('官方休閒據點參考位置（非精準入口）');
+    await expect(page.locator('#detail a[href="'+source+'"]').first()).toBeVisible();
+    await expect(page.locator('#pins .reference-pin[aria-pressed="true"]')).toHaveText('約');
+  }
 });
