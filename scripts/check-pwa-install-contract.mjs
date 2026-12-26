@@ -18,7 +18,7 @@ check('identity, start and scope are consistent',()=>{
 check('manifest and iOS metadata are present',()=>{
  assert.match(html,/<link\s+rel="manifest"\s+href="\/miaoshu\.github\.io\/site\.webmanifest"/);
  assert.match(html,/<meta\s+name="apple-mobile-web-app-capable"\s+content="yes"/);
- assert.match(html,/<link\s+rel="apple-touch-icon"\s+sizes="180x180"\s+href="\/miaoshu\.github\.io\/apple-touch-icon\.png"/);
+ assert.match(html,/<link\s+rel="apple-touch-icon"\s+sizes="180x180"\s+href="\/miaoshu\.github\.io\/apple-touch-icon\.png\?v=20261226-frame-cat"/);
 });
 check('icon paths exist and are valid PNG dimensions',()=>{
  const icons=[...manifest.icons,{src:root+'apple-touch-icon.png',sizes:'180x180'}];

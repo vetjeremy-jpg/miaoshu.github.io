@@ -21,13 +21,13 @@
   ],
   "icons": [
     {
-      "src": "/miaoshu.github.io/assets/icons/moonlit-goldcat-large-192-1224.png",
+      "src": "/miaoshu.github.io/assets/icons/moonlit-goldcat-frame-192-1226.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/miaoshu.github.io/assets/icons/moonlit-goldcat-large-512-1224.png",
+      "src": "/miaoshu.github.io/assets/icons/moonlit-goldcat-frame-512-1226.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

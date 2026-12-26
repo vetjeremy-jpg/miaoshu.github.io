@@ -270,13 +270,13 @@ test.describe('Moonlit PWA lifecycle', () => {
   // Home Screen icon contract: keep canonical URLs stable and icon bytes synchronized.
   test('P0 keeps canonical Home Screen icon sources synchronized @p0', async ({ page }) => {
     await page.goto('./', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href','/miaoshu.github.io/apple-touch-icon.png');
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href','/miaoshu.github.io/apple-touch-icon.png?v=20261226-frame-cat');
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href','/miaoshu.github.io/site.webmanifest');
 
     const result=await page.evaluate(async () => {
       const manifest=await fetch('/miaoshu.github.io/site.webmanifest', { cache: 'reload' }).then(r => r.json());
       const sources=[
-        '/miaoshu.github.io/apple-touch-icon.png',
+        '/miaoshu.github.io/apple-touch-icon.png?v=20261226-frame-cat',
         '/miaoshu.github.io/assets/icons/apple-touch-icon.png',
         ...manifest.icons.map(icon=>icon.src)
       ];
@@ -291,7 +291,7 @@ test.describe('Moonlit PWA lifecycle', () => {
         dimensions.push(size);
       }
       const [rootBytes,mirrorBytes]=await Promise.all(
-        ['/miaoshu.github.io/apple-touch-icon.png','/miaoshu.github.io/assets/icons/apple-touch-icon.png']
+        ['/miaoshu.github.io/apple-touch-icon.png?v=20261226-frame-cat','/miaoshu.github.io/assets/icons/apple-touch-icon.png']
           .map(async src=>new Uint8Array(await fetch(src,{cache:'reload'}).then(r=>r.arrayBuffer())))
       );
       const mirrorMatches=rootBytes.length===mirrorBytes.length && rootBytes.every((value,index)=>value===mirrorBytes[index]);
@@ -299,14 +299,14 @@ test.describe('Moonlit PWA lifecycle', () => {
     });
 
     expect(result.icons.map(icon=>icon.src)).toEqual([
-      '/miaoshu.github.io/assets/icons/moonlit-goldcat-large-192-1224.png',
-      '/miaoshu.github.io/assets/icons/moonlit-goldcat-large-512-1224.png'
+      '/miaoshu.github.io/assets/icons/moonlit-goldcat-frame-192-1226.png',
+      '/miaoshu.github.io/assets/icons/moonlit-goldcat-frame-512-1226.png'
     ]);
     expect(result.dimensions).toEqual([
-      {src:'/miaoshu.github.io/apple-touch-icon.png',width:180,height:180},
+      {src:'/miaoshu.github.io/apple-touch-icon.png?v=20261226-frame-cat',width:180,height:180},
       {src:'/miaoshu.github.io/assets/icons/apple-touch-icon.png',width:180,height:180},
-      {src:'/miaoshu.github.io/assets/icons/moonlit-goldcat-large-192-1224.png',width:192,height:192},
-      {src:'/miaoshu.github.io/assets/icons/moonlit-goldcat-large-512-1224.png',width:512,height:512}
+      {src:'/miaoshu.github.io/assets/icons/moonlit-goldcat-frame-192-1226.png',width:192,height:192},
+      {src:'/miaoshu.github.io/assets/icons/moonlit-goldcat-frame-512-1226.png',width:512,height:512}
     ]);
     expect(result.mirrorMatches).toBe(true);
   });

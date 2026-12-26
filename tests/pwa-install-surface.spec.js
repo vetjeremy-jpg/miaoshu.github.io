@@ -42,7 +42,7 @@ test.describe('Moonlit install surface', () => {
     await expect(page.locator('meta[name="apple-mobile-web-app-capable"]')).toHaveAttribute('content', 'yes');
     await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', /喵叔/);
     const icon = page.locator('link[rel="apple-touch-icon"]');
-    await expect(icon).toHaveAttribute('href', '/miaoshu.github.io/apple-touch-icon.png');
+    await expect(icon).toHaveAttribute('href', '/miaoshu.github.io/apple-touch-icon.png?v=20261226-frame-cat');
     const status = await page.evaluate(async () => {
       const res = await fetch(document.querySelector('link[rel="apple-touch-icon"]').href);
       return { ok: res.ok, type: res.headers.get('content-type') };
