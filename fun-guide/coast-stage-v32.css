@@ -5,3 +5,7 @@
 .coast-v32-stage .hero-coast-motion{position:absolute;inset:0;width:100%;height:100%;z-index:2}
 .coast-v32-stage .v16-hero-motion{position:absolute;inset:0;width:100%;height:100%;z-index:3}
 @media(prefers-reduced-motion:reduce){.coast-v32-stage{display:none!important}}
+
+/* Avoid phase jumps from temporary SVG waves before video is buffered. */
+.cover-photo[data-native-sea="preparing"] .hero-coast-motion image[href^="water-crop-v27"],
+.cover-photo[data-native-sea="preparing"] .hero-coast-motion image[href="shore-foam-crop-v27.webp"]{display:none}
