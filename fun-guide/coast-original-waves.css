@@ -1,0 +1,96 @@
+.hero-coast-motion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:hidden}
+#heroPhoto[hidden]+.hero-coast-motion{display:none}
+.hero-coast-motion .coast-mid{animation:coastMid 7.2s linear infinite normal;animation-delay:-1.6s;opacity:0}
+.hero-coast-motion .coast-front{animation:coastFront 6.4s linear infinite normal;animation-delay:-3.1s;opacity:0}
+.hero-coast-motion .coast-edge{animation:coastEdge 7.9s linear infinite normal;animation-delay:-4.7s;opacity:0}
+.hero-coast-motion .crest-move{animation:coastCrest 6.8s linear infinite normal;opacity:0}.hero-coast-motion .crest-move.two{animation-delay:-2.3s;animation-duration:7.3s}.hero-coast-motion .crest-move.three{animation-delay:-4.4s;animation-duration:6.5s}.hero-coast-motion .shore-foam{animation:shoreFoam 6.9s ease-in-out infinite normal;animation-delay:-2.8s;opacity:0}
+.hero-coast-motion .gold-ripple{animation:goldWater 3.6s ease-in-out infinite alternate}
+.hero-coast-motion .gold-ripple.two{animation-delay:-1.25s;animation-duration:2.8s}
+.hero-coast-motion .gold-ripple.three{animation-delay:-2.5s;animation-duration:4.4s}
+@keyframes coastMid{0%{opacity:0;transform:translate(32px,-20px)}4%{opacity:0}16%{opacity:.82}77%{opacity:.82}94%{opacity:0}100%{opacity:0;transform:translate(-33px,21px)}}
+@keyframes coastFront{0%{opacity:0;transform:translate(38px,-25px)}4%{opacity:0}17%{opacity:.9}76%{opacity:.9}94%{opacity:0}100%{opacity:0;transform:translate(-40px,26px)}}
+@keyframes coastEdge{0%{opacity:0;transform:translate(27px,-17px)}4%{opacity:0}18%{opacity:.87}75%{opacity:.87}94%{opacity:0}100%{opacity:0;transform:translate(-27px,17px)}}
+@keyframes coastCrest{0%{opacity:0;transform:translate(30px,-19px)}4%{opacity:0}18%{opacity:.82}70%{opacity:.91}94%{opacity:0}100%{opacity:0;transform:translate(-32px,21px)}}
+/* Only the white foam at the shoreline may gently wash back after the crest has broken. */
+@keyframes shoreFoam{0%{opacity:0;transform:translate(5px,-3px)}35%{opacity:.72;transform:translate(-9px,6px)}70%{opacity:.22;transform:translate(-3px,2px)}100%{opacity:0;transform:translate(0,0)}}
+@keyframes goldWater{0%{opacity:.12;transform:translate(-4px,-1px)}42%{opacity:.85;transform:translate(7px,1px)}100%{opacity:.26;transform:translate(12px,3px)}}
+@media(prefers-reduced-motion:reduce){html:not([data-travel-motion=on]) .cover-photo .hero-coast-motion{display:none!important}}
+
+/* Travel-site motion only; system setting remains unchanged. Explicit choice can override default. */
+html[data-travel-motion=off] .inspiration-card .inspiration-motion,html[data-travel-motion=off] .cover-photo .hero-coast-motion{display:none!important}
+.hero-coast-motion image,.hero-coast-motion path,.inspiration-motion image,.inspiration-motion g,.inspiration-motion circle,.inspiration-motion ellipse,.inspiration-motion path{transform-box:view-box}
+.travel-motion-control{display:block;margin-top:.45rem;text-align:center;line-height:1.2}.travel-motion-control[hidden]{display:none}
+.travel-motion-toggle{background:transparent;border:0;color:inherit;font:inherit;font-size:.75rem;letter-spacing:0;padding:.35rem .65rem;cursor:pointer;min-height:32px;text-decoration:underline;text-underline-offset:.15em}
+.travel-motion-toggle:focus-visible{outline:2px solid #735682;outline-offset:2px}
+.travel-motion-toggle[hidden]{display:none}
+
+
+.hero-coast-motion .right-far,.hero-coast-motion .right-mid,.hero-coast-motion .right-front{transform-box:view-box;opacity:0}
+.hero-coast-motion .right-far{animation:rightFar 7.2s linear infinite;animation-delay:-1.6s}
+.hero-coast-motion .right-mid{animation:rightMid 7.2s linear infinite;animation-delay:-1.6s}
+.hero-coast-motion .right-front{animation:rightFront 6.4s linear infinite;animation-delay:-3.1s}
+@keyframes rightFar{0%{opacity:0;transform:translate(10px,-6px)}4%{opacity:0}16%{opacity:.6}77%{opacity:.6}94%{opacity:0}100%{opacity:0;transform:translate(-10.5px,6.5px)}}
+@keyframes rightMid{0%{opacity:0;transform:translate(24px,-15px)}4%{opacity:0}16%{opacity:.88}77%{opacity:.88}94%{opacity:0}100%{opacity:0;transform:translate(-25px,16px)}}
+@keyframes rightFront{0%{opacity:0;transform:translate(28px,-18px)}4%{opacity:0}17%{opacity:.9}76%{opacity:.9}94%{opacity:0}100%{opacity:0;transform:translate(-29px,19px)}}
+
+/* V22: near-shore original foam only, washes gently onto beach then back;
+   distant crest rolls continuously in the same direction with shallow travel. */
+.hero-coast-motion .shore-foam-strip-v22{animation:shoreFoamV22 6.9s ease-in-out infinite;animation-delay:-2.8s;opacity:.16}
+@keyframes shoreFoamV22{
+  0%{transform:translate(3px,-2px);opacity:.14}
+  32%{transform:translate(-12px,8px);opacity:.96}
+  55%{transform:translate(-14px,9px);opacity:.84}
+  88%{transform:translate(-2px,1px);opacity:.22}
+  100%{transform:translate(3px,-2px);opacity:.14}
+}
+.hero-coast-motion .far-crest-v22{animation:farCrestV22 7.2s linear infinite;animation-delay:-1.6s;opacity:0}
+@keyframes farCrestV22{
+  0%{transform:translate(8px,-5px);opacity:0}4%{opacity:0}
+  16%{opacity:.62}
+  77%{opacity:.62}
+  94%{opacity:0}100%{transform:translate(-8.4px,5.3px);opacity:0}
+}
+
+.hero-coast-motion .lily-adjacent-crest-v22{animation:lilyAdjacentCrestV22 6.4s linear infinite;animation-delay:-3.1s;opacity:0}
+@keyframes lilyAdjacentCrestV22{
+  0%{transform:translate(19px,-13px);opacity:0}4%{opacity:0}
+  17%{opacity:.84}
+  76%{opacity:.84}
+  94%{opacity:0}100%{transform:translate(-20px,13px);opacity:0}
+}
+
+.hero-coast-motion .far-crest-2-v24{animation:farCrest2V24 7.2s linear infinite;animation-delay:-1.6s;opacity:0}
+.hero-coast-motion .far-crest-3-v24{animation:farCrest3V24 7.2s linear infinite;animation-delay:-1.6s;opacity:0}
+@keyframes farCrest2V24{0%{transform:translate(6px,-3.6px);opacity:0}4%{opacity:0}16%{opacity:.74}77%{opacity:.74}94%{opacity:0}100%{transform:translate(-6.5px,4px);opacity:0}}
+@keyframes farCrest3V24{0%{transform:translate(11px,-6.8px);opacity:0}4%{opacity:0}16%{opacity:.76}77%{opacity:.76}94%{opacity:0}100%{transform:translate(-11.5px,7.2px);opacity:0}}
+
+/* One cadence per corresponding crest. Use the photographed crest texture, not fabricated lines. */
+.hero-coast-motion .outer-white-v25{animation:outerWhiteV25 7.2s linear infinite;animation-delay:-1.6s;opacity:0}
+.hero-coast-motion .second-white-v25{animation:secondWhiteV25 7.2s linear infinite;animation-delay:-1.6s;opacity:0}
+.hero-coast-motion .central-lily-sea-v25{animation:centralLilySeaV25 6.4s linear infinite;animation-delay:-3.1s;opacity:0}
+@keyframes outerWhiteV25{0%{opacity:0;transform:translate(8px,-5px)}4%{opacity:0}15%{opacity:.92}80%{opacity:.92}94%{opacity:0}100%{opacity:0;transform:translate(-8.5px,5.3px)}}
+@keyframes secondWhiteV25{0%{opacity:0;transform:translate(14px,-9px)}4%{opacity:0}15%{opacity:.96}80%{opacity:.96}94%{opacity:0}100%{opacity:0;transform:translate(-15px,9.5px)}}
+@keyframes centralLilySeaV25{0%{opacity:0;transform:translate(23px,-15px)}4%{opacity:0}17%{opacity:.89}76%{opacity:.89}94%{opacity:0}100%{opacity:0;transform:translate(-24px,16px)}}
+
+/* Incoming crests bridge the zero-opacity loop boundary with the same direction and phase per left/right pair. */
+.hero-coast-motion .bridge-coast-front{animation:bridge-coast-front 6.4s linear infinite;animation-delay:-6.30s;opacity:0}
+@keyframes bridge-coast-front{0%{transform:translate(38px,-25px);opacity:0}26%{opacity:0}37%{opacity:0.470}50%{opacity:0.84}63%{opacity:0.470}74%{opacity:0}100%{transform:translate(-40px,26px);opacity:0}}
+.hero-coast-motion .bridge-right-front{animation:bridge-right-front 6.4s linear infinite;animation-delay:-6.30s;opacity:0}
+@keyframes bridge-right-front{0%{transform:translate(28px,-18px);opacity:0}26%{opacity:0}37%{opacity:0.470}50%{opacity:0.84}63%{opacity:0.470}74%{opacity:0}100%{transform:translate(-29px,19px);opacity:0}}
+.hero-coast-motion .bridge-coast-mid{animation:bridge-coast-mid 7.2s linear infinite;animation-delay:-5.20s;opacity:0}
+@keyframes bridge-coast-mid{0%{transform:translate(32px,-20px);opacity:0}26%{opacity:0}37%{opacity:0.431}50%{opacity:0.77}63%{opacity:0.431}74%{opacity:0}100%{transform:translate(-33px,21px);opacity:0}}
+.hero-coast-motion .bridge-right-mid{animation:bridge-right-mid 7.2s linear infinite;animation-delay:-5.20s;opacity:0}
+@keyframes bridge-right-mid{0%{transform:translate(24px,-15px);opacity:0}26%{opacity:0}37%{opacity:0.431}50%{opacity:0.77}63%{opacity:0.431}74%{opacity:0}100%{transform:translate(-25px,16px);opacity:0}}
+.hero-coast-motion .bridge-outer-white-v25{animation:bridge-outer-white-v25 7.2s linear infinite;animation-delay:-5.20s;opacity:0}
+@keyframes bridge-outer-white-v25{0%{transform:translate(8px,-5px);opacity:0}26%{opacity:0}37%{opacity:0.476}50%{opacity:0.85}63%{opacity:0.476}74%{opacity:0}100%{transform:translate(-8.5px,5.3px);opacity:0}}
+.hero-coast-motion .bridge-second-white-v25{animation:bridge-second-white-v25 7.2s linear infinite;animation-delay:-5.20s;opacity:0}
+@keyframes bridge-second-white-v25{0%{transform:translate(14px,-9px);opacity:0}26%{opacity:0}37%{opacity:0.498}50%{opacity:0.89}63%{opacity:0.498}74%{opacity:0}100%{transform:translate(-15px,9.5px);opacity:0}}
+.hero-coast-motion .bridge-central-lily-sea-v25{animation:bridge-central-lily-sea-v25 6.4s linear infinite;animation-delay:-6.30s;opacity:0}
+@keyframes bridge-central-lily-sea-v25{0%{transform:translate(23px,-15px);opacity:0}26%{opacity:0}37%{opacity:0.459}50%{opacity:0.82}63%{opacity:0.459}74%{opacity:0}100%{transform:translate(-24px,16px);opacity:0}}
+
+.hero-coast-motion .bridge-coast-edge{animation:bridge-coast-edge 7.9s linear infinite;animation-delay:-8.65s;opacity:0}
+@keyframes bridge-coast-edge{0%{transform:translate(27px,-17px);opacity:0}26%{opacity:0}37%{opacity:.46}50%{opacity:.81}63%{opacity:.46}74%{opacity:0}100%{transform:translate(-27px,17px);opacity:0}}
+
+/* Only the pre-rendered sea portion is swapped. Preserve the original transparent fallback, glints and other motion. */
+.cover-photo:is([data-native-sea="playing"],[data-native-sea="paused"]) .hero-coast-motion image[href^="water-crop-v27"],
+.cover-photo:is([data-native-sea="playing"],[data-native-sea="paused"]) .hero-coast-motion image[href="shore-foam-crop-v27.webp"]{display:none}
