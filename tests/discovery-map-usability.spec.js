@@ -302,6 +302,9 @@ function compareMotionFrames(first,second,stableRegion){
  return {changed,stableChanged,stablePixels};
 }
 test('visible localized motion changes pixels while the mountain and still photo regions remain unchanged',async({page},testInfo)=>{
+ // Two viewports × three sequential screenshot pairs, plus independent readiness and reduced-motion assertions.
+ // Give the combined test time to finish; individual poll limits and all pixel/geometry assertions remain unchanged.
+ test.setTimeout(90_000);
  await page.route('https://**/*',r=>r.abort());
  for(const width of [1280,390]){
   await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'no-preference'});
