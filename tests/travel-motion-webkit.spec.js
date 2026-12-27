@@ -67,3 +67,38 @@ test('cold mobile cover prioritizes original photo and starts waves without wait
  const geo=await page.evaluate(()=>{const p=document.querySelector('.cover-photo').getBoundingClientRect(),s=document.querySelector('.coast-v32-stage').getBoundingClientRect();return {px:p.x,py:p.y,pw:p.width,ph:p.height,sx:s.x,sy:s.y,sw:s.width,sh:s.height}});const stable=(x,y)=>{const X=(geo.px+x*geo.pw-geo.sx)*1672/geo.sw,Y=(geo.py+y*geo.ph-geo.sy)*941/geo.sh;return X>60&&X<1050&&Y>25&&Y<145};const aa=compareMotionFrames(a,b,stable),bb=compareMotionFrames(a,c,stable);const stats=aa.changed>bb.changed?aa:bb;expect(stats.changed).toBeGreaterThan(180);expect(stats.stableChanged).toBeLessThanOrEqual(Math.max(30,Math.floor(stats.stablePixels*.005)));
  for(const [name,body] of [['first',a],['second',b],['third',c]])await testInfo.attach('cold-mobile-'+name,{body,contentType:'image/png'});
 });
+
+test('iPhone uses native compact MP4 and starts independent layers even when autoplay is blocked',async({page})=>{
+ await page.route('https://**/*',r=>r.abort());
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'userAgent',{configurable:true,get:()=> 'Mozilla/5.0 (iPhone; CPU iPhone OS 27_2 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'});
+  const play=HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play=function(){return this.id==='seaNativeV27'?Promise.reject(new DOMException('Simulated iPhone autoplay denial','NotAllowedError')):play.call(this)};
+ });
+ await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
+ const cover=page.locator('.cover-photo');
+ await cover.scrollIntoViewIfNeeded();
+ await expect(cover).toHaveAttribute('data-native-sea-engine','native-mobile');
+ // The native source must be selected, not a JS MediaSource object URL.
+ await expect(page.locator('#seaNativeV27')).toHaveAttribute('src',/sea-native-mobile-v32\.mp4/);
+ for (const id of ['seaMotion','seaGold','treeV26']){
+  const layer=page.locator('#'+id);
+  await expect.poll(async()=>Number(await layer.getAttribute('data-frames')||0),{timeout:10000}).toBeGreaterThan(0);
+  const before=Number(await layer.getAttribute('data-frames'));await expect.poll(async()=>Number(await layer.getAttribute('data-frames'))).toBeGreaterThan(before);
+ }
+ await expect.poll(()=>cover.getAttribute('data-native-sea'),{timeout:12000}).toMatch(/playing|fallback/);
+ await expect(page.locator('#heroPhoto')).toBeVisible();
+});
+
+test('explicit visitor choice can enable coastal motion while device requests reduced motion',async({page})=>{
+ await page.route('https://**/*',r=>r.abort());
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('fun-guide/?motion=on',{waitUntil:'domcontentloaded'});
+ await page.locator('.cover-photo').scrollIntoViewIfNeeded();
+ await expect(page.locator('html')).toHaveAttribute('data-coast-motion','on');
+ await expect(page.locator('.coast-v32-stage')).toBeVisible();
+ await expect.poll(async()=>Number(await page.locator('#seaMotion').getAttribute('data-frames')||0),{timeout:10000}).toBeGreaterThan(0);
+ await page.goto('fun-guide/?motion=off',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('.coast-v32-stage')).toBeHidden();
+});

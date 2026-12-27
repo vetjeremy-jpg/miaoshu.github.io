@@ -13,7 +13,7 @@ function layer(name,x,y,w,h,scale,clip){
  (photo.querySelector('.coast-v32-stage')||photo).insertBefore(c,anchor);return c;
 }
 function init(){
- if(started||reduced.matches)return;started=true;
+ if(started||(reduced.matches&&document.documentElement.dataset.coastMotion!=='on'))return;started=true;
  const sc=innerWidth>900?.82:.66;
  // Individual cropped mist and foliage patches can never cover sky or lilies.
  function patch(id,x,y,w,h,kind,amp,opacity){
@@ -58,8 +58,8 @@ function init(){
  mist('v17Mist4',979,371,259,55,3.5,.58);
  photo.dataset.localEngine='cropped-2d';start=performance.now();update();
 }
-function tick(now){raf=0;if(!shown||document.hidden||reduced.matches||!started)return;raf=requestAnimationFrame(tick);if(now-last<40)return;last=now;for(const render of renderers)render((now-start)/1000);photo.dataset.localFrames=String(++frames)}
-function update(){if(shown&&!document.hidden&&!reduced.matches&&started){if(!raf)raf=requestAnimationFrame(tick);photo.dataset.localActive='true'}else{if(raf)cancelAnimationFrame(raf);raf=0;photo.dataset.localActive='false'}}
+function tick(now){raf=0;if(!shown||document.hidden||(reduced.matches&&document.documentElement.dataset.coastMotion!=='on')||!started)return;raf=requestAnimationFrame(tick);if(now-last<40)return;last=now;for(const render of renderers)render((now-start)/1000);photo.dataset.localFrames=String(++frames)}
+function update(){if(shown&&!document.hidden&&!(reduced.matches&&document.documentElement.dataset.coastMotion!=='on')&&started){if(!raf)raf=requestAnimationFrame(tick);photo.dataset.localActive='true'}else{if(raf)cancelAnimationFrame(raf);raf=0;photo.dataset.localActive='false'}}
 if('IntersectionObserver'in window)new IntersectionObserver(es=>{shown=es[0].isIntersecting;update()},{threshold:0}).observe(photo);else shown=true;
 document.addEventListener('visibilitychange',update);reduced.addEventListener?.('change',update);
 if(img.complete&&img.naturalWidth)requestAnimationFrame(init);else img.addEventListener('load',()=>requestAnimationFrame(init),{once:true});
