@@ -21,8 +21,8 @@ function draw(t){
  });
  out.dataset.frames=String(++frames);
 }
-function tick(now){raf=0;if(!visible||document.hidden||reduce.matches||!ready)return;raf=requestAnimationFrame(tick);if(now-last<42)return;last=now;draw((now-start)/1000)}
-function update(){if(ready&&visible&&!document.hidden&&!reduce.matches){out.hidden=false;if(!raf)raf=requestAnimationFrame(tick);}else{if(raf)cancelAnimationFrame(raf);raf=0;if(reduce.matches)out.hidden=true;}}
+function tick(now){raf=0;if(!visible||document.hidden||(reduce.matches&&document.documentElement.dataset.coastMotion!=='on')||!ready)return;raf=requestAnimationFrame(tick);if(now-last<42)return;last=now;draw((now-start)/1000)}
+function update(){if(ready&&visible&&!document.hidden&&!(reduce.matches&&document.documentElement.dataset.coastMotion!=='on')){out.hidden=false;if(!raf)raf=requestAnimationFrame(tick);}else{if(raf)cancelAnimationFrame(raf);raf=0;if((reduce.matches&&document.documentElement.dataset.coastMotion!=='on'))out.hidden=true;}}
 async function init(){try{
  [plate,...flowers]=await Promise.all(['lily-clean-plate.webp',...roots.map((_,i)=>'lily-'+i+'.webp')].map(load));
  out.width=w;out.height=h;Object.assign(out.style,{inset:'auto',left:X/W*100+'%',top:Y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%',objectFit:'fill'});

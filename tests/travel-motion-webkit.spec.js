@@ -90,3 +90,15 @@ test('iPhone uses native compact MP4 and starts independent layers even when aut
  await expect.poll(()=>cover.getAttribute('data-native-sea'),{timeout:12000}).toMatch(/playing|fallback/);
  await expect(page.locator('#heroPhoto')).toBeVisible();
 });
+
+test('explicit visitor choice can enable coastal motion while device requests reduced motion',async({page})=>{
+ await page.route('https://**/*',r=>r.abort());
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('fun-guide/?motion=on',{waitUntil:'domcontentloaded'});
+ await page.locator('.cover-photo').scrollIntoViewIfNeeded();
+ await expect(page.locator('html')).toHaveAttribute('data-coast-motion','on');
+ await expect(page.locator('.coast-v32-stage')).toBeVisible();
+ await expect.poll(async()=>Number(await page.locator('#seaMotion').getAttribute('data-frames')||0),{timeout:10000}).toBeGreaterThan(0);
+ await page.goto('fun-guide/?motion=off',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('.coast-v32-stage')).toBeHidden();
+});
