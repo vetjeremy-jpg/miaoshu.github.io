@@ -63,7 +63,10 @@ test('travel directory and full map resolve same-county secondary detail shard',
   await expect(page.locator('#detail')).toContainText('乙店的不同分片介紹');
   await expect(page.locator('#detail')).not.toContainText('甲店介紹');
   await expect(page.locator('#detail')).toContainText('開放地圖資料');
-  await expect(page.locator('#detail')).toContainText('來源版本：2026-12-16');
+  await expect(page.locator('#detail')).not.toContainText('來源版本：2026-12-16');
+  await expect(page.locator('#detail')).not.toContainText('加入 2026-12-24');
+  await expect(page.locator('#detail')).toContainText('來源營業狀態：營業中');
+  await expect(page.locator('#detail').getByRole('link',{name:'CDLA-Permissive-2.0 授權全文'})).toBeVisible();
 });
 
 test('travel index supports 60001 locations with bounded card and marker DOM',async({page})=>{
