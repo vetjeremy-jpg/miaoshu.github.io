@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 
 const ROOT=process.cwd();
@@ -52,11 +53,13 @@ if(/id=["']youtube-link["']/i.test(videosHtml)) errors.push('videos: use the emb
 
 
 const galleryHtml=read('gallery/index.html');
+const galleryAlbums=JSON.parse(read('data/gallery-albums.json')).albums;
+try {execFileSync(process.execPath,['scripts/sync-gallery-directory.mjs','--check'],{stdio:'pipe'});} catch {errors.push('gallery: generated album directory does not match public source');}
 const galleryLinks=[...galleryHtml.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)];
 const externalImage=/<img\b[^>]+src=["']https?:\/\/[^"']+["'][^>]*>/gi;
 const linkedExternalImages=galleryLinks.flatMap(([,attrs,body])=>{
   const href=attrs.match(/\shref=["']([^"']+)["']/i)?.[1]||'';
-  const albumCover=/\sclass=["']series-card["']/i.test(attrs)&&href.startsWith('#')&&galleryHtml.includes('id="'+href.slice(1)+'"');
+  const albumCover=/\sclass=["']series-card["']/i.test(attrs)&&href.startsWith('#')&&(galleryHtml.includes('id="'+href.slice(1)+'"') || galleryAlbums.some(album=>href==='#album-'+album.id && attrs.includes('data-cloud-album="'+album.id+'"')));
   return /^(https?:\/\/|\.\.\/assets\/optimized\/)/i.test(href)||albumCover ? [...body.matchAll(externalImage)] : [];
 });
 if(linkedExternalImages.length!==[...galleryHtml.matchAll(externalImage)].length) errors.push('gallery: each externally hosted image needs a working photo or album link');

@@ -201,29 +201,34 @@
   const renderAlbum = album => {
     const id = 'album-' + album.id;
     const cover = album.photos[0];
-    const card = element('a', 'series-card');
-    card.href = '#' + id;
-    const coverImage = element('img');
-    coverImage.alt = cover.alt;
-    coverImage.width = cover.width;
-    coverImage.height = cover.height;
-    coverImage.loading = 'lazy';
-    coverImage.decoding = 'async';
-    coverImage.referrerPolicy = 'no-referrer';
-    coverImage.sizes = '(max-width: 650px) calc(100vw - 32px), (max-width: 1100px) calc(50vw - 36px), 520px';
-    loadPreview(coverImage, cover, () => {
-      coverImage.hidden = true;
-      card.classList.add('gallery-cover-unavailable');
-    });
-    const words = element('span');
-    words.append(element('small', null, String(album.photos.length).padStart(2, '0') + ' PHOTOGRAPHS'),
-      element('strong', null, album.title),
-      element('span', null, album.coverDescription || album.description));
-    card.append(coverImage, words);
-    cards.append(card);
-    const navLink = element('a', null, album.title + ' · ' + album.photos.length + ' 幅');
-    navLink.href = '#' + id;
-    nav.append(navLink);
+    const existingCard = cards.querySelector('[data-cloud-album="' + album.id + '"]');
+    if (!existingCard) {
+      const card = element('a', 'series-card');
+      card.href = '#' + id;
+      const coverImage = element('img');
+      coverImage.alt = cover.alt;
+      coverImage.width = cover.width;
+      coverImage.height = cover.height;
+      coverImage.loading = 'lazy';
+      coverImage.decoding = 'async';
+      coverImage.referrerPolicy = 'no-referrer';
+      coverImage.sizes = '(max-width: 650px) calc(100vw - 32px), (max-width: 1100px) calc(50vw - 36px), 520px';
+      loadPreview(coverImage, cover, () => {
+        coverImage.hidden = true;
+        card.classList.add('gallery-cover-unavailable');
+      });
+      const words = element('span');
+      words.append(element('small', null, String(album.photos.length).padStart(2, '0') + ' PHOTOGRAPHS'),
+        element('strong', null, album.title),
+        element('span', null, album.coverDescription || album.description));
+      card.append(coverImage, words);
+      cards.append(card);
+    }
+    if (!nav.querySelector('[data-cloud-album="' + album.id + '"]')) {
+      const navLink = element('a', null, album.title + ' · ' + album.photos.length + ' 幅');
+      navLink.href = '#' + id;
+      nav.append(navLink);
+    }
 
     const intro = element('div', 'collection-heading');
     intro.id = id;
@@ -276,11 +281,37 @@
   const notice = element('div', 'gallery-album-status');
   const message = element('p');message.setAttribute('role','status');
   const retry = element('button', null, '重新載入相簿');retry.type='button';retry.hidden=true;
-  notice.append(message,retry);cards.after(notice);
+  const hasStaticDirectory = !!cards.querySelector('[data-cloud-album]');
+  notice.append(message,retry);cards.before(notice);
+  notice.tabIndex = -1;
+  // The lightweight directory is already in HTML. Broken cover images never hide album titles.
+  for (const card of cards.querySelectorAll('[data-cloud-album]')) {
+    const image = card.querySelector('img');
+    const failed = () => {
+      if (image.dataset.cloudCoverFallback && image.getAttribute('src') !== image.dataset.cloudCoverFallback) {
+        image.src = image.dataset.cloudCoverFallback;
+        return;
+      }
+      image.hidden = true;
+      card.classList.add('gallery-cover-unavailable');
+    };
+    image.addEventListener('error', failed);
+    if (image.complete && !image.naturalWidth) failed();
+  }
+  cards.addEventListener('click', event => {
+    const card = event.target.closest('[data-cloud-album]');
+    if (!card || document.getElementById(card.hash.slice(1)) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // Leave the normal hash navigation intact; the album-ready event opens the original destination.
+    if (!notice.hidden) {
+      notice.scrollIntoView({block: 'center'});
+      notice.focus({preventScroll: true});
+    }
+  });
   const mounted = new Set();let loading=false;
   const loadAlbums = async (refresh = false) => {
-    if(loading)return;loading=true;notice.hidden=false;retry.hidden=true;message.textContent='正在載入雲端相簿…';notice.setAttribute('aria-busy','true');
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+    if(loading)return;loading=true;notice.hidden=false;retry.hidden=true;message.textContent=hasStaticDirectory?'所有相簿目錄已顯示，正在載入各相簿的照片資料…':'正在載入雲端相簿…';notice.setAttribute('aria-busy','true');
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+    const slowTimer=setTimeout(()=>{message.textContent=hasStaticDirectory?'雲端照片資料載入較慢；相簿目錄仍可瀏覽，請稍候。':'雲端相簿載入較慢，請稍候。'},8000);
     try{
       const response=await fetch('../data/gallery-albums.json?v=20261224-photo-caption-v2',{cache:refresh?'reload':'default',signal:controller.signal});
       if(!response.ok)throw Error('Album configuration unavailable');
@@ -294,12 +325,12 @@
       }
       notice.hidden = !unavailable;
       if (unavailable) {
-        message.textContent = '部分雲端相簿暫時無法顯示，其他攝影作品仍可正常欣賞。';
+        message.textContent = hasStaticDirectory?'部分相簿的照片資料暫時無法載入，完整目錄仍保留。請重新載入相簿。':'部分雲端相簿暫時無法顯示，其他攝影作品仍可正常欣賞。';
         retry.hidden = false;
       }
       doc.dispatchEvent(new Event('gallery:albums-ready'));
-    }catch{notice.hidden=false;message.textContent='雲端相簿目錄暫時無法載入，其他攝影作品仍可正常欣賞。';retry.hidden=false}
-    finally{clearTimeout(timer);loading=false;notice.removeAttribute('aria-busy')}
+    }catch{notice.hidden=false;message.textContent=hasStaticDirectory?'雲端照片資料暫時無法載入，完整相簿目錄仍保留。請重新載入相簿。':'雲端相簿目錄暫時無法載入，其他攝影作品仍可正常欣賞。';retry.hidden=false}
+    finally{clearTimeout(timer);clearTimeout(slowTimer);loading=false;notice.removeAttribute('aria-busy')}
   };
   retry.addEventListener('click',()=>loadAlbums(true));loadAlbums();
 })();
