@@ -1,0 +1,471 @@
+{
+  "version": 1,
+  "articles": [
+    {
+      "id": "guide-1",
+      "category": "防詐",
+      "title": "假客服與退費",
+      "summary": "收到客服聲稱訂單、會員或扣款出錯，不代表是真的。",
+      "steps": [
+        "停止通話，不提供信用卡或驗證碼。",
+        "從原購物平台的訂單頁確認，再用官方客服聯絡。",
+        "疑似有財損請洽銀行與165。"
+      ],
+      "tags": [
+        "客服",
+        "退款",
+        "訂單",
+        "解除分期"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "警政署165全民防騙網",
+          "url": "https://165.npa.gov.tw/"
+        }
+      ]
+    },
+    {
+      "id": "guide-2",
+      "category": "防詐",
+      "title": "假投資與保證獲利",
+      "summary": "熟悉的投資名人、群組截圖或帳面獲利不是合法證明。",
+      "steps": [
+        "不因保證高報酬、限時或私下帶單入金。",
+        "確認金融機構及交易官方資訊，再獨立求證。",
+        "無法出金而被要求再付款時停止操作並聯絡165。"
+      ],
+      "tags": [
+        "股票",
+        "投資",
+        "出金",
+        "詐騙"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "警政署165全民防騙網",
+          "url": "https://165.npa.gov.tw/"
+        }
+      ]
+    },
+    {
+      "id": "guide-3",
+      "category": "防詐",
+      "title": "包裹、補助、繳費與釣魚連結",
+      "summary": "通知常冒用物流、政府或銀行名稱，應先核對真正主網域。",
+      "steps": [
+        "不要點來訊的付款網址或提供秘密。",
+        "從官方 App 或手動輸入官方網址查詢。",
+        "HTTPS或熟悉標誌不代表真站。"
+      ],
+      "tags": [
+        "簡訊",
+        "釣魚",
+        "物流",
+        "QR code"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "警政署165全民防騙網",
+          "url": "https://165.npa.gov.tw/"
+        },
+        {
+          "label": "Apple 防社交工程",
+          "url": "https://support.apple.com/en-us/102568"
+        }
+      ]
+    },
+    {
+      "id": "guide-4",
+      "category": "防詐",
+      "title": "AI 深偽影像與聲音複製",
+      "summary": "影像、聲音和視訊可能遭模仿；看起來像熟人也不足以證明身分。",
+      "steps": [
+        "先掛斷，使用原本知道的親友電話回撥。",
+        "向另一位親友確認事件；不要因要求保密而獨自轉帳。",
+        "把急借錢、匯款或秘密付款的壓力視為需查證線索。"
+      ],
+      "tags": [
+        "AI",
+        "換臉",
+        "deepfake",
+        "聲音",
+        "借錢"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "美國FTC AI親友緊急詐騙",
+          "url": "https://consumer.ftc.gov/consumer-alerts/2026/11/grandpa-i-need-your-help-how-spot-and-avoid-grandkid-scams"
+        },
+        {
+          "label": "警政署165全民防騙網",
+          "url": "https://165.npa.gov.tw/"
+        }
+      ]
+    },
+    {
+      "id": "guide-5",
+      "category": "防詐",
+      "title": "陌生電話與國際來話",
+      "summary": "來電顯示可能被偽冒，號碼正常、國碼或隱藏號碼不能判斷身分。",
+      "steps": [
+        "不回撥來電者提供的客服號碼。",
+        "主動由可信來源查找銀行或機關電話。",
+        "可向165核實疑似詐騙，不自行追查持有人。"
+      ],
+      "tags": [
+        "電話",
+        "國碼",
+        "偽冒",
+        "隱藏號碼"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "NCC來電防詐提醒",
+          "url": "https://www.ncc.gov.tw/chncc/app/data/view?id=50&module=news&serno=05c2ac89-4269-464e-8e5d-3f5166a9ee9d"
+        },
+        {
+          "label": "警政署165全民防騙網",
+          "url": "https://165.npa.gov.tw/"
+        }
+      ]
+    },
+    {
+      "id": "guide-6",
+      "category": "基本防護",
+      "title": "密碼與雙重驗證",
+      "summary": "重要帳號應使用獨立長密碼及額外登入驗證。",
+      "steps": [
+        "使用可信密碼管理器產生長且唯一的密碼。",
+        "採官方支援的通行密鑰或驗證器；保留可用備援。",
+        "不向任何人或網站分享驗證碼、備援碼或密碼。"
+      ],
+      "tags": [
+        "MFA",
+        "通行密鑰",
+        "passkey",
+        "2FA",
+        "密碼"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "CISA 資安四項習慣",
+          "url": "https://www.cisa.gov/sites/default/files/2025-09/Poster2%20-%20Practice%20These%20Four%20Essentials%20-%20CAMToolkit2025.pdf"
+        },
+        {
+          "label": "OpenAI 帳號安全",
+          "url": "https://help.openai.com/en/articles/8304786-keeping-your-openai-account-secure"
+        }
+      ]
+    },
+    {
+      "id": "guide-7",
+      "category": "基本防護",
+      "title": "更新軟體、檢視登入與復原資料",
+      "summary": "日常防護不能取代定期檢查帳號與裝置。",
+      "steps": [
+        "開啟系統與應用程式的官方安全更新。",
+        "查看重要帳號的登入活動、裝置及第三方授權。",
+        "定期確認復原信箱、電話及備援方式仍能使用。"
+      ],
+      "tags": [
+        "更新",
+        "登入",
+        "帳號",
+        "備援"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "CISA 資安四項習慣",
+          "url": "https://www.cisa.gov/sites/default/files/2025-09/Poster2%20-%20Practice%20These%20Four%20Essentials%20-%20CAMToolkit2025.pdf"
+        },
+        {
+          "label": "Google 帳號復原",
+          "url": "https://support.google.com/accounts/answer/6294825"
+        }
+      ]
+    },
+    {
+      "id": "guide-8",
+      "category": "裝置安全",
+      "title": "疑似手機遭遠端操控",
+      "summary": "若出現自行操作、不明畫面遮擋等異常，先隔離網路並保留現況。",
+      "steps": [
+        "切斷網路，不在疑似遭控裝置更換重要密碼。",
+        "用另一部可信裝置聯絡銀行暫停受影響服務。",
+        "聯絡165或警方，先保留裝置現況以利採證。"
+      ],
+      "tags": [
+        "Android",
+        "iPhone",
+        "遠端",
+        "木馬",
+        "斷停報"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "刑事局手機安全公告",
+          "url": "https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=5789398b-021f-423b-a89f-ca095dd678a3"
+        }
+      ]
+    },
+    {
+      "id": "guide-9",
+      "category": "裝置安全",
+      "title": "防毒軟體與本頁工具的差別",
+      "summary": "防毒工具能在支援平台掃描檔案或程式；本網站只做輸入文字規則檢查。",
+      "steps": [
+        "Windows 使用內建安全性工具或可信防毒產品，保持更新。",
+        "只從可信官方來源安裝 App，避免陌生 APK、設定檔與遠端控制。",
+        "若疑似遭感染，從可信裝置求助，不自行執行不明修復程式。"
+      ],
+      "tags": [
+        "防毒",
+        "malware",
+        "病毒",
+        "勒索",
+        "Windows"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "Microsoft Defender 防惡意程式",
+          "url": "https://support.microsoft.com/en-us/defender/getting-started-with-anti-malware-in-microsoft-defender"
+        },
+        {
+          "label": "刑事局手機安全公告",
+          "url": "https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=5789398b-021f-423b-a89f-ca095dd678a3"
+        }
+      ]
+    },
+    {
+      "id": "guide-10",
+      "category": "帳號安全",
+      "title": "Google／Gmail",
+      "summary": "陌生裝置、復原方式或轉寄規則可能是異常線索。",
+      "steps": [
+        "從Google官方帳號內檢查安全性與近期活動。",
+        "確認裝置、恢復方式、Gmail轉寄與篩選器。",
+        "依官方復原流程更換暴露密碼，撤銷不熟悉授權。"
+      ],
+      "tags": [
+        "Google",
+        "Gmail",
+        "信箱",
+        "轉寄"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "Google 帳號復原",
+          "url": "https://support.google.com/accounts/answer/6294825"
+        }
+      ]
+    },
+    {
+      "id": "guide-11",
+      "category": "帳號安全",
+      "title": "Apple／iCloud",
+      "summary": "收到不明登入通知時，請勿批准或交付驗證資訊。",
+      "steps": [
+        "從 Apple 官方帳號頁查閱安全資訊。",
+        "確認受信任裝置與復原資訊，使用官方流程保護帳號。",
+        "保護裝置密碼，檢查遺失裝置防護功能。"
+      ],
+      "tags": [
+        "Apple",
+        "iCloud",
+        "iPhone",
+        "登入"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "Apple 帳號遭盜用",
+          "url": "https://support.apple.com/en-ie/102560"
+        },
+        {
+          "label": "Apple 防社交工程",
+          "url": "https://support.apple.com/en-us/102568"
+        }
+      ]
+    },
+    {
+      "id": "guide-12",
+      "category": "帳號安全",
+      "title": "Microsoft 與 Windows 帳號",
+      "summary": "懷疑 Microsoft 帳號遭盜用時，依官方復原程序處理。",
+      "steps": [
+        "使用可信裝置開啟官方安全或復原頁面。",
+        "核對近期登入和電子郵件轉寄設定。",
+        "若疑似惡意程式，先檢查可信防毒工具。"
+      ],
+      "tags": [
+        "Microsoft",
+        "Outlook",
+        "Windows"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "Microsoft 帳號復原",
+          "url": "https://support.microsoft.com/en-us/accounts-billing/manage/how-to-recover-a-hacked-or-compromised-microsoft-account"
+        },
+        {
+          "label": "Microsoft Defender 防惡意程式",
+          "url": "https://support.microsoft.com/en-us/defender/getting-started-with-anti-malware-in-microsoft-defender"
+        }
+      ]
+    },
+    {
+      "id": "guide-13",
+      "category": "帳號安全",
+      "title": "ChatGPT／OpenAI 帳號",
+      "summary": "陌生登入或API帳單異常需檢查；額度異常本身不是被盜的證據。",
+      "steps": [
+        "依官方文件檢查安全活動和工作階段。",
+        "若使用第三方登入，優先保護該帳號的復原身分。",
+        "疑似金鑰外洩時透過官方設定撤銷並輪替，勿分享金鑰。"
+      ],
+      "tags": [
+        "ChatGPT",
+        "OpenAI",
+        "API",
+        "登入",
+        "權杖"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "OpenAI 帳號安全",
+          "url": "https://help.openai.com/en/articles/8304786-keeping-your-openai-account-secure"
+        },
+        {
+          "label": "OpenAI 疑似未授權活動",
+          "url": "https://help.openai.com/en/articles/7242626-how-can-i-report-fraud-or-suspicious-activity"
+        }
+      ]
+    },
+    {
+      "id": "guide-14",
+      "category": "社群安全",
+      "title": "Facebook、Instagram、Meta",
+      "summary": "陌生登入、假客服、未授權貼文或權限需由官方流程核對。",
+      "steps": [
+        "直接使用官方App的帳號中心或安全設定，避免私訊給的連結。",
+        "核對登入活動、復原方式及雙重驗證，不批准陌生登入。",
+        "檢查第三方應用程式授權，再依官方復原入口處理。"
+      ],
+      "tags": [
+        "FB",
+        "IG",
+        "Facebook",
+        "Instagram",
+        "Meta",
+        "社群"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "Meta 雙重驗證",
+          "url": "https://srt.facebook.com/help/instagram/566810106808145/"
+        },
+        {
+          "label": "Instagram 帳號安全",
+          "url": "https://srt.facebook.com/help/instagram/369001149843369"
+        }
+      ]
+    },
+    {
+      "id": "guide-15",
+      "category": "社群安全",
+      "title": "LINE 帳號盜用與代收驗證碼",
+      "summary": "要求幫忙代收或轉交登入認證碼的訊息需特別警覺。",
+      "steps": [
+        "不分享密碼、電話認證碼或換機碼。",
+        "從 LINE App 設定核對登入情況與允許的裝置。",
+        "疑似盜用時查看官方支援中心並提醒親友獨立核實。"
+      ],
+      "tags": [
+        "LINE",
+        "聊天",
+        "認證碼",
+        "移轉帳號"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "LINE 安全支援中心",
+          "url": "https://help.line.me/line/?contentId=20000293&lang=zh-Hant"
+        }
+      ]
+    },
+    {
+      "id": "guide-16",
+      "category": "網站安全",
+      "title": "自己網站的基本保護",
+      "summary": "HTTPS保護傳輸，但不等於網站沒有漏洞或內容被篡改。",
+      "steps": [
+        "確認HTTPS及混合內容，讓公開網站只使用可信資源。",
+        "不將私密金鑰、個資、未公開稿件放進前端或公開儲存庫。",
+        "更新前以分支預覽，驗收後再部署；保留可回退版本。"
+      ],
+      "tags": [
+        "網站",
+        "HTTPS",
+        "金鑰",
+        "備份",
+        "rollback"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "GitHub Pages HTTPS",
+          "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https"
+        },
+        {
+          "label": "GitHub Pages 發布來源",
+          "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site"
+        }
+      ]
+    },
+    {
+      "id": "guide-17",
+      "category": "網站安全",
+      "title": "GitHub 與發布安全",
+      "summary": "公開與私人資料需實際分離，不能用隱藏按鈕代替。",
+      "steps": [
+        "以最小權限管理GitHub帳號、協作者和應用程式授權。",
+        "公開站從核准分支部署，重要變更以PR與驗收通過後合併。",
+        "備份必要設定和內容，記錄已核准版本與回退方法；不要把秘密編入公開檔案。"
+      ],
+      "tags": [
+        "GitHub",
+        "部署",
+        "CI",
+        "PR",
+        "權限",
+        "公開",
+        "備援"
+      ],
+      "checked": "2027-01-01",
+      "sources": [
+        {
+          "label": "GitHub Pages 發布來源",
+          "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site"
+        },
+        {
+          "label": "GitHub Pages HTTPS",
+          "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https"
+        }
+      ]
+    }
+  ]
+}
