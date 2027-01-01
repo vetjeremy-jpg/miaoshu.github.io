@@ -340,20 +340,19 @@ test('visible localized motion changes pixels while the mountain and still photo
  }
 });
 
-test('public travel guide exposes only public research and no private collection controls',async({page})=>{
+test('public travel guide omits the legacy research and all private collection controls',async({page})=>{
  await page.route('https://**/*',r=>r.abort());
  await page.addInitScript(()=>localStorage.setItem('miaoshuFunGuide.public.v1',JSON.stringify({added:[{id:'local-test-private',name:'PRIVATE_TEST_PLACE',cat:'景點・文化',city:'台北',src:['本機新增']}],marks:['local-test-private'],visited:[]})));
  await page.goto('fun-guide/',{waitUntil:'domcontentloaded'});
  const publicCount=JSON.parse(fs.readFileSync('fun-guide/directory/manifest.json','utf8')).total;
  expect(publicCount).toBeGreaterThanOrEqual(86884);
  await expect(page.locator('#pocketDirectory')).toContainText(publicCount.toLocaleString('zh-TW'));
- await expect(page.locator('#legacyResults > summary')).toHaveText('公開研究推薦・進階篩選結果');
- await page.locator('#legacyResults > summary').click();
- await expect(page.locator('#results .card').first()).toBeVisible();
- await expect(page.locator('#legacyManage,#importFile,#visitFilter,#localCount,#addDialog,#results .star,#results .visited')).toHaveCount(0);
- await expect(page.locator('#results')).not.toContainText('PRIVATE_TEST_PLACE');
+ await expect(page.locator('#legacyResults,#results,#sources,#legacyManage,#importFile,#visitFilter,#localCount,#addDialog')).toHaveCount(0);
+ await expect(page.locator('body')).not.toContainText('PRIVATE_TEST_PLACE');
+ await expect(page.locator('#pocketDirectory a[href="directory/"]').first()).toBeVisible();
  await page.locator('#search').fill('淡水老街');
- await expect(page.locator('#results')).toContainText('淡水老街');
+ await expect(page.locator('#search')).toHaveValue('淡水老街');
+ await expect(page.locator('#legacyResults,#results')).toHaveCount(0);
  await page.locator('#planPlace').fill('淡水');
  await page.locator('#planForm button[type=submit]').click();
  await expect(page.locator('#planText')).toHaveValue(/規劃淡水/);
