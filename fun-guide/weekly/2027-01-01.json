@@ -1,0 +1,109 @@
+{
+  "status": "published",
+  "week": "2027-01-01",
+  "theme": "新年第一站：青埔與中壢的城市小旅行",
+  "intro": "新年的第一個週末，不一定非得往山裡跑。從桃園高鐵站下車，先看海洋、逛露天廣場，再搭機捷到中壢，沿老街溪尋找城市記憶，晚餐吃上一道在地小吃。這九個地方分成三種玩法、三種味道、三種住宿，讓時間和預算都能自己挑。",
+  "items": [
+    {
+      "id": "o-b882f4e8b8e9261a",
+      "title": "Xpark｜在城市裡潛入蔚藍海洋",
+      "region": "桃園市・中壢區",
+      "summary": "大水槽、企鵝與水母展示，雨天也能安排半日的海洋探索。",
+      "detail": "weekly/2027-01-01-xpark.html",
+      "checkedAt": "2027-01-01",
+      "sourceUrl": "https://www.xpark.com.tw/qa",
+      "category": "sight"
+    },
+    {
+      "id": "attraction-24ebc9dd997912407b08df80",
+      "title": "華泰名品城｜高鐵旁的露天散步街",
+      "region": "桃園市・中壢區",
+      "summary": "戶外廣場、品牌商店與餐廳相連，可把購物和水族館排成一日。",
+      "detail": "weekly/2027-01-01-gloria.html",
+      "checkedAt": "2027-01-01",
+      "sourceUrl": "https://www.gloriaoutlets.com/chi/",
+      "category": "sight"
+    },
+    {
+      "id": "o-fe4c121e44a4ebd0",
+      "title": "老街溪河川教育中心｜走進城市溪流的故事",
+      "region": "桃園市・中壢區",
+      "summary": "兩棟改建客家老屋，從河川生態、整治與農村生活認識中壢。",
+      "detail": "weekly/2027-01-01-river.html",
+      "checkedAt": "2027-01-01",
+      "sourceUrl": "https://neecs.moenv.gov.tw/Home/PlaceQryView?id=7826e405-e29f-40e7-acbb-fd9f69f76798",
+      "category": "sight"
+    },
+    {
+      "id": "o-faac10c306e8d431",
+      "title": "中壢鵝肉城｜一盤鵝肉配在地小菜",
+      "region": "桃園市・中壢區",
+      "summary": "客庄飲食名單中的鵝肉專門店，從便當到多人聚餐都能選。",
+      "detail": "weekly/2027-01-01-goose.html",
+      "checkedAt": "2027-01-01",
+      "sourceUrl": "https://romantichakka.hakka.gov.tw/explore/HaFood?a=1955&id=2686",
+      "category": "food"
+    },
+    {
+      "id": "o-8c0cdc44d1c4f496",
+      "title": "大四喜北方麵食中央店｜一碗眷村風味",
+      "region": "桃園市・中壢區",
+      "summary": "紅燒牛肉麵、蝦仁紅油炒手、牛肉捲餅，適合分食或簡單吃一餐。",
+      "detail": "weekly/2027-01-01-daxi-noodles.html",
+      "checkedAt": "2027-01-01",
+      "sourceUrl": "https://travel.tycg.gov.tw/zh-tw/consume/detail/1695",
+      "category": "food"
+    },
+    {
+      "id": "o-d07471c092f56221",
+      "title": "中壢觀光夜市｜一條街吃遍老中壢",
+      "region": "桃園市・中壢區",
+      "summary": "約700公尺的夜市，鹹食、滷味與甜點適合邊逛邊分食。",
+      "detail": "weekly/2027-01-01-night-market.html",
+      "checkedAt": "2027-01-01",
+      "sourceUrl": "https://travel.tycg.gov.tw/zh-tw/Consume/Detail/222",
+      "category": "food"
+    },
+    {
+      "id": "o-d0608c0a55237e51",
+      "title": "COZZI Blu 和逸桃園館｜海洋主題住一晚",
+      "region": "桃園市・中壢區",
+      "summary": "和水族館、影城、商場同區，適合兩天一夜、帶行李也省力。",
+      "detail": "weekly/2027-01-01-cozzi.html",
+      "checkedAt": "2027-01-01",
+      "sourceUrl": "https://cozzi.cathayhotel.com.tw/cozzi/blu",
+      "category": "stay"
+    },
+    {
+      "id": "o-3998f594191fdedf",
+      "title": "古華花園飯店｜住在中壢老城旁",
+      "region": "桃園市・中壢區",
+      "summary": "離中壢夜市不遠，有多種客房、餐飲及健身設施，適合市區吃逛。",
+      "detail": "weekly/2027-01-01-kuva.html",
+      "checkedAt": "2027-01-01",
+      "sourceUrl": "https://www.taiwanstay.net.tw/TSA/web_page/TSA020200.jsp?hohi_id=15145",
+      "category": "stay"
+    },
+    {
+      "id": "hotel-5803caee8add7624f2b8839f",
+      "title": "南方莊園｜把第二天留給度假",
+      "region": "桃園市・中壢區",
+      "summary": "南歐莊園式建築、溫泉客房及休閒水療，適合不想趕景點的家庭。",
+      "detail": "weekly/2027-01-01-south-garden.html",
+      "checkedAt": "2027-01-01",
+      "sourceUrl": "https://www.southgarden.com.tw/zh_TW",
+      "category": "stay"
+    }
+  ],
+  "categories": {
+    "sight": {
+      "intro": "兩處青埔的現代休閒場域，加上中壢的免費河川教育中心：下雨能室內看展，天氣好就走廣場與河岸，親子和大人都能找到步調。"
+    },
+    "food": {
+      "intro": "避開只列商場連鎖餐飲，從鵝肉專門店、眷村麵食到新明夜市，讓午餐、晚餐與小吃各有不同選擇。"
+    },
+    "stay": {
+      "intro": "交通便利選和逸，夜市與老城生活選古華，想在飯店慢慢放鬆選南方莊園。三家體驗不同，依同行者與預算挑即可。"
+    }
+  }
+}
