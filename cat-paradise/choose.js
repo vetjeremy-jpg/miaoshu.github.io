@@ -1,0 +1,20 @@
+(()=>{const keys=['gray','orange','calico','tux','black'],names=['灰雪','橘寶','花花','賓士','小黑'],store='miaoshu-cat-selected-v6';let current=0;try{let s=localStorage.getItem(store);if(s!==null&&keys.includes(s))current=keys.indexOf(s)}catch{};
+let railMew;function choose(i){current=Math.max(0,Math.min(4,i));try{localStorage.setItem(store,keys[current])}catch{};return current}
+function rail(el,items,onChange,initial=0,opts={}){
+ if(!el||!items.length)return;el.classList.add('swipeRail');el.replaceChildren();const n=items.length;
+ let active=initial,physical=n+initial,timer,ignore=0,drag=null,dragged=false,raf=0,marked=-1,centers=[];
+ const buttons=Array.from({length:n*3},(_,j)=>{let i=j%n,it=items[i],b=document.createElement('button');b.type='button';b.tabIndex=-1;b.setAttribute('aria-pressed','false');b.className='swipeCard';let img=document.createElement('img');img.src=it.src;img.decoding='async';img.alt='';img.draggable=false;const label=document.createElement('span');label.textContent=it.name;b.append(img,label);b.addEventListener('click',()=>{if(dragged)return;activate(j,true);if(opts.onClick)opts.onClick(i)});el.append(b);return b});
+ const refresh=()=>{centers=buttons.map(b=>b.offsetLeft+b.offsetWidth/2-el.clientWidth/2)};const center=j=>{if(!centers.length)refresh();return centers[j]};
+ function mark(j){let changed=active!==j%n;physical=j;active=j%n;if(marked!==j){if(marked>=0){let b=buttons[marked];b.classList.remove('selected');b.setAttribute('aria-pressed','false');b.tabIndex=-1}let b=buttons[j];b.classList.add('selected');b.setAttribute('aria-pressed','true');b.tabIndex=0;marked=j}if(changed)onChange(active)}
+ function wrap(){if(physical<n||physical>=2*n){const j=n+active;ignore=performance.now()+120;let focus=el.contains(document.activeElement);el.scrollLeft=center(j);mark(j);if(focus)buttons[j].focus({preventScroll:true})}}
+ function activate(j,scroll=false,instant=false){j=Math.max(0,Math.min(buttons.length-1,j));mark(j);if(scroll){ignore=performance.now()+(instant?50:105);el.scrollTo({left:center(j),behavior:'instant'});clearTimeout(timer);timer=setTimeout(wrap,instant?45:110)}}
+ function nearest(){if(!centers.length)refresh();let c=el.scrollLeft;return centers.reduce((best,v,j)=>Math.abs(v-c)<Math.abs(centers[best]-c)?j:best,0)}
+ el.addEventListener('scroll',()=>{if(performance.now()<ignore)return;if(!raf)raf=requestAnimationFrame(()=>{raf=0;mark(nearest())});clearTimeout(timer);timer=setTimeout(()=>{if(!drag)wrap()},70)});
+ el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){drag={x:e.clientX,left:el.scrollLeft,id:e.pointerId};dragged=false;ignore=0}});
+ el.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x;if(Math.abs(dx)>5){if(!dragged){dragged=true;el.classList.add('dragging');el.setPointerCapture(e.pointerId)}el.scrollLeft=drag.left-dx}});
+ const stop=()=>{if(!drag)return;drag=null;el.classList.remove('dragging');if(dragged){activate(nearest(),true);setTimeout(()=>{dragged=false},90)}};
+ el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);el.addEventListener('lostpointercapture',stop);
+ el.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();activate(physical+(e.key==='ArrowRight'?1:-1),true);buttons[physical].focus({preventScroll:true})});
+ el.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;if(!e.shiftKey)return;e.preventDefault();el.scrollLeft+=e.deltaY},{passive:false});
+ new ResizeObserver(()=>{refresh();if(!drag)activate(n+active,true,true)}).observe(el);requestAnimationFrame(()=>{refresh();activate(n+initial,true,true)});return{get current(){return active},set:i=>activate(n+i,true)}
+}window.CatChoice={keys,names,get current(){return current},choose,rail,catRail:(el,path,onChange)=>rail(el,keys.map((k,i)=>({src:path+'rail-'+k+'.webp',name:names[i]})),i=>{choose(i);onChange?.(i);clearTimeout(railMew);railMew=setTimeout(()=>window.CatGameSound?.meow(i),105)},current)}})();
