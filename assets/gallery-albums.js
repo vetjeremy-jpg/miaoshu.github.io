@@ -313,7 +313,7 @@
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
     const slowTimer=setTimeout(()=>{message.textContent=hasStaticDirectory?'雲端照片資料載入較慢；相簿目錄仍可瀏覽，請稍候。':'雲端相簿載入較慢，請稍候。'},8000);
     try{
-      const response=await fetch('../data/gallery-albums.json?v=20261224-photo-caption-v2',{cache:refresh?'reload':'default',signal:controller.signal});
+      const response=await fetch('../data/gallery-albums.json?v=20270102-public-display',{cache:refresh?'reload':'default',signal:controller.signal});
       if(!response.ok)throw Error('Album configuration unavailable');
       const data=await response.json();if(data.schemaVersion!==1||!Array.isArray(data.albums))throw Error('Invalid album configuration');
       let unavailable = false;

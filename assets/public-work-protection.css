@@ -1,0 +1,9 @@
+[data-moonlit-work-text]{-webkit-user-select:none;user-select:none}
+[data-moonlit-excerpt],[data-moonlit-excerpt] *{-webkit-user-select:text;user-select:text}
+[data-moonlit-work-text] a,[data-moonlit-work-text] button,[data-moonlit-work-text] input,[data-moonlit-work-text] textarea,[data-moonlit-work-text] [data-allow-copy]{-webkit-user-select:text;user-select:text}
+img[data-moonlit-work-image]{-webkit-user-drag:none;-webkit-touch-callout:none}
+.moonlit-work-image-host{position:relative}
+.moonlit-work-watermark{position:absolute;z-index:2;transform:translate(-100%,-100%);font:600 11px/1.1 system-ui,"Microsoft JhengHei",sans-serif;letter-spacing:.025em;color:rgba(255,255,255,.86);text-shadow:0 1px 3px #000,0 0 6px #0008;background:rgba(0,0,0,.20);border-radius:3px;padding:3px 5px;pointer-events:none;white-space:nowrap}
+.moonlit-work-watermark[hidden]{display:none!important}
+[data-moonlit-rights-notice]{display:block;font:inherit;font-size:.78rem;line-height:1.6;margin:.5em 0;color:inherit}
+[data-moonlit-rights-notice] a{color:inherit;text-decoration:underline;text-underline-offset:.16em}
