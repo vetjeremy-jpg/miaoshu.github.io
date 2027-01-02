@@ -8,7 +8,7 @@ test('comic includes every original chapter in novel order, with unique external
  assert.equal(manifest.pages.length,39);
  assert.deepEqual(manifest.pages.map(p=>p.title),headings);
  assert.equal(new Set(manifest.pages.map(p=>p.imageUrl)).size,39);
- manifest.pages.forEach((p,i)=>{assert.equal(p.chapter,i);assert.match(p.imageUrl,/^https:\/\/lh3\.googleusercontent\.com\/[^=]+=s0$/)});
+ manifest.pages.forEach((p,i)=>{assert.equal(p.chapter,i);assert.match(p.imageUrl,/^https:\/\/lh3\.googleusercontent\.com\/[^=]+=s2000$/)});
  assert.ok(readdirSync(new URL('comic/',dir)).every(n=>!/\.(png|jpe?g|webp)$/i.test(n)));
 });
 test('manual image-heading mapping corrects the shuffled upload order',()=>{
