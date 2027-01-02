@@ -117,8 +117,16 @@
   }
   function init(){
     scan();
+    // Ignore unrelated animated or navigation DOM updates. Only rescan when a
+    // protected work or the rights-notice container actually changes.
+    const observedSelector=[scope,originals].filter(Boolean).join(',');
+    const relevant=n=>n.nodeType===1&&!n.matches('.moonlit-work-watermark,[data-moonlit-rights-notice]')&&(
+      (observedSelector&&(n.matches(observedSelector)||n.querySelector(observedSelector)))||
+      (rights&&(n.matches('footer')||n.querySelector('footer'))));
     if(scope||originals||rights)new MutationObserver(mutations=>{
-      if(mutations.some(m=>Array.from(m.addedNodes).some(n=>n.nodeType===1&&!n.matches('.moonlit-work-watermark,[data-moonlit-rights-notice]'))))scanLater();
+      const noticeMissing=rights&&!document.querySelector('[data-moonlit-rights-notice]');
+      if(mutations.some(m=>(noticeMissing&&m.target.nodeType===1&&!!m.target.closest('footer,main'))||
+        Array.from(m.addedNodes).some(relevant)))scanLater();
     }).observe(document.body,{childList:true,subtree:true});
     window.addEventListener('resize',()=>{if(scope)document.querySelectorAll(scope).forEach(schedule)},{passive:true});
   }
