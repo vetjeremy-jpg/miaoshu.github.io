@@ -35,11 +35,11 @@ test('visited reader remains usable offline after worker control',async({page,co
  await context.setOffline(false);
 });
 
-test('homepage offers responsive external thumbnails without changing full-size source',async({page})=>{
+test('homepage offers responsive external thumbnails with bounded public display source',async({page})=>{
  await page.setViewportSize({width:375,height:844});await page.goto('./');
  const photo=page.locator('.album-photo img').first();await page.locator('.album-photo').first().scrollIntoViewIfNeeded();
- await expect(photo).toHaveAttribute('srcset',/=w640-rw 640w, .*s0-rw 1086w/);
- await expect(photo).toHaveAttribute('data-full-src',/=s0-rw$/);
+ await expect(photo).toHaveAttribute('srcset',/=w640-rw 640w, .*s2000-rw 1086w/);
+ await expect(photo).toHaveAttribute('data-full-src',/=s2000-rw$/);
  await expect.poll(()=>photo.evaluate(img=>img.currentSrc)).toContain('=w640-rw');
 });
 
